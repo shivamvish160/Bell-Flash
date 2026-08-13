@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_header_footer">
+    <sp_header_footer action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller=function() {
+  /* widget controller */
+  var c = this;
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.footer-container{&#13;
+  font-family: 'Arial';&#13;
+  max-width: 105em;&#13;
+  margin: auto;&#13;
+  margin-top: 80px;&#13;
+  padding-top: 40px;&#13;
+  padding-bottom: 40px;&#13;
+  border-top: 3px solid #F5F5F5;&#13;
+  overflow: hidden;&#13;
+  //padding: 10px;&#13;
+ 	&#13;
+  display: flex;&#13;
+  flex-direction: row;&#13;
+  justify-content: space-between;&#13;
+  &#13;
+  .credits-bell{&#13;
+   	text-align: left;	 &#13;
+  }&#13;
+  &#13;
+  .credits-sn{&#13;
+   	text-align: right; &#13;
+  }&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Bell Flash SP Footer</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <static>false</static>
+        <sys_class_name>sp_header_footer</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-07 09:23:45</sys_created_on>
+        <sys_id>f75a60b92daacf1082c426a7b758128e</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>Bell Flash SP Footer</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_header_footer_f75a60b92daacf1082c426a7b758128e</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-07 09:23:57</sys_updated_on>
+        <template><![CDATA[<div class="footer-container">
+  <div class="credits-bell">
+    <p>
+      © Bell Canada, 2023. ${All rights reserved.}
+    </p>
+    <a href=${http://www.bell.ca/privacy}>${Privacy}</a>
+  </div>
+  
+  <div class="credits-sn">
+    <p>
+      ${Powered by ServiceNow}
+    </p>
+    <p>
+      © 2023 ServiceNow. ${All rights reserved.}
+    </p>
+  </div>
+</div>]]></template>
+    </sp_header_footer>
+</record_update>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_rel_widget_clone">
+    <sp_rel_widget_clone action="INSERT_OR_UPDATE">
+        <child display_value="Bell Flash SP Footer">f75a60b92daacf1082c426a7b758128e</child>
+        <cloned>2022-10-06 21:46:59</cloned>
+        <last_validated>2022-10-06 21:46:59</last_validated>
+        <parent display_value="Bell ESC Footer">caf8a70f4719d550ae448109536d43b9</parent>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;sp_widget&gt;&lt;category&gt;custom&lt;/category&gt;&lt;client_script&gt;&lt;![CDATA[api.controller=function() {
+  /* widget controller */
+  var c = this;
+};]]&gt;&lt;/client_script&gt;&lt;controller_as&gt;c&lt;/controller_as&gt;&lt;css&gt;.footer-container{
+  font-family: 'Arial';
+  max-width: 105em;
+  margin: auto;
+  margin-top: 80px;
+  padding-top: 40px;
+  padding-bottom: 40px;
+  border-top: 3px solid #F5F5F5;
+  overflow: hidden;
+  //padding: 10px;
+ 	
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  
+  .credits-bell{
+   	text-align: left;	 
+  }
+  
+  .credits-sn{
+   	text-align: right; 
+  }
+}&lt;/css&gt;&lt;data_table&gt;sp_instance&lt;/data_table&gt;&lt;demo_data/&gt;&lt;description/&gt;&lt;docs/&gt;&lt;field_list/&gt;&lt;has_preview&gt;false&lt;/has_preview&gt;&lt;id/&gt;&lt;internal&gt;false&lt;/internal&gt;&lt;link&gt;&lt;![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]&gt;&lt;/link&gt;&lt;name&gt;Bell ESC Footer&lt;/name&gt;&lt;option_schema/&gt;&lt;public&gt;true&lt;/public&gt;&lt;roles/&gt;&lt;script&gt;&lt;![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+
+})();]]&gt;&lt;/script&gt;&lt;servicenow&gt;false&lt;/servicenow&gt;&lt;sys_class_name&gt;sp_header_footer&lt;/sys_class_name&gt;&lt;sys_created_by&gt;aaron.cruz@wearehgc.com&lt;/sys_created_by&gt;&lt;sys_created_on&gt;2022-08-18 19:52:43&lt;/sys_created_on&gt;&lt;sys_id&gt;caf8a70f4719d550ae448109536d43b9&lt;/sys_id&gt;&lt;sys_mod_count&gt;25&lt;/sys_mod_count&gt;&lt;sys_name&gt;Bell ESC Footer&lt;/sys_name&gt;&lt;sys_package display_value="Employee Center Core" source="sn_hr_sp"&gt;3d1da2705b021200a4656ede91f91ab6&lt;/sys_package&gt;&lt;sys_policy/&gt;&lt;sys_scope display_value="Employee Center Core"&gt;3d1da2705b021200a4656ede91f91ab6&lt;/sys_scope&gt;&lt;sys_update_name&gt;sp_header_footer_caf8a70f4719d550ae448109536d43b9&lt;/sys_update_name&gt;&lt;sys_updated_by&gt;aaron.cruz@wearehgc.com&lt;/sys_updated_by&gt;&lt;sys_updated_on&gt;2022-09-29 14:56:58&lt;/sys_updated_on&gt;&lt;template&gt;&lt;![CDATA[&lt;div class="footer-container"&gt;
+  &lt;div class="credits-bell"&gt;
+    &lt;p&gt;
+      © Bell Canada, 2022. ${All rights reserved.}
+    &lt;/p&gt;
+    &lt;a href=${http://www.bell.ca/privacy}&gt;${Privacy}&lt;/a&gt;
+  &lt;/div&gt;
+  
+  &lt;div class="credits-sn"&gt;
+    &lt;p&gt;
+      ${Powered by ServiceNow}
+    &lt;/p&gt;
+    &lt;p&gt;
+      © 2022 ServiceNow. ${All rights reserved.}
+    &lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;]]&gt;&lt;/template&gt;&lt;/sp_widget&gt;</payload>
+        <sys_class_name>sp_rel_widget_clone</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-07 09:23:45</sys_created_on>
+        <sys_id>f35a607d2daacf1082c426a7b7581262</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>f75a60b92daacf1082c426a7b758128e</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_rel_widget_clone_f35a607d2daacf1082c426a7b7581262</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-07 09:23:45</sys_updated_on>
+    </sp_rel_widget_clone>
+</record_update>

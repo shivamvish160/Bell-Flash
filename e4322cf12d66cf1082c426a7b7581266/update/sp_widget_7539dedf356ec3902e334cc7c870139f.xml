@@ -1,0 +1,1115 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function() {
+
+    var c = this;
+
+    var DEFAULT = [
+        "Extreme",
+        "Sev 1",
+        "Sev 2",
+        "Sev 3",
+        "Sev 4"
+    ];
+
+    var EMERGENCY = [
+        "Extreme/Sev 1/Sev 2/Sev 3/Sev 4"
+    ];
+
+    c.data = {
+        language: "English",
+        regions: [],
+        distributionGroup: "NNOC",
+        categories: []
+    };
+
+    c.groupData = {
+
+        NNOC: [
+            {
+                name:"Broadband",
+                description:"Notification for all ATM, OE, NGCE Core related trouble impacting ATM, Data, Ethernet & Fibe TV.",
+                severities:DEFAULT
+            },
+            {
+                name:"Broadcast",
+                description:"Notification for broadcast related trouble impacting audio/video feed.",
+                severities:DEFAULT
+            },
+            {
+                name:"Building",
+                description:"Notification for all power & environmental related troubles affecting a building.",
+                severities:DEFAULT
+            },
+            {
+                name:"Embargo",
+                description:"Notification for operational embargo on critical systems, buildings or core devices on the ATM and IP-VPNE networks.",
+                severities:DEFAULT
+            },
+            {
+                name:"Emergency Release",
+                description:"Notification for any emergency releases.",
+                severities:EMERGENCY
+            },
+            {
+                name:"Enhanced Services",
+                description:"Notification for Enhanced Services impacting 911, E911, Voice Messaging, MSP, CS2K, MIPT, MPLS & CCS7.",
+                severities:DEFAULT
+            },
+            {
+                name:"Fibe TV",
+                description:"Notification for Fibe TV related trouble.",
+                severities:DEFAULT
+            },
+            {
+                name:"FTTH / FTTB",
+                description:"Notification for all FTTH / FTTB related trouble.",
+                severities:DEFAULT
+            },
+            {
+                name:"ICN & Application",
+                description:"Notification for WAN, LAN and application related troubles impacting operations.",
+                severities:DEFAULT
+            },
+            {
+                name:"Internet",
+                description:"Notification for ATM/IP related troubles impacting DSL access.",
+                severities:DEFAULT
+            },
+            {
+                name:"IP",
+                description:"Notification for IP Core/PE related trouble impacting MPLS.",
+                severities:DEFAULT
+            },
+            {
+                name:"NHS",
+                description:"National Hosting Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"Other",
+                description:"Notification for all other related troubles not included in existing distribution lists.",
+                severities:DEFAULT
+            },
+            {
+                name:"Switching & Access Cable",
+                description:"Notification for Switching & Access cable troubles impacting voice service.",
+                severities:DEFAULT
+            },
+            {
+                name:"Transport",
+                description:"Notification for Optical & Digital XConnect network troubles.",
+                severities:DEFAULT
+            },
+            {
+                name:"VOIP / COE",
+                description:"Notification for VOIP related troubles.",
+                severities:DEFAULT
+            },
+            {
+                name:"TOC",
+                description:"Television Operations Center.",
+                severities:DEFAULT
+            },
+            {
+                name:"Cablevision",
+                description:"Notification for CableVision network troubles.",
+                severities:DEFAULT
+            },
+            {
+                name:"IAAS Infrastructure Services",
+                description:"Notification for IAAS issues.",
+                severities:DEFAULT
+            },
+            {
+                name:"In Home Experience",
+                description:"Notification for Product launch for new services.",
+                severities:DEFAULT
+            },
+            {
+                name:"NASM",
+                description:"Notification for Internet Services & Authentication impacting DNS, IPAM, Radius, DHCP, LDAP, Email and more.",
+                severities:DEFAULT
+            },
+            {
+                name:"Q9",
+                description:"Data centre operator Q9 Networks.",
+                severities:DEFAULT
+            },
+            {
+                name:"Bell LET",
+                description:"Related to Bell Let's Talk Day.",
+                severities:DEFAULT
+            },
+            {
+                name:"Test NNOC",
+                description:"TEST NNOC.",
+                severities:DEFAULT
+            },
+            {
+                name:"911 Voice",
+                description:"911 Voice.",
+                severities:DEFAULT
+            },
+            {
+                name:"Test",
+                description:"TEST.",
+                severities:DEFAULT
+            }
+        ],
+
+        TMNSNOC: [
+            {
+                name:"NorthernTel",
+                description:"All.",
+                severities:DEFAULT
+            },
+            {
+                name:"Télébec",
+                description:"All.",
+                severities:DEFAULT
+            },
+            {
+                name:"Ontera",
+                description:"All.",
+                severities:DEFAULT
+            },
+            {
+                name:"Cablevision",
+                description:"All.",
+                severities:DEFAULT
+            },
+            {
+                name:"KMTS/DMTS",
+                description:"Non-Transport incidents.",
+                severities:DEFAULT
+            },
+            {
+                name:"807 Bell",
+                description:"Non-Transport incidents.",
+                severities:DEFAULT
+            },
+            {
+                name:"Test",
+                description:"TEST.",
+                severities:DEFAULT
+            }
+        ],
+
+        VSO: [
+
+{
+    name:"Bell IPSM",
+    description:"Notification for VSO Core related troubles impacting the Bell IPSM Service.",
+    severities:DEFAULT
+},
+{
+    name:"Bell ODCC",
+    description:"Notification for VSO Core related troubles impacting the Bell ODCC Service.",
+    severities:DEFAULT
+},
+{
+    name:"Bell Voice FTTH & FTTB",
+    description:"Notification for VSO Core related troubles impacting the Bell Voice FTTH & FTTB Service.",
+    severities:DEFAULT
+},
+{
+    name:"Bell SIPT Service",
+    description:"Notification for VSO Core related troubles impacting the Bell SIPT Service.",
+    severities:DEFAULT
+},
+{
+    name:"BTC - Bell Total Connect Voice",
+    description:"Notification for VSO Core related troubles impacting BTC - Bell Total Connect Voice Service.",
+    severities:DEFAULT
+},
+{
+    name:"BTC - MASS",
+    description:"Notification for VSO Core related troubles impacting the BTC - MASS Service.",
+    severities:DEFAULT
+},
+{
+    name:"BTC - GOO",
+    description:"Notification for VSO Core related troubles impacting the BTC - GOO Service.",
+    severities:DEFAULT
+},
+{
+    name:"BETC - Bell Enterprise Total Connect",
+    description:"Notification for VSO Core related troubles impacting Bell Enterprise Total Connect Service.",
+    severities:DEFAULT
+},
+{
+    name:"Bell Hosted IP Voice",
+    description:"Notification for VSO Core related troubles impacting Bell Hosted IP Voice.",
+    severities:DEFAULT
+},
+{
+    name:"Bell Conferencing",
+    description:"Notification for VSO Core related troubles impacting Bell Conferencing.",
+    severities:DEFAULT
+},
+{
+    name:"Bell Mobility WSM Sip Term",
+    description:"Notification for VSO Core related troubles impacting Bell Mobility WSM Sip Term.",
+    severities:DEFAULT
+},
+{
+    name:"EAN / VoiceSelect",
+    description:"Notification for VSO Core related troubles impacting EAN/VoiceSelect Services.",
+    severities:DEFAULT
+},
+{
+    name:"Single Number Reach",
+    description:"Notification for VSO Core related troubles impacting Single Number Reach.",
+    severities:DEFAULT
+},
+{
+    name:"Bell MSP-IVR",
+    description:"Notification for VSO Core related troubles impacting Bell MSP-IVR.",
+    severities:DEFAULT
+},
+{
+    name:"Stentor / ISN Network",
+    description:"Notification for Legacy Stentor/ISN Network troubles supported by VSO.",
+    severities:DEFAULT
+},
+{
+    name:"NG-911",
+    description:"Notification for VSO Core related troubles impacting Bell NG-911.",
+    severities:DEFAULT
+},
+{
+    name:"E-911",
+    description:"Notification for VSO Core related troubles impacting Bell E-911.",
+    severities:DEFAULT
+},
+{
+    name:"MDR",
+    description:"Notification for VSO Core related troubles impacting Microsoft Direct Routing.",
+    severities:DEFAULT
+},
+{
+    name:"MOC",
+    description:"Notification for VSO Core related troubles impacting Microsoft Operator Connect.",
+    severities:DEFAULT
+},
+{
+    name:"CCAI Platform",
+    description:"Notification for VSO Core related troubles impacting the CCAI Platform.",
+    severities:DEFAULT
+},
+{
+    name:"Wholesale SIP Solutions",
+    description:"Notification for VSO Core related troubles impacting Wholesale SIP Solutions.",
+    severities:DEFAULT
+},
+{
+    name:"Toll Calling",
+    description:"Notification for troubles impacting Toll Calling services.",
+    severities:DEFAULT
+},
+{
+    name:"Local Calling",
+    description:"Notification for troubles impacting Local Calling services.",
+    severities:DEFAULT
+},
+{
+    name:"Megalink PRI",
+    description:"Notification for troubles impacting Megalink PRI Service.",
+    severities:DEFAULT
+},
+{
+    name:"Voice Lines (Copper)",
+    description:"Notification for troubles impacting Voice Lines (Copper).",
+    severities:DEFAULT
+},
+{
+    name:"Toll Free",
+    description:"Notification for troubles impacting Toll Free Service.",
+    severities:DEFAULT
+},
+{
+    name:"TOPS",
+    description:"Notification for VSO Core related troubles impacting TOPS VIIZ Service.",
+    severities:DEFAULT
+}
+
+],
+
+EDP: [
+
+{
+    name:"Data Analytics Platforms",
+    description:"ArcGIS Enterprise, Couchbase, Darwin, DIM, EMP, Hadoop, JanusGraph, Kubeflow, Kubernetes, Microstrategy, MySQL, Postgres, S3, Streamsets, Trino, Pulse+.",
+    severities:DEFAULT
+},
+{
+    name:"Data Products",
+    description:"MRX, Bell Analytics TV, Bell Analytics Internet, Bell Analytics Mobile, Bell Analytics Attribution, Mobile Identity, NDEX.",
+    severities:DEFAULT
+},
+{
+    name:"Elastic",
+    description:"Elastic ECE.",
+    severities:DEFAULT
+},
+{
+    name:"Infrastructure and Support Tools",
+    description:"Zabbix, Grafana, Hue, MySQL, Prometheus, Haproxy, Jira Bridge.",
+    severities:DEFAULT
+},
+{
+    name:"Kafka",
+    description:"Stand-alone Kafka, MRC Kafka Ontario, MRC Kafka Quebec, NSO Strimzi.",
+    severities:DEFAULT
+},
+{
+    name:"NSO Services",
+    description:"BID, Wireless Core Applications, SDWAN, NGCORE, IPVPN, NF Configuration, NF Deployment, vLNS Wireless Collectors, 5G Slicing.",
+    severities:DEFAULT
+},
+{
+    name:"ONAP Platforms",
+    description:"A&AI, CDS, Policy, SDC, SO, SDNC, DMaaP, CPS, NSO Portal.",
+    severities:DEFAULT
+},
+{
+    name:"Probes",
+    description:"NetScout Probes, NetScout ng1, NetScout nBA, Polystar Kalix, Polystar OSIX, Sandvine.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - Data Analytics Platforms",
+    description:"Maintenance notifications for Data Analytics Platforms.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - Data Products",
+    description:"Maintenance notifications for Data Products.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - Elastic",
+    description:"Maintenance notifications for Elastic.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - Infrastructure and Support Tools",
+    description:"Maintenance notifications for Infrastructure and Support Tools.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - Kafka",
+    description:"Maintenance notifications for Kafka.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - NSO Services",
+    description:"Maintenance notifications for NSO Services.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - ONAP Platforms",
+    description:"Maintenance notifications for ONAP Platforms.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - Probes",
+    description:"Maintenance notifications for Probes.",
+    severities:DEFAULT
+},
+{
+    name:"GCP Services",
+    description:"Artifact Registry, Cloud Composer, Certificate Store, Monitoring.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - GCP Services",
+    description:"Maintenance notifications for GCP Services.",
+    severities:DEFAULT
+},
+{
+    name:"DaaS",
+    description:"Anything related to Data as a Service.",
+    severities:DEFAULT
+},
+{
+    name:"AI & GenAI",
+    description:"Bot-Charging Ops Support chatbot, CloudOps Analytics, MOC K2SO chatbot, Service Desk Firehawks, Conversa, GenAI API, Multi Agent Platform, VertexAI.",
+    severities:DEFAULT
+},
+{
+    name:"Maintenance - AI & GenAI",
+    description:"Maintenance notifications for AI & GenAI platforms.",
+    severities:DEFAULT
+}
+
+],
+
+SOA: [
+
+{
+    name:"TBC",
+    description:"To Be Confirmed",
+    severities:DEFAULT
+}
+
+]
+		}
+
+c.changeGroup = function () {
+
+    c.data.categories = angular.copy(
+        c.groupData[c.data.distributionGroup] || []
+    );
+
+    angular.forEach(c.data.categories, function(category) {
+
+        if (!category.selected) {
+            category.selected = {};
+        }
+
+    });
+};
+
+c.changeGroup();
+	};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>/**************************************************&#13;
+ MAIN PAGE&#13;
+**************************************************/&#13;
+&#13;
+.flash-wrapper{&#13;
+    padding:32px;&#13;
+    min-height:100vh;&#13;
+&#13;
+    background:&#13;
+        radial-gradient(circle at top right,#dcecff 0%,transparent 35%),&#13;
+        radial-gradient(circle at bottom left,#e7f3ff 0%,transparent 30%),&#13;
+        #f4f8fc;&#13;
+&#13;
+    font-family:'Segoe UI',sans-serif;&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ HEADER&#13;
+**************************************************/&#13;
+&#13;
+.flash-header{&#13;
+    display:flex;&#13;
+    justify-content:space-between;&#13;
+    align-items:center;&#13;
+&#13;
+    padding:28px 32px;&#13;
+    margin-bottom:30px;&#13;
+&#13;
+    background:linear-gradient(&#13;
+      135deg,&#13;
+      #002b72 0%,&#13;
+      #0048b4 55%,&#13;
+      #0084ff 100%&#13;
+    );&#13;
+&#13;
+    color:#fff;&#13;
+    border-radius:24px;&#13;
+&#13;
+    box-shadow:&#13;
+      0 18px 40px rgba(0,62,155,.25);&#13;
+}&#13;
+&#13;
+.flash-brand{&#13;
+    display:flex;&#13;
+    align-items:center;&#13;
+    gap:18px;&#13;
+}&#13;
+&#13;
+.flash-header-icon{&#13;
+    height:72px;&#13;
+    width:72px;&#13;
+&#13;
+    border-radius:20px;&#13;
+&#13;
+    background:rgba(255,255,255,.18);&#13;
+&#13;
+    display:flex;&#13;
+    align-items:center;&#13;
+    justify-content:center;&#13;
+&#13;
+    font-size:30px;&#13;
+&#13;
+    backdrop-filter:blur(8px);&#13;
+}&#13;
+&#13;
+.flash-titles h1{&#13;
+    margin:0;&#13;
+    font-size:34px;&#13;
+    font-weight:700;&#13;
+    letter-spacing:1px;&#13;
+}&#13;
+&#13;
+.flash-titles p{&#13;
+    margin:4px 0 0;&#13;
+    opacity:.9;&#13;
+    font-size:14px;&#13;
+}&#13;
+&#13;
+.flash-status{&#13;
+    background:rgba(255,255,255,.15);&#13;
+&#13;
+    padding:12px 18px;&#13;
+&#13;
+    border-radius:40px;&#13;
+&#13;
+    font-size:13px;&#13;
+    font-weight:600;&#13;
+&#13;
+    backdrop-filter:blur(10px);&#13;
+}&#13;
+&#13;
+.flash-status i{&#13;
+    margin-right:8px;&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ FILTERS&#13;
+**************************************************/&#13;
+&#13;
+.flash-filter-card{&#13;
+    background:rgba(255,255,255,.92);&#13;
+&#13;
+    backdrop-filter:blur(16px);&#13;
+&#13;
+    padding:26px;&#13;
+&#13;
+    border-radius:24px;&#13;
+&#13;
+    box-shadow:&#13;
+      0 15px 35px rgba(10,35,80,.08);&#13;
+&#13;
+    display:grid;&#13;
+&#13;
+    grid-template-columns:&#13;
+        repeat(auto-fit,minmax(280px,1fr));&#13;
+&#13;
+    gap:24px;&#13;
+&#13;
+    margin-bottom:30px;&#13;
+}&#13;
+&#13;
+.field label{&#13;
+&#13;
+    display:block;&#13;
+&#13;
+    color:#28456b;&#13;
+&#13;
+    font-size:13px;&#13;
+&#13;
+    font-weight:600;&#13;
+&#13;
+    margin-bottom:8px;&#13;
+&#13;
+    text-transform:uppercase;&#13;
+&#13;
+    letter-spacing:.6px;&#13;
+}&#13;
+&#13;
+.field select{&#13;
+&#13;
+    width:100%;&#13;
+&#13;
+    min-height:48px;&#13;
+&#13;
+    border:1px solid #d4e1ef;&#13;
+&#13;
+    border-radius:14px;&#13;
+&#13;
+    padding:12px 15px;&#13;
+&#13;
+    background:#fff;&#13;
+&#13;
+    color:#173356;&#13;
+&#13;
+    transition:.25s;&#13;
+}&#13;
+&#13;
+.field select:hover{&#13;
+    border-color:#0078ff;&#13;
+}&#13;
+&#13;
+.field select:focus{&#13;
+    outline:none;&#13;
+&#13;
+    border-color:#0078ff;&#13;
+&#13;
+    box-shadow:&#13;
+      0 0 0 4px rgba(0,120,255,.15);&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ SECTION TITLE&#13;
+**************************************************/&#13;
+&#13;
+.flash-section h3{&#13;
+&#13;
+    margin-bottom:20px;&#13;
+&#13;
+    color:#003c96;&#13;
+&#13;
+    font-weight:700;&#13;
+&#13;
+    font-size:24px;&#13;
+&#13;
+    position:relative;&#13;
+}&#13;
+&#13;
+.flash-section h3:after{&#13;
+&#13;
+    content:'';&#13;
+&#13;
+    display:block;&#13;
+&#13;
+    width:60px;&#13;
+&#13;
+    height:4px;&#13;
+&#13;
+    background:#0078ff;&#13;
+&#13;
+    border-radius:5px;&#13;
+&#13;
+    margin-top:8px;&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ CATEGORY GRID&#13;
+**************************************************/&#13;
+&#13;
+.category-grid{&#13;
+&#13;
+    display:grid;&#13;
+&#13;
+    grid-template-columns:&#13;
+      repeat(auto-fill,minmax(380px,1fr));&#13;
+&#13;
+    gap:24px;&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ CATEGORY CARD&#13;
+**************************************************/&#13;
+&#13;
+.category-card{&#13;
+&#13;
+    background:#fff;&#13;
+&#13;
+    border-radius:22px;&#13;
+&#13;
+    padding:24px;&#13;
+&#13;
+    border-top:5px solid #0078ff;&#13;
+&#13;
+    box-shadow:&#13;
+      0 12px 28px rgba(20,42,74,.08);&#13;
+&#13;
+    transition:.25s;&#13;
+}&#13;
+&#13;
+.category-card:hover{&#13;
+&#13;
+    transform:translateY(-6px);&#13;
+&#13;
+    box-shadow:&#13;
+      0 18px 35px rgba(0,63,155,.15);&#13;
+}&#13;
+&#13;
+.category-title{&#13;
+&#13;
+    font-size:20px;&#13;
+&#13;
+    font-weight:700;&#13;
+&#13;
+    color:#003c96;&#13;
+&#13;
+    margin-bottom:10px;&#13;
+}&#13;
+&#13;
+.category-description{&#13;
+&#13;
+    color:#5d6f85;&#13;
+&#13;
+    line-height:1.6;&#13;
+&#13;
+    font-size:13px;&#13;
+&#13;
+    min-height:90px;&#13;
+&#13;
+    margin-bottom:20px;&#13;
+}&#13;
+&#13;
+.severity-title{&#13;
+&#13;
+    color:#173356;&#13;
+&#13;
+    font-weight:700;&#13;
+&#13;
+    margin-bottom:12px;&#13;
+&#13;
+    font-size:13px;&#13;
+&#13;
+    text-transform:uppercase;&#13;
+&#13;
+    letter-spacing:.6px;&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ SEVERITY PILLS&#13;
+**************************************************/&#13;
+&#13;
+.severity-container{&#13;
+&#13;
+    display:flex;&#13;
+&#13;
+    flex-wrap:wrap;&#13;
+&#13;
+    gap:10px;&#13;
+}&#13;
+&#13;
+.severity-pill{&#13;
+&#13;
+    position:relative;&#13;
+&#13;
+    overflow:hidden;&#13;
+&#13;
+    cursor:pointer;&#13;
+&#13;
+    background:#eef5ff;&#13;
+&#13;
+    border:1px solid #d3e7ff;&#13;
+&#13;
+    border-radius:30px;&#13;
+&#13;
+    padding:8px 14px;&#13;
+&#13;
+    font-size:13px;&#13;
+&#13;
+    transition:.25s;&#13;
+}&#13;
+&#13;
+.severity-pill:hover{&#13;
+&#13;
+    background:#dbeaff;&#13;
+&#13;
+    transform:scale(1.05);&#13;
+}&#13;
+&#13;
+.severity-pill input{&#13;
+&#13;
+    margin-right:6px;&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ CUSTOM CHECKBOX&#13;
+**************************************************/&#13;
+&#13;
+.severity-pill input[type="checkbox"]{&#13;
+&#13;
+    accent-color:#0078ff;&#13;
+&#13;
+    transform:scale(1.1);&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ MOBILE&#13;
+**************************************************/&#13;
+&#13;
+@media(max-width:768px){&#13;
+&#13;
+.flash-header{&#13;
+&#13;
+    flex-direction:column;&#13;
+&#13;
+    gap:20px;&#13;
+&#13;
+    text-align:center;&#13;
+}&#13;
+&#13;
+.flash-brand{&#13;
+&#13;
+    flex-direction:column;&#13;
+}&#13;
+&#13;
+.category-grid{&#13;
+&#13;
+    grid-template-columns:1fr;&#13;
+}&#13;
+&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ ACTION BUTTONS&#13;
+**************************************************/&#13;
+&#13;
+.flash-actions{&#13;
+&#13;
+    margin-top:40px;&#13;
+&#13;
+    display:flex;&#13;
+&#13;
+    justify-content:flex-end;&#13;
+&#13;
+    gap:15px;&#13;
+}&#13;
+&#13;
+.flash-btn{&#13;
+&#13;
+    border:none;&#13;
+&#13;
+    padding:14px 28px;&#13;
+&#13;
+    border-radius:14px;&#13;
+&#13;
+    font-size:14px;&#13;
+&#13;
+    font-weight:600;&#13;
+&#13;
+    cursor:pointer;&#13;
+&#13;
+    transition:.25s;&#13;
+&#13;
+    display:flex;&#13;
+&#13;
+    align-items:center;&#13;
+&#13;
+    gap:10px;&#13;
+}&#13;
+&#13;
+.flash-btn i{&#13;
+    font-size:14px;&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ PRIMARY BUTTON&#13;
+**************************************************/&#13;
+&#13;
+.flash-btn-primary{&#13;
+&#13;
+    color:#fff;&#13;
+&#13;
+    background:linear-gradient(&#13;
+      135deg,&#13;
+      #0055d4,&#13;
+      #0089ff&#13;
+    );&#13;
+&#13;
+    box-shadow:&#13;
+        0 10px 25px rgba(0,123,255,.30);&#13;
+}&#13;
+&#13;
+.flash-btn-primary:hover{&#13;
+&#13;
+    transform:translateY(-2px);&#13;
+&#13;
+    box-shadow:&#13;
+        0 15px 35px rgba(0,123,255,.40);&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ SECONDARY BUTTON&#13;
+**************************************************/&#13;
+&#13;
+.flash-btn-secondary{&#13;
+&#13;
+    background:#fff;&#13;
+&#13;
+    color:#41546c;&#13;
+&#13;
+    border:1px solid #d9e3ef;&#13;
+}&#13;
+&#13;
+.flash-btn-secondary:hover{&#13;
+&#13;
+    background:#f6f9fc;&#13;
+&#13;
+    transform:translateY(-2px);&#13;
+}&#13;
+&#13;
+/**************************************************&#13;
+ MOBILE&#13;
+**************************************************/&#13;
+&#13;
+@media(max-width:768px){&#13;
+&#13;
+    .flash-actions{&#13;
+&#13;
+        flex-direction:column-reverse;&#13;
+&#13;
+        width:100%;&#13;
+    }&#13;
+&#13;
+    .flash-btn{&#13;
+&#13;
+        width:100%;&#13;
+&#13;
+        justify-content:center;&#13;
+    }&#13;
+&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>Bell Flash User preferences</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>abhishek.pandey_local</sys_created_by>
+        <sys_created_on>2026-08-12 09:19:26</sys_created_on>
+        <sys_id>7539dedf356ec3902e334cc7c870139f</sys_id>
+        <sys_mod_count>13</sys_mod_count>
+        <sys_name>Bell Flash User preferences</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_widget_7539dedf356ec3902e334cc7c870139f</sys_update_name>
+        <sys_updated_by>abhishek.pandey_local</sys_updated_by>
+        <sys_updated_on>2026-08-12 10:37:19</sys_updated_on>
+        <template><![CDATA[<div class="flash-wrapper">
+
+<div class="flash-header">
+
+    <div class="flash-brand">
+
+        <div class="flash-header-icon">
+            <i class="fa fa-bolt"></i>
+        </div>
+
+        <div class="flash-titles">
+            <h1>FLASH</h1>
+            <p>Notification Preference Center</p>
+        </div>
+
+    </div>
+
+    <div class="flash-status">
+        <i class="fa fa-shield"></i>
+        Real-Time Alert Management
+    </div>
+
+</div>
+
+  <div class="flash-filter-card">
+
+    <div class="field">
+      <label>Email Language *</label>
+      <select ng-model="c.data.language">
+        <option value="English">English</option>
+        <option value="French">French</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Region</label>
+      <select multiple ng-model="c.data.regions">
+        <option>Bell Atlantic</option>
+        <option>Bell MTS</option>
+        <option>Bell National</option>
+        <option>Bell OR</option>
+        <option>Bell OR/QR</option>
+        <option>Bell QR</option>
+        <option>Bell US</option>
+        <option>Bell West</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Distribution Group *</label>
+      <select
+              ng-model="c.data.distributionGroup"
+              ng-change="c.changeGroup()">
+
+        <option value="NNOC">NNOC</option>
+        <option value="TMNSNOC">TMNSNOC</option>
+        <option value="VSO">VSO</option>
+        <option value="EDP">EDP</option>
+        <option value="SOA">SOA</option>
+
+      </select>
+    </div>
+
+  </div>
+
+  <div class="flash-section">
+
+    <h3>{{c.data.distributionGroup}} Categories</h3>
+
+    <div class="category-grid">
+
+  <div class="category-card"
+ng-repeat="category in c.data.categories track by $index">
+
+        <div class="category-title">
+          {{category.name}}
+        </div>
+
+        <div class="category-description">
+          {{category.description}}
+        </div>
+
+        <div class="severity-title">
+          Severity Levels
+        </div>
+
+        <div class="severity-container">
+
+          <label class="severity-pill"
+                 ng-repeat="severity in category.severities track by $index">
+
+            <input type="checkbox"
+                   ng-model="category.selected[severity]">
+
+            <span>{{severity}}</span>
+
+          </label>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+  <!-- ACTION BUTTONS -->
+
+<div class="flash-actions">
+
+    <button class="flash-btn flash-btn-secondary"
+            ng-click="c.cancel()">
+        <i class="fa fa-times"></i>
+        Cancel
+    </button>
+
+    <button class="flash-btn flash-btn-primary"
+            ng-click="c.save()">
+        <i class="fa fa-save"></i>
+        Save Preferences
+    </button>
+
+</div>
+
+</div>]]></template>
+    </sp_widget>
+</record_update>
