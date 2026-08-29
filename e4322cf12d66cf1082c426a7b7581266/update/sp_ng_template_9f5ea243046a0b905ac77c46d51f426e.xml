@@ -5,11 +5,13 @@
         <sys_class_name>sp_ng_template</sys_class_name>
         <sys_created_by>abhishek.pandey_local</sys_created_by>
         <sys_created_on>2026-08-11 16:13:19</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
         <sys_id>9f5ea243046a0b905ac77c46d51f426e</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>bell_flash_model_net</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_ng_template_9f5ea243046a0b905ac77c46d51f426e</sys_update_name>
         <sys_updated_by>abhishek.pandey_local</sys_updated_by>

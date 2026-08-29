@@ -517,13 +517,13 @@ table {
   cursor: pointer;
   vertical-align: middle;
 
-  &amp;amp;:nth-child(2) {
+  &amp;:nth-child(2) {
     border-left: none;
   }
 
 
 
-  &amp;amp;:last-child {
+  &amp;:last-child {
     border-right: none;
   }
 }
@@ -1097,11 +1097,13 @@ tbody tr:last-child {
         <sys_class_name>sp_rel_widget_clone</sys_class_name>
         <sys_created_by>abhishek.pandey_local</sys_created_by>
         <sys_created_on>2026-08-07 16:34:11</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
         <sys_id>30ec82bdc0ea0790413fcdf64ad09fd4</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name>b4ec82bdc0ea0790413fcdf64ad09fce</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_rel_widget_clone_30ec82bdc0ea0790413fcdf64ad09fd4</sys_update_name>
         <sys_updated_by>abhishek.pandey_local</sys_updated_by>

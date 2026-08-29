@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_widget_dependency">
+    <m2m_sp_widget_dependency action="INSERT_OR_UPDATE">
+        <sp_dependency display_value="angular-truncate">09e1f1416712220023c82e08f585ef1e</sp_dependency>
+        <sp_widget display_value="HST Header Menu">2b97b3b297129154d233b9371153afb2</sp_widget>
+        <sys_class_name>m2m_sp_widget_dependency</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-13 08:06:28</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>423213a335e647d0df49cd0e0877401d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>angular-truncate.HST Header Menu</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>m2m_sp_widget_dependency_423213a335e647d0df49cd0e0877401d</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-13 08:06:28</sys_updated_on>
+    </m2m_sp_widget_dependency>
+</record_update>

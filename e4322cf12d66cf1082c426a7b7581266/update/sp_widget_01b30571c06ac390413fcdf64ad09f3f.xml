@@ -22,282 +22,282 @@
 
 }]]></client_script>
         <controller_as>c</controller_as>
-        <css>.title{&#13;
-    min-width: 25rem;&#13;
-    line-height: 2.4rem;&#13;
-    color: #00549F;&#13;
-    word-wrap: break-word;&#13;
-    padding: 2.4rem;&#13;
-    border-bottom: .1rem solid black;&#13;
-    border-radius: 4rem 4rem 0 0;&#13;
-    background: linear-gradient(135deg, #00549F 0%, #003E7E 100%);&#13;
-&#13;
-    text-align: center;&#13;
-}&#13;
-&#13;
-.flash-widget {&#13;
-    background: linear-gradient(&#13;
-        135deg,&#13;
-        #00549F 0%,&#13;
-        #003E7E 100%&#13;
-    );&#13;
-&#13;
-    border-radius: 0 0 4rem 4rem;&#13;
-    padding: 32px;&#13;
-    position: relative;&#13;
-    overflow: hidden;&#13;
-&#13;
-    color: #fff;&#13;
-&#13;
-    box-shadow:&#13;
-        0 8px 25px rgba(0,0,0,.15);&#13;
-&#13;
-    transition: all .3s ease;&#13;
-}&#13;
-&#13;
-.flash-widget:hover {&#13;
-    transform: translateY(-3px);&#13;
-&#13;
-    box-shadow:&#13;
-        0 16px 35px rgba(0,0,0,.22);&#13;
-}&#13;
-&#13;
-.flash-widget::before {&#13;
-    content: "";&#13;
-    position: absolute;&#13;
-&#13;
-    right: -80px;&#13;
-    top: -80px;&#13;
-&#13;
-    width: 220px;&#13;
-    height: 220px;&#13;
-&#13;
-    border-radius: 50%;&#13;
-&#13;
-    background: rgba(255,255,255,0.08);&#13;
-}&#13;
-&#13;
-.flash-widget::after {&#13;
-    content: "";&#13;
-    position: absolute;&#13;
-&#13;
-    left: -100px;&#13;
-    bottom: -100px;&#13;
-&#13;
-    width: 280px;&#13;
-    height: 280px;&#13;
-&#13;
-    border-radius: 50%;&#13;
-&#13;
-    background: rgba(255,255,255,0.05);&#13;
-}&#13;
-&#13;
-.flash-content {&#13;
-    position: relative;&#13;
-    z-index: 2;&#13;
-    box-shadow: 0 .4rem .8rem 0 rgba(23, 40, 52, .08);&#13;
-    border-radius: .6rem;&#13;
-    margin-bottom: 1.6rem;&#13;
-    min-width: min-content;&#13;
-&#13;
-    text-align: center;&#13;
-}&#13;
-&#13;
-.flash-badge {&#13;
-    display: inline-flex;&#13;
-    align-items: center;&#13;
-    gap: 10px;&#13;
-&#13;
-    padding: 8px 18px;&#13;
-&#13;
-    border-radius: 50px;&#13;
-&#13;
-    background: #fff;&#13;
-&#13;
-    font-size: 14px;&#13;
-    font-weight: 600;&#13;
-&#13;
-    margin-bottom: 20px;&#13;
-}&#13;
-&#13;
-.flash-badge i {&#13;
-    color: #FFD54F;&#13;
-    font-size: 18px;&#13;
-&#13;
-    animation: pulse 2s infinite;&#13;
-}&#13;
-&#13;
-.flash-content h2 {&#13;
-    font-size: 32px;&#13;
-    font-weight: 600;&#13;
-    margin: 0 0 15px;&#13;
-    line-height: 1.3;&#13;
-}&#13;
-&#13;
-.flash-content p {&#13;
-    font-size: 15px;&#13;
-    line-height: 1.8;&#13;
-    margin: 0 auto 24px auto;&#13;
-    color: rgba(255,255,255,.92);&#13;
-    max-width: 700px;&#13;
-}&#13;
-&#13;
-.flash-features {&#13;
-    display: flex;&#13;
-    flex-wrap: wrap;&#13;
-    justify-content: center;&#13;
-    gap: 15px 25px;&#13;
-    margin-bottom: 28px;&#13;
-}&#13;
-.feature {&#13;
-    font-size: 14px;&#13;
-    font-weight: 500;&#13;
-}&#13;
-&#13;
-.feature i {&#13;
-    color: #96ffba;&#13;
-    margin-right: 6px;&#13;
-}&#13;
-&#13;
-.flash-buttons {&#13;
-    display: flex;&#13;
-    justify-content: center;&#13;
-    gap: 15px;&#13;
-    flex-wrap: wrap;&#13;
-}&#13;
-&#13;
-.btn-primary,&#13;
-.btn-secondary {&#13;
-&#13;
-    min-width: 180px;&#13;
-    height: 48px;&#13;
-&#13;
-    border-radius: 30px;&#13;
-    font-weight: 600;&#13;
-&#13;
-    transition: .3s ease;&#13;
-}&#13;
-&#13;
-.btn-primary {&#13;
-    background: #fff;&#13;
-    color: #00549F;&#13;
-    border: none;&#13;
-}&#13;
-&#13;
-.btn-primary:hover {&#13;
-    background: #f3f3f3;&#13;
-    transform: translateY(-2px);&#13;
-}&#13;
-&#13;
-.btn-secondary {&#13;
-    background: transparent;&#13;
-    color: white;&#13;
-&#13;
-    border: 2px solid #fff;&#13;
-}&#13;
-&#13;
-.btn-secondary:hover {&#13;
-    background: rgba(255,255,255,.12);&#13;
-}&#13;
-&#13;
-@keyframes pulse {&#13;
-    0% {&#13;
-        transform: scale(1);&#13;
-    }&#13;
-    50% {&#13;
-        transform: scale(1.15);&#13;
-    }&#13;
-    100% {&#13;
-        transform: scale(1);&#13;
-    }&#13;
-}&#13;
-&#13;
-/* ==========================&#13;
-   TABLET VIEW&#13;
-   ========================== */&#13;
-&#13;
-@media screen and (max-width: 992px) {&#13;
-&#13;
-    .flash-widget {&#13;
-        padding: 26px;&#13;
-    }&#13;
-&#13;
-    .flash-content h2 {&#13;
-        font-size: 26px;&#13;
-    }&#13;
-&#13;
-    .flash-content p {&#13;
-        font-size: 14px;&#13;
-    }&#13;
-&#13;
-    .flash-features {&#13;
-        flex-direction: column;&#13;
-        gap: 12px;&#13;
-    }&#13;
-}&#13;
-&#13;
-/* ==========================&#13;
-   MOBILE VIEW&#13;
-   ========================== */&#13;
-&#13;
-@media screen and (max-width: 768px) {&#13;
-&#13;
-    .flash-widget {&#13;
-        padding: 22px;&#13;
-        border-radius: 10px;&#13;
-    }&#13;
-&#13;
-    .flash-content h2 {&#13;
-        font-size: 22px;&#13;
-    }&#13;
-&#13;
-    .flash-content p {&#13;
-        font-size: 14px;&#13;
-        line-height: 1.6;&#13;
-    }&#13;
-&#13;
-    .flash-buttons {&#13;
-        flex-direction: column;&#13;
-    }&#13;
-&#13;
-    .btn-primary,&#13;
-    .btn-secondary {&#13;
-        width: 100%;&#13;
-        min-width: 100%;&#13;
-    }&#13;
-&#13;
-    .flash-badge {&#13;
-        font-size: 13px;&#13;
-    }&#13;
-}&#13;
-&#13;
-/* ==========================&#13;
-   SMALL MOBILE&#13;
-   ========================== */&#13;
-&#13;
-@media screen and (max-width: 480px) {&#13;
-&#13;
-    .flash-widget {&#13;
-        padding: 18px;&#13;
-    }&#13;
-&#13;
-    .flash-content h2 {&#13;
-        font-size: 20px;&#13;
-    }&#13;
-&#13;
-    .flash-content p {&#13;
-        font-size: 13px;&#13;
-    }&#13;
-&#13;
-    .feature {&#13;
-        font-size: 13px;&#13;
-    }&#13;
-&#13;
-    .btn-primary,&#13;
-    .btn-secondary {&#13;
-        height: 44px;&#13;
-        font-size: 14px;&#13;
-    }&#13;
+        <css>.title{
+    min-width: 25rem;
+    line-height: 2.4rem;
+    color: #00549F;
+    word-wrap: break-word;
+    padding: 2.4rem;
+    border-bottom: .1rem solid black;
+    border-radius: 4rem 4rem 0 0;
+    background: linear-gradient(135deg, #00549F 0%, #003E7E 100%);
+
+    text-align: center;
+}
+
+.flash-widget {
+    background: linear-gradient(
+        135deg,
+        #00549F 0%,
+        #003E7E 100%
+    );
+
+    border-radius: 0 0 4rem 4rem;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+
+    color: #fff;
+
+    box-shadow:
+        0 8px 25px rgba(0,0,0,.15);
+
+    transition: all .3s ease;
+}
+
+.flash-widget:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 16px 35px rgba(0,0,0,.22);
+}
+
+.flash-widget::before {
+    content: "";
+    position: absolute;
+
+    right: -80px;
+    top: -80px;
+
+    width: 220px;
+    height: 220px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.08);
+}
+
+.flash-widget::after {
+    content: "";
+    position: absolute;
+
+    left: -100px;
+    bottom: -100px;
+
+    width: 280px;
+    height: 280px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.05);
+}
+
+.flash-content {
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 .4rem .8rem 0 rgba(23, 40, 52, .08);
+    border-radius: .6rem;
+    margin-bottom: 1.6rem;
+    min-width: min-content;
+
+    text-align: center;
+}
+
+.flash-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 8px 18px;
+
+    border-radius: 50px;
+
+    background: #fff;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    margin-bottom: 20px;
+}
+
+.flash-badge i {
+    color: #FFD54F;
+    font-size: 18px;
+
+    animation: pulse 2s infinite;
+}
+
+.flash-content h2 {
+    font-size: 32px;
+    font-weight: 600;
+    margin: 0 0 15px;
+    line-height: 1.3;
+}
+
+.flash-content p {
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 0 auto 24px auto;
+    color: rgba(255,255,255,.92);
+    max-width: 700px;
+}
+
+.flash-features {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px 25px;
+    margin-bottom: 28px;
+}
+.feature {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.feature i {
+    color: #96ffba;
+    margin-right: 6px;
+}
+
+.flash-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary {
+
+    min-width: 180px;
+    height: 48px;
+
+    border-radius: 30px;
+    font-weight: 600;
+
+    transition: .3s ease;
+}
+
+.btn-primary {
+    background: #fff;
+    color: #00549F;
+    border: none;
+}
+
+.btn-primary:hover {
+    background: #f3f3f3;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: white;
+
+    border: 2px solid #fff;
+}
+
+.btn-secondary:hover {
+    background: rgba(255,255,255,.12);
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.15);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* ==========================
+   TABLET VIEW
+   ========================== */
+
+@media screen and (max-width: 992px) {
+
+    .flash-widget {
+        padding: 26px;
+    }
+
+    .flash-content h2 {
+        font-size: 26px;
+    }
+
+    .flash-content p {
+        font-size: 14px;
+    }
+
+    .flash-features {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+/* ==========================
+   MOBILE VIEW
+   ========================== */
+
+@media screen and (max-width: 768px) {
+
+    .flash-widget {
+        padding: 22px;
+        border-radius: 10px;
+    }
+
+    .flash-content h2 {
+        font-size: 22px;
+    }
+
+    .flash-content p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .flash-buttons {
+        flex-direction: column;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .flash-badge {
+        font-size: 13px;
+    }
+}
+
+/* ==========================
+   SMALL MOBILE
+   ========================== */
+
+@media screen and (max-width: 480px) {
+
+    .flash-widget {
+        padding: 18px;
+    }
+
+    .flash-content h2 {
+        font-size: 20px;
+    }
+
+    .flash-content p {
+        font-size: 13px;
+    }
+
+    .feature {
+        font-size: 13px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        height: 44px;
+        font-size: 14px;
+    }
 }</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
@@ -323,11 +323,13 @@
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>abhishek.pandey_local</sys_created_by>
         <sys_created_on>2026-08-07 11:15:10</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
         <sys_id>01b30571c06ac390413fcdf64ad09f3f</sys_id>
         <sys_mod_count>12</sys_mod_count>
         <sys_name>Bell Flash Info</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_widget_01b30571c06ac390413fcdf64ad09f3f</sys_update_name>
         <sys_updated_by>abhishek.pandey_local</sys_updated_by>

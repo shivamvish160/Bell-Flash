@@ -16,7 +16,8 @@
         <logo/>
         <menu/>
         <name>Bell Flash</name>
-        <package_json/>
+        <package_json display_value="x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/package.json" path="x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/package.json">x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/package.json</package_json>
+        <package_resolver_version>1.0.0</package_resolver_version>
         <private>false</private>
         <restrict_table_access>false</restrict_table_access>
         <runtime_access_tracking>permissive</runtime_access_tracking>

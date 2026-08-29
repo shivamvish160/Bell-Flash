@@ -17,11 +17,20 @@
         "Extreme/Sev 1/Sev 2/Sev 3/Sev 4"
     ];
 
-    c.data = {
-        language: "English",
-        regions: [],
-        distributionGroup: "NNOC",
-        categories: []
+    c.data = c.data || {};
+    c.data.language = c.data.language || "English";
+    c.data.regions = [];
+    c.data.distributionGroup = "NNOC";
+    c.data.categories = [];
+
+    c.previousGroup = "NNOC";
+
+    c.savedSelections = {
+        NNOC: {},
+        TMNSNOC: {},
+        VSO: {},
+        EDP: {},
+        SOA: {}
     };
 
     c.groupData = {
@@ -198,761 +207,937 @@
         ],
 
         VSO: [
+            {
+                name:"Bell IPSM",
+                description:"Notification for VSO Core related troubles impacting the Bell IPSM Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"Bell ODCC",
+                description:"Notification for VSO Core related troubles impacting the Bell ODCC Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"Bell Voice FTTH & FTTB",
+                description:"Notification for VSO Core related troubles impacting the Bell Voice FTTH & FTTB Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"Bell SIPT Service",
+                description:"Notification for VSO Core related troubles impacting the Bell SIPT Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"BTC - Bell Total Connect Voice",
+                description:"Notification for VSO Core related troubles impacting BTC - Bell Total Connect Voice Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"BTC - MASS",
+                description:"Notification for VSO Core related troubles impacting the BTC - MASS Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"BTC - GOO",
+                description:"Notification for VSO Core related troubles impacting the BTC - GOO Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"BETC - Bell Enterprise Total Connect",
+                description:"Notification for VSO Core related troubles impacting Bell Enterprise Total Connect Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"Bell Hosted IP Voice",
+                description:"Notification for VSO Core related troubles impacting Bell Hosted IP Voice.",
+                severities:DEFAULT
+            },
+            {
+                name:"Bell Conferencing",
+                description:"Notification for VSO Core related troubles impacting Bell Conferencing.",
+                severities:DEFAULT
+            },
+            {
+                name:"Bell Mobility WSM Sip Term",
+                description:"Notification for VSO Core related troubles impacting Bell Mobility WSM Sip Term.",
+                severities:DEFAULT
+            },
+            {
+                name:"EAN / VoiceSelect",
+                description:"Notification for VSO Core related troubles impacting EAN/VoiceSelect Services.",
+                severities:DEFAULT
+            },
+            {
+                name:"Single Number Reach",
+                description:"Notification for VSO Core related troubles impacting Single Number Reach.",
+                severities:DEFAULT
+            },
+            {
+                name:"Bell MSP-IVR",
+                description:"Notification for VSO Core related troubles impacting Bell MSP-IVR.",
+                severities:DEFAULT
+            },
+            {
+                name:"Stentor / ISN Network",
+                description:"Notification for Legacy Stentor/ISN Network troubles supported by VSO.",
+                severities:DEFAULT
+            },
+            {
+                name:"NG-911",
+                description:"Notification for VSO Core related troubles impacting Bell NG-911.",
+                severities:DEFAULT
+            },
+            {
+                name:"E-911",
+                description:"Notification for VSO Core related troubles impacting Bell E-911.",
+                severities:DEFAULT
+            },
+            {
+                name:"MDR",
+                description:"Notification for VSO Core related troubles impacting Microsoft Direct Routing.",
+                severities:DEFAULT
+            },
+            {
+                name:"MOC",
+                description:"Notification for VSO Core related troubles impacting Microsoft Operator Connect.",
+                severities:DEFAULT
+            },
+            {
+                name:"CCAI Platform",
+                description:"Notification for VSO Core related troubles impacting the CCAI Platform.",
+                severities:DEFAULT
+            },
+            {
+                name:"Wholesale SIP Solutions",
+                description:"Notification for VSO Core related troubles impacting Wholesale SIP Solutions.",
+                severities:DEFAULT
+            },
+            {
+                name:"Toll Calling",
+                description:"Notification for troubles impacting Toll Calling services.",
+                severities:DEFAULT
+            },
+            {
+                name:"Local Calling",
+                description:"Notification for troubles impacting Local Calling services.",
+                severities:DEFAULT
+            },
+            {
+                name:"Megalink PRI",
+                description:"Notification for troubles impacting Megalink PRI Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"Voice Lines (Copper)",
+                description:"Notification for troubles impacting Voice Lines (Copper).",
+                severities:DEFAULT
+            },
+            {
+                name:"Toll Free",
+                description:"Notification for troubles impacting Toll Free Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"TOPS",
+                description:"Notification for VSO Core related troubles impacting TOPS VIIZ Service.",
+                severities:DEFAULT
+            }
+        ],
 
-{
-    name:"Bell IPSM",
-    description:"Notification for VSO Core related troubles impacting the Bell IPSM Service.",
-    severities:DEFAULT
-},
-{
-    name:"Bell ODCC",
-    description:"Notification for VSO Core related troubles impacting the Bell ODCC Service.",
-    severities:DEFAULT
-},
-{
-    name:"Bell Voice FTTH & FTTB",
-    description:"Notification for VSO Core related troubles impacting the Bell Voice FTTH & FTTB Service.",
-    severities:DEFAULT
-},
-{
-    name:"Bell SIPT Service",
-    description:"Notification for VSO Core related troubles impacting the Bell SIPT Service.",
-    severities:DEFAULT
-},
-{
-    name:"BTC - Bell Total Connect Voice",
-    description:"Notification for VSO Core related troubles impacting BTC - Bell Total Connect Voice Service.",
-    severities:DEFAULT
-},
-{
-    name:"BTC - MASS",
-    description:"Notification for VSO Core related troubles impacting the BTC - MASS Service.",
-    severities:DEFAULT
-},
-{
-    name:"BTC - GOO",
-    description:"Notification for VSO Core related troubles impacting the BTC - GOO Service.",
-    severities:DEFAULT
-},
-{
-    name:"BETC - Bell Enterprise Total Connect",
-    description:"Notification for VSO Core related troubles impacting Bell Enterprise Total Connect Service.",
-    severities:DEFAULT
-},
-{
-    name:"Bell Hosted IP Voice",
-    description:"Notification for VSO Core related troubles impacting Bell Hosted IP Voice.",
-    severities:DEFAULT
-},
-{
-    name:"Bell Conferencing",
-    description:"Notification for VSO Core related troubles impacting Bell Conferencing.",
-    severities:DEFAULT
-},
-{
-    name:"Bell Mobility WSM Sip Term",
-    description:"Notification for VSO Core related troubles impacting Bell Mobility WSM Sip Term.",
-    severities:DEFAULT
-},
-{
-    name:"EAN / VoiceSelect",
-    description:"Notification for VSO Core related troubles impacting EAN/VoiceSelect Services.",
-    severities:DEFAULT
-},
-{
-    name:"Single Number Reach",
-    description:"Notification for VSO Core related troubles impacting Single Number Reach.",
-    severities:DEFAULT
-},
-{
-    name:"Bell MSP-IVR",
-    description:"Notification for VSO Core related troubles impacting Bell MSP-IVR.",
-    severities:DEFAULT
-},
-{
-    name:"Stentor / ISN Network",
-    description:"Notification for Legacy Stentor/ISN Network troubles supported by VSO.",
-    severities:DEFAULT
-},
-{
-    name:"NG-911",
-    description:"Notification for VSO Core related troubles impacting Bell NG-911.",
-    severities:DEFAULT
-},
-{
-    name:"E-911",
-    description:"Notification for VSO Core related troubles impacting Bell E-911.",
-    severities:DEFAULT
-},
-{
-    name:"MDR",
-    description:"Notification for VSO Core related troubles impacting Microsoft Direct Routing.",
-    severities:DEFAULT
-},
-{
-    name:"MOC",
-    description:"Notification for VSO Core related troubles impacting Microsoft Operator Connect.",
-    severities:DEFAULT
-},
-{
-    name:"CCAI Platform",
-    description:"Notification for VSO Core related troubles impacting the CCAI Platform.",
-    severities:DEFAULT
-},
-{
-    name:"Wholesale SIP Solutions",
-    description:"Notification for VSO Core related troubles impacting Wholesale SIP Solutions.",
-    severities:DEFAULT
-},
-{
-    name:"Toll Calling",
-    description:"Notification for troubles impacting Toll Calling services.",
-    severities:DEFAULT
-},
-{
-    name:"Local Calling",
-    description:"Notification for troubles impacting Local Calling services.",
-    severities:DEFAULT
-},
-{
-    name:"Megalink PRI",
-    description:"Notification for troubles impacting Megalink PRI Service.",
-    severities:DEFAULT
-},
-{
-    name:"Voice Lines (Copper)",
-    description:"Notification for troubles impacting Voice Lines (Copper).",
-    severities:DEFAULT
-},
-{
-    name:"Toll Free",
-    description:"Notification for troubles impacting Toll Free Service.",
-    severities:DEFAULT
-},
-{
-    name:"TOPS",
-    description:"Notification for VSO Core related troubles impacting TOPS VIIZ Service.",
-    severities:DEFAULT
-}
+        EDP: [
+            {
+                name:"Data Analytics Platforms",
+                description:"ArcGIS Enterprise, Couchbase, Darwin, DIM, EMP, Hadoop, JanusGraph, Kubeflow, Kubernetes, Microstrategy, MySQL, Postgres, S3, Streamsets, Trino, Pulse+.",
+                severities:DEFAULT
+            },
+            {
+                name:"Data Products",
+                description:"MRX, Bell Analytics TV, Bell Analytics Internet, Bell Analytics Mobile, Bell Analytics Attribution, Mobile Identity, NDEX.",
+                severities:DEFAULT
+            },
+            {
+                name:"Elastic",
+                description:"Elastic ECE.",
+                severities:DEFAULT
+            },
+            {
+                name:"Infrastructure and Support Tools",
+                description:"Zabbix, Grafana, Hue, MySQL, Prometheus, Haproxy, Jira Bridge.",
+                severities:DEFAULT
+            },
+            {
+                name:"Kafka",
+                description:"Stand-alone Kafka, MRC Kafka Ontario, MRC Kafka Quebec, NSO Strimzi.",
+                severities:DEFAULT
+            },
+            {
+                name:"NSO Services",
+                description:"BID, Wireless Core Applications, SDWAN, NGCORE, IPVPN, NF Configuration, NF Deployment, vLNS Wireless Collectors, 5G Slicing.",
+                severities:DEFAULT
+            },
+            {
+                name:"ONAP Platforms",
+                description:"A&AI, CDS, Policy, SDC, SO, SDNC, DMaaP, CPS, NSO Portal.",
+                severities:DEFAULT
+            },
+            {
+                name:"Probes",
+                description:"NetScout Probes, NetScout ng1, NetScout nBA, Polystar Kalix, Polystar OSIX, Sandvine.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - Data Analytics Platforms",
+                description:"Maintenance notifications for Data Analytics Platforms.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - Data Products",
+                description:"Maintenance notifications for Data Products.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - Elastic",
+                description:"Maintenance notifications for Elastic.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - Infrastructure and Support Tools",
+                description:"Maintenance notifications for Infrastructure and Support Tools.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - Kafka",
+                description:"Maintenance notifications for Kafka.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - NSO Services",
+                description:"Maintenance notifications for NSO Services.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - ONAP Platforms",
+                description:"Maintenance notifications for ONAP Platforms.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - Probes",
+                description:"Maintenance notifications for Probes.",
+                severities:DEFAULT
+            },
+            {
+                name:"GCP Services",
+                description:"Artifact Registry, Cloud Composer, Certificate Store, Monitoring.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - GCP Services",
+                description:"Maintenance notifications for GCP Services.",
+                severities:DEFAULT
+            },
+            {
+                name:"DaaS",
+                description:"Anything related to Data as a Service.",
+                severities:DEFAULT
+            },
+            {
+                name:"AI & GenAI",
+                description:"Bot-Charging Ops Support chatbot, CloudOps Analytics, MOC K2SO chatbot, Service Desk Firehawks, Conversa, GenAI API, Multi Agent Platform, VertexAI.",
+                severities:DEFAULT
+            },
+            {
+                name:"Maintenance - AI & GenAI",
+                description:"Maintenance notifications for AI & GenAI platforms.",
+                severities:DEFAULT
+            }
+        ],
 
-],
+        SOA: [
+            {
+                name:"TBC",
+                description:"To Be Confirmed",
+                severities:DEFAULT
+            }
+        ]
 
-EDP: [
+    };
 
-{
-    name:"Data Analytics Platforms",
-    description:"ArcGIS Enterprise, Couchbase, Darwin, DIM, EMP, Hadoop, JanusGraph, Kubeflow, Kubernetes, Microstrategy, MySQL, Postgres, S3, Streamsets, Trino, Pulse+.",
-    severities:DEFAULT
-},
-{
-    name:"Data Products",
-    description:"MRX, Bell Analytics TV, Bell Analytics Internet, Bell Analytics Mobile, Bell Analytics Attribution, Mobile Identity, NDEX.",
-    severities:DEFAULT
-},
-{
-    name:"Elastic",
-    description:"Elastic ECE.",
-    severities:DEFAULT
-},
-{
-    name:"Infrastructure and Support Tools",
-    description:"Zabbix, Grafana, Hue, MySQL, Prometheus, Haproxy, Jira Bridge.",
-    severities:DEFAULT
-},
-{
-    name:"Kafka",
-    description:"Stand-alone Kafka, MRC Kafka Ontario, MRC Kafka Quebec, NSO Strimzi.",
-    severities:DEFAULT
-},
-{
-    name:"NSO Services",
-    description:"BID, Wireless Core Applications, SDWAN, NGCORE, IPVPN, NF Configuration, NF Deployment, vLNS Wireless Collectors, 5G Slicing.",
-    severities:DEFAULT
-},
-{
-    name:"ONAP Platforms",
-    description:"A&AI, CDS, Policy, SDC, SO, SDNC, DMaaP, CPS, NSO Portal.",
-    severities:DEFAULT
-},
-{
-    name:"Probes",
-    description:"NetScout Probes, NetScout ng1, NetScout nBA, Polystar Kalix, Polystar OSIX, Sandvine.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - Data Analytics Platforms",
-    description:"Maintenance notifications for Data Analytics Platforms.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - Data Products",
-    description:"Maintenance notifications for Data Products.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - Elastic",
-    description:"Maintenance notifications for Elastic.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - Infrastructure and Support Tools",
-    description:"Maintenance notifications for Infrastructure and Support Tools.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - Kafka",
-    description:"Maintenance notifications for Kafka.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - NSO Services",
-    description:"Maintenance notifications for NSO Services.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - ONAP Platforms",
-    description:"Maintenance notifications for ONAP Platforms.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - Probes",
-    description:"Maintenance notifications for Probes.",
-    severities:DEFAULT
-},
-{
-    name:"GCP Services",
-    description:"Artifact Registry, Cloud Composer, Certificate Store, Monitoring.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - GCP Services",
-    description:"Maintenance notifications for GCP Services.",
-    severities:DEFAULT
-},
-{
-    name:"DaaS",
-    description:"Anything related to Data as a Service.",
-    severities:DEFAULT
-},
-{
-    name:"AI & GenAI",
-    description:"Bot-Charging Ops Support chatbot, CloudOps Analytics, MOC K2SO chatbot, Service Desk Firehawks, Conversa, GenAI API, Multi Agent Platform, VertexAI.",
-    severities:DEFAULT
-},
-{
-    name:"Maintenance - AI & GenAI",
-    description:"Maintenance notifications for AI & GenAI platforms.",
-    severities:DEFAULT
-}
+    // Parse a preference string into savedSelections for a group
+    // Format: "CategoryName:Severity1,Severity2;AnotherCategory:Severity3"
+    function parsePreferenceString(prefString) {
+        var selections = {};
+        if (!prefString) {
+            return selections;
+        }
+        var entries = prefString.split(';');
+        for (var i = 0; i < entries.length; i++) {
+            var entry = entries[i].trim();
+            if (!entry) {
+                continue;
+            }
+            var colonIndex = entry.indexOf(':');
+            if (colonIndex === -1) {
+                continue;
+            }
+            var categoryName = entry.substring(0, colonIndex).trim();
+            var severitiesStr = entry.substring(colonIndex + 1).trim();
+            if (categoryName && severitiesStr) {
+                var sevArray = severitiesStr.split(',');
+                var sevObj = {};
+                for (var j = 0; j < sevArray.length; j++) {
+                    var sev = sevArray[j].trim();
+                    if (sev) {
+                        sevObj[sev] = true;
+                    }
+                }
+                selections[categoryName] = sevObj;
+            }
+        }
+        return selections;
+    }
 
-],
+    // Build a preference string from a group's categories in c.groupData
+    // Iterates ALL categories for that group, checks savedSelections
+    function buildPreferenceString(groupName) {
+        var categories = c.groupData[groupName] || [];
+        var selections = c.savedSelections[groupName] || {};
+        var parts = [];
+        for (var i = 0; i < categories.length; i++) {
+            var cat = categories[i];
+            var catSelections = selections[cat.name];
+            if (catSelections) {
+                var sevs = [];
+                for (var sev in catSelections) {
+                    if (catSelections.hasOwnProperty(sev) && catSelections[sev]) {
+                        sevs.push(sev);
+                    }
+                }
+                if (sevs.length > 0) {
+                    parts.push(cat.name + ':' + sevs.join(','));
+                }
+            }
+        }
+        return parts.join(';');
+    }
 
-SOA: [
+    // Apply saved selections to the currently displayed categories
+    function applySelectionsToCategories() {
+        var groupName = c.data.distributionGroup;
+        var selections = c.savedSelections[groupName] || {};
+        angular.forEach(c.data.categories, function(category) {
+            if (!category.selected) {
+                category.selected = {};
+            }
+            if (selections[category.name]) {
+                category.selected = angular.copy(selections[category.name]);
+            }
+        });
+    }
 
-{
-    name:"TBC",
-    description:"To Be Confirmed",
-    severities:DEFAULT
-}
+    // Save current category selections back to savedSelections
+    // Uses c.previousGroup because ng-change fires AFTER ng-model updates
+    function persistCurrentSelections(groupName) {
+        var group = groupName || c.previousGroup;
+        if (!c.savedSelections[group]) {
+            c.savedSelections[group] = {};
+        }
+        angular.forEach(c.data.categories, function(category) {
+            if (category.selected) {
+                c.savedSelections[group][category.name] = angular.copy(category.selected);
+            }
+        });
+    }
 
-]
-		}
+    // Load saved preferences from server data
+    if (c.data.hasSavedPrefs) {
+        if (c.data.language) {
+            c.data.language = c.data.language;
+        }
+        if (c.data.region) {
+            c.data.regions = c.data.region.split(',');
+            for (var r = 0; r < c.data.regions.length; r++) {
+                c.data.regions[r] = c.data.regions[r].trim();
+            }
+        }
+        c.savedSelections.NNOC = parsePreferenceString(c.data.nnoc_preferences);
+        c.savedSelections.TMNSNOC = parsePreferenceString(c.data.tmnsnoc_preferences);
+        c.savedSelections.VSO = parsePreferenceString(c.data.vso_preferences);
+        c.savedSelections.EDP = parsePreferenceString(c.data.edp_preferences);
+        c.savedSelections.SOA = parsePreferenceString(c.data.soa_preferences);
+    }
 
-c.changeGroup = function () {
-
-    c.data.categories = angular.copy(
-        c.groupData[c.data.distributionGroup] || []
-    );
-
-    angular.forEach(c.data.categories, function(category) {
-
-        if (!category.selected) {
-            category.selected = {};
+    c.changeGroup = function() {
+        // Persist current selections using the PREVIOUS group name
+        // (ng-change fires after ng-model updates, so c.data.distributionGroup is already the new value)
+        if (c.data.categories && c.data.categories.length > 0) {
+            persistCurrentSelections(c.previousGroup);
         }
 
-    });
-};
+        // Update previousGroup to the new selection
+        c.previousGroup = c.data.distributionGroup;
 
-c.changeGroup();
-	};]]></client_script>
+        // Load the new group's categories
+        c.data.categories = angular.copy(
+            c.groupData[c.data.distributionGroup] || []
+        );
+
+        // Initialize selected objects and apply saved selections
+        angular.forEach(c.data.categories, function(category) {
+            if (!category.selected) {
+                category.selected = {};
+            }
+        });
+
+        applySelectionsToCategories();
+    };
+
+    c.save = function() {
+        // Persist current group's selections before saving (use current group directly)
+        persistCurrentSelections(c.data.distributionGroup);
+
+        // Build preference strings for all groups
+        var nnocPrefs = buildPreferenceString('NNOC');
+        var tmnsnocPrefs = buildPreferenceString('TMNSNOC');
+        var vsoPrefs = buildPreferenceString('VSO');
+        var edpPrefs = buildPreferenceString('EDP');
+        var soaPrefs = buildPreferenceString('SOA');
+
+        // Build region string from array
+        var regionStr = '';
+        if (c.data.regions && c.data.regions.length > 0) {
+            regionStr = c.data.regions.join(',');
+        }
+
+        c.server.get({
+            action: 'save',
+            language: c.data.language || 'English',
+            region: regionStr,
+            nnoc_preferences: nnocPrefs,
+            tmnsnoc_preferences: tmnsnocPrefs,
+            vso_preferences: vsoPrefs,
+            edp_preferences: edpPrefs,
+            soa_preferences: soaPrefs
+        }).then(function(response) {
+            if (response.data.success) {
+                c.data.message = response.data.message;
+                c.data.messageType = 'success';
+                c.data.hasSavedPrefs = true;
+            } else {
+                c.data.message = response.data.message || 'Error saving preferences.';
+                c.data.messageType = 'error';
+            }
+        }, function() {
+            c.data.message = 'An error occurred while saving preferences.';
+            c.data.messageType = 'error';
+        });
+    };
+
+    c.cancel = function() {
+        // Reset form to defaults
+        c.data.language = "English";
+        c.data.regions = [];
+        c.data.distributionGroup = "NNOC";
+        c.data.message = '';
+        c.data.messageType = '';
+
+        // Clear all saved selections
+        c.savedSelections = {
+            NNOC: {},
+            TMNSNOC: {},
+            VSO: {},
+            EDP: {},
+            SOA: {}
+        };
+
+        // Reload categories for the default group
+        c.data.categories = angular.copy(c.groupData['NNOC'] || []);
+        angular.forEach(c.data.categories, function(category) {
+            category.selected = {};
+        });
+    };
+
+    // Initialize: load categories for the default group
+    c.changeGroup();
+
+};]]></client_script>
         <controller_as>c</controller_as>
-        <css>/**************************************************&#13;
- MAIN PAGE&#13;
-**************************************************/&#13;
-&#13;
-.flash-wrapper{&#13;
-    padding:32px;&#13;
-    min-height:100vh;&#13;
-&#13;
-    background:&#13;
-        radial-gradient(circle at top right,#dcecff 0%,transparent 35%),&#13;
-        radial-gradient(circle at bottom left,#e7f3ff 0%,transparent 30%),&#13;
-        #f4f8fc;&#13;
-&#13;
-    font-family:'Segoe UI',sans-serif;&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- HEADER&#13;
-**************************************************/&#13;
-&#13;
-.flash-header{&#13;
-    display:flex;&#13;
-    justify-content:space-between;&#13;
-    align-items:center;&#13;
-&#13;
-    padding:28px 32px;&#13;
-    margin-bottom:30px;&#13;
-&#13;
-    background:linear-gradient(&#13;
-      135deg,&#13;
-      #002b72 0%,&#13;
-      #0048b4 55%,&#13;
-      #0084ff 100%&#13;
-    );&#13;
-&#13;
-    color:#fff;&#13;
-    border-radius:24px;&#13;
-&#13;
-    box-shadow:&#13;
-      0 18px 40px rgba(0,62,155,.25);&#13;
-}&#13;
-&#13;
-.flash-brand{&#13;
-    display:flex;&#13;
-    align-items:center;&#13;
-    gap:18px;&#13;
-}&#13;
-&#13;
-.flash-header-icon{&#13;
-    height:72px;&#13;
-    width:72px;&#13;
-&#13;
-    border-radius:20px;&#13;
-&#13;
-    background:rgba(255,255,255,.18);&#13;
-&#13;
-    display:flex;&#13;
-    align-items:center;&#13;
-    justify-content:center;&#13;
-&#13;
-    font-size:30px;&#13;
-&#13;
-    backdrop-filter:blur(8px);&#13;
-}&#13;
-&#13;
-.flash-titles h1{&#13;
-    margin:0;&#13;
-    font-size:34px;&#13;
-    font-weight:700;&#13;
-    letter-spacing:1px;&#13;
-}&#13;
-&#13;
-.flash-titles p{&#13;
-    margin:4px 0 0;&#13;
-    opacity:.9;&#13;
-    font-size:14px;&#13;
-}&#13;
-&#13;
-.flash-status{&#13;
-    background:rgba(255,255,255,.15);&#13;
-&#13;
-    padding:12px 18px;&#13;
-&#13;
-    border-radius:40px;&#13;
-&#13;
-    font-size:13px;&#13;
-    font-weight:600;&#13;
-&#13;
-    backdrop-filter:blur(10px);&#13;
-}&#13;
-&#13;
-.flash-status i{&#13;
-    margin-right:8px;&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- FILTERS&#13;
-**************************************************/&#13;
-&#13;
-.flash-filter-card{&#13;
-    background:rgba(255,255,255,.92);&#13;
-&#13;
-    backdrop-filter:blur(16px);&#13;
-&#13;
-    padding:26px;&#13;
-&#13;
-    border-radius:24px;&#13;
-&#13;
-    box-shadow:&#13;
-      0 15px 35px rgba(10,35,80,.08);&#13;
-&#13;
-    display:grid;&#13;
-&#13;
-    grid-template-columns:&#13;
-        repeat(auto-fit,minmax(280px,1fr));&#13;
-&#13;
-    gap:24px;&#13;
-&#13;
-    margin-bottom:30px;&#13;
-}&#13;
-&#13;
-.field label{&#13;
-&#13;
-    display:block;&#13;
-&#13;
-    color:#28456b;&#13;
-&#13;
-    font-size:13px;&#13;
-&#13;
-    font-weight:600;&#13;
-&#13;
-    margin-bottom:8px;&#13;
-&#13;
-    text-transform:uppercase;&#13;
-&#13;
-    letter-spacing:.6px;&#13;
-}&#13;
-&#13;
-.field select{&#13;
-&#13;
-    width:100%;&#13;
-&#13;
-    min-height:48px;&#13;
-&#13;
-    border:1px solid #d4e1ef;&#13;
-&#13;
-    border-radius:14px;&#13;
-&#13;
-    padding:12px 15px;&#13;
-&#13;
-    background:#fff;&#13;
-&#13;
-    color:#173356;&#13;
-&#13;
-    transition:.25s;&#13;
-}&#13;
-&#13;
-.field select:hover{&#13;
-    border-color:#0078ff;&#13;
-}&#13;
-&#13;
-.field select:focus{&#13;
-    outline:none;&#13;
-&#13;
-    border-color:#0078ff;&#13;
-&#13;
-    box-shadow:&#13;
-      0 0 0 4px rgba(0,120,255,.15);&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- SECTION TITLE&#13;
-**************************************************/&#13;
-&#13;
-.flash-section h3{&#13;
-&#13;
-    margin-bottom:20px;&#13;
-&#13;
-    color:#003c96;&#13;
-&#13;
-    font-weight:700;&#13;
-&#13;
-    font-size:24px;&#13;
-&#13;
-    position:relative;&#13;
-}&#13;
-&#13;
-.flash-section h3:after{&#13;
-&#13;
-    content:'';&#13;
-&#13;
-    display:block;&#13;
-&#13;
-    width:60px;&#13;
-&#13;
-    height:4px;&#13;
-&#13;
-    background:#0078ff;&#13;
-&#13;
-    border-radius:5px;&#13;
-&#13;
-    margin-top:8px;&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- CATEGORY GRID&#13;
-**************************************************/&#13;
-&#13;
-.category-grid{&#13;
-&#13;
-    display:grid;&#13;
-&#13;
-    grid-template-columns:&#13;
-      repeat(auto-fill,minmax(380px,1fr));&#13;
-&#13;
-    gap:24px;&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- CATEGORY CARD&#13;
-**************************************************/&#13;
-&#13;
-.category-card{&#13;
-&#13;
-    background:#fff;&#13;
-&#13;
-    border-radius:22px;&#13;
-&#13;
-    padding:24px;&#13;
-&#13;
-    border-top:5px solid #0078ff;&#13;
-&#13;
-    box-shadow:&#13;
-      0 12px 28px rgba(20,42,74,.08);&#13;
-&#13;
-    transition:.25s;&#13;
-}&#13;
-&#13;
-.category-card:hover{&#13;
-&#13;
-    transform:translateY(-6px);&#13;
-&#13;
-    box-shadow:&#13;
-      0 18px 35px rgba(0,63,155,.15);&#13;
-}&#13;
-&#13;
-.category-title{&#13;
-&#13;
-    font-size:20px;&#13;
-&#13;
-    font-weight:700;&#13;
-&#13;
-    color:#003c96;&#13;
-&#13;
-    margin-bottom:10px;&#13;
-}&#13;
-&#13;
-.category-description{&#13;
-&#13;
-    color:#5d6f85;&#13;
-&#13;
-    line-height:1.6;&#13;
-&#13;
-    font-size:13px;&#13;
-&#13;
-    min-height:90px;&#13;
-&#13;
-    margin-bottom:20px;&#13;
-}&#13;
-&#13;
-.severity-title{&#13;
-&#13;
-    color:#173356;&#13;
-&#13;
-    font-weight:700;&#13;
-&#13;
-    margin-bottom:12px;&#13;
-&#13;
-    font-size:13px;&#13;
-&#13;
-    text-transform:uppercase;&#13;
-&#13;
-    letter-spacing:.6px;&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- SEVERITY PILLS&#13;
-**************************************************/&#13;
-&#13;
-.severity-container{&#13;
-&#13;
-    display:flex;&#13;
-&#13;
-    flex-wrap:wrap;&#13;
-&#13;
-    gap:10px;&#13;
-}&#13;
-&#13;
-.severity-pill{&#13;
-&#13;
-    position:relative;&#13;
-&#13;
-    overflow:hidden;&#13;
-&#13;
-    cursor:pointer;&#13;
-&#13;
-    background:#eef5ff;&#13;
-&#13;
-    border:1px solid #d3e7ff;&#13;
-&#13;
-    border-radius:30px;&#13;
-&#13;
-    padding:8px 14px;&#13;
-&#13;
-    font-size:13px;&#13;
-&#13;
-    transition:.25s;&#13;
-}&#13;
-&#13;
-.severity-pill:hover{&#13;
-&#13;
-    background:#dbeaff;&#13;
-&#13;
-    transform:scale(1.05);&#13;
-}&#13;
-&#13;
-.severity-pill input{&#13;
-&#13;
-    margin-right:6px;&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- CUSTOM CHECKBOX&#13;
-**************************************************/&#13;
-&#13;
-.severity-pill input[type="checkbox"]{&#13;
-&#13;
-    accent-color:#0078ff;&#13;
-&#13;
-    transform:scale(1.1);&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- MOBILE&#13;
-**************************************************/&#13;
-&#13;
-@media(max-width:768px){&#13;
-&#13;
-.flash-header{&#13;
-&#13;
-    flex-direction:column;&#13;
-&#13;
-    gap:20px;&#13;
-&#13;
-    text-align:center;&#13;
-}&#13;
-&#13;
-.flash-brand{&#13;
-&#13;
-    flex-direction:column;&#13;
-}&#13;
-&#13;
-.category-grid{&#13;
-&#13;
-    grid-template-columns:1fr;&#13;
-}&#13;
-&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- ACTION BUTTONS&#13;
-**************************************************/&#13;
-&#13;
-.flash-actions{&#13;
-&#13;
-    margin-top:40px;&#13;
-&#13;
-    display:flex;&#13;
-&#13;
-    justify-content:flex-end;&#13;
-&#13;
-    gap:15px;&#13;
-}&#13;
-&#13;
-.flash-btn{&#13;
-&#13;
-    border:none;&#13;
-&#13;
-    padding:14px 28px;&#13;
-&#13;
-    border-radius:14px;&#13;
-&#13;
-    font-size:14px;&#13;
-&#13;
-    font-weight:600;&#13;
-&#13;
-    cursor:pointer;&#13;
-&#13;
-    transition:.25s;&#13;
-&#13;
-    display:flex;&#13;
-&#13;
-    align-items:center;&#13;
-&#13;
-    gap:10px;&#13;
-}&#13;
-&#13;
-.flash-btn i{&#13;
-    font-size:14px;&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- PRIMARY BUTTON&#13;
-**************************************************/&#13;
-&#13;
-.flash-btn-primary{&#13;
-&#13;
-    color:#fff;&#13;
-&#13;
-    background:linear-gradient(&#13;
-      135deg,&#13;
-      #0055d4,&#13;
-      #0089ff&#13;
-    );&#13;
-&#13;
-    box-shadow:&#13;
-        0 10px 25px rgba(0,123,255,.30);&#13;
-}&#13;
-&#13;
-.flash-btn-primary:hover{&#13;
-&#13;
-    transform:translateY(-2px);&#13;
-&#13;
-    box-shadow:&#13;
-        0 15px 35px rgba(0,123,255,.40);&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- SECONDARY BUTTON&#13;
-**************************************************/&#13;
-&#13;
-.flash-btn-secondary{&#13;
-&#13;
-    background:#fff;&#13;
-&#13;
-    color:#41546c;&#13;
-&#13;
-    border:1px solid #d9e3ef;&#13;
-}&#13;
-&#13;
-.flash-btn-secondary:hover{&#13;
-&#13;
-    background:#f6f9fc;&#13;
-&#13;
-    transform:translateY(-2px);&#13;
-}&#13;
-&#13;
-/**************************************************&#13;
- MOBILE&#13;
-**************************************************/&#13;
-&#13;
-@media(max-width:768px){&#13;
-&#13;
-    .flash-actions{&#13;
-&#13;
-        flex-direction:column-reverse;&#13;
-&#13;
-        width:100%;&#13;
-    }&#13;
-&#13;
-    .flash-btn{&#13;
-&#13;
-        width:100%;&#13;
-&#13;
-        justify-content:center;&#13;
-    }&#13;
-&#13;
+        <css>/**************************************************
+ MAIN PAGE
+**************************************************/
+
+.flash-wrapper{
+    padding:32px;
+    min-height:100vh;
+
+    background:
+        radial-gradient(circle at top right,#dcecff 0%,transparent 35%),
+        radial-gradient(circle at bottom left,#e7f3ff 0%,transparent 30%),
+        #f4f8fc;
+
+    font-family:'Segoe UI',sans-serif;
+}
+
+/**************************************************
+ HEADER
+**************************************************/
+
+.flash-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    padding:28px 32px;
+    margin-bottom:30px;
+
+    background:linear-gradient(
+      135deg,
+      #002b72 0%,
+      #0048b4 55%,
+      #0084ff 100%
+    );
+
+    color:#fff;
+    border-radius:24px;
+
+    box-shadow:
+      0 18px 40px rgba(0,62,155,.25);
+}
+
+.flash-brand{
+    display:flex;
+    align-items:center;
+    gap:18px;
+}
+
+.flash-header-icon{
+    height:72px;
+    width:72px;
+
+    border-radius:20px;
+
+    background:rgba(255,255,255,.18);
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:30px;
+
+    backdrop-filter:blur(8px);
+}
+
+.flash-titles h1{
+    margin:0;
+    font-size:34px;
+    font-weight:700;
+    letter-spacing:1px;
+}
+
+.flash-titles p{
+    margin:4px 0 0;
+    opacity:.9;
+    font-size:14px;
+}
+
+.flash-status{
+    background:rgba(255,255,255,.15);
+
+    padding:12px 18px;
+
+    border-radius:40px;
+
+    font-size:13px;
+    font-weight:600;
+
+    backdrop-filter:blur(10px);
+}
+
+.flash-status i{
+    margin-right:8px;
+}
+
+/**************************************************
+ FILTERS
+**************************************************/
+
+.flash-filter-card{
+    background:rgba(255,255,255,.92);
+
+    backdrop-filter:blur(16px);
+
+    padding:26px;
+
+    border-radius:24px;
+
+    box-shadow:
+      0 15px 35px rgba(10,35,80,.08);
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fit,minmax(280px,1fr));
+
+    gap:24px;
+
+    margin-bottom:30px;
+}
+
+.field label{
+
+    display:block;
+
+    color:#28456b;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    margin-bottom:8px;
+
+    text-transform:uppercase;
+
+    letter-spacing:.6px;
+}
+
+.field select{
+
+    width:100%;
+
+    min-height:48px;
+
+    border:1px solid #d4e1ef;
+
+    border-radius:14px;
+
+    padding:12px 15px;
+
+    background:#fff;
+
+    color:#173356;
+
+    transition:.25s;
+}
+
+.field select:hover{
+    border-color:#0078ff;
+}
+
+.field select:focus{
+    outline:none;
+
+    border-color:#0078ff;
+
+    box-shadow:
+      0 0 0 4px rgba(0,120,255,.15);
+}
+
+/**************************************************
+ SECTION TITLE
+**************************************************/
+
+.flash-section h3{
+
+    margin-bottom:20px;
+
+    color:#003c96;
+
+    font-weight:700;
+
+    font-size:24px;
+
+    position:relative;
+}
+
+.flash-section h3:after{
+
+    content:'';
+
+    display:block;
+
+    width:60px;
+
+    height:4px;
+
+    background:#0078ff;
+
+    border-radius:5px;
+
+    margin-top:8px;
+}
+
+/**************************************************
+ CATEGORY GRID
+**************************************************/
+
+.category-grid{
+
+    display:grid;
+
+    grid-template-columns:
+      repeat(auto-fill,minmax(380px,1fr));
+
+    gap:24px;
+}
+
+/**************************************************
+ CATEGORY CARD
+**************************************************/
+
+.category-card{
+
+    background:#fff;
+
+    border-radius:22px;
+
+    padding:24px;
+
+    border-top:5px solid #0078ff;
+
+    box-shadow:
+      0 12px 28px rgba(20,42,74,.08);
+
+    transition:.25s;
+}
+
+.category-card:hover{
+
+    transform:translateY(-6px);
+
+    box-shadow:
+      0 18px 35px rgba(0,63,155,.15);
+}
+
+.category-title{
+
+    font-size:20px;
+
+    font-weight:700;
+
+    color:#003c96;
+
+    margin-bottom:10px;
+}
+
+.category-description{
+
+    color:#5d6f85;
+
+    line-height:1.6;
+
+    font-size:13px;
+
+    min-height:90px;
+
+    margin-bottom:20px;
+}
+
+.severity-title{
+
+    color:#173356;
+
+    font-weight:700;
+
+    margin-bottom:12px;
+
+    font-size:13px;
+
+    text-transform:uppercase;
+
+    letter-spacing:.6px;
+}
+
+/**************************************************
+ SEVERITY PILLS
+**************************************************/
+
+.severity-container{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+}
+
+.severity-pill{
+
+    position:relative;
+
+    overflow:hidden;
+
+    cursor:pointer;
+
+    background:#eef5ff;
+
+    border:1px solid #d3e7ff;
+
+    border-radius:30px;
+
+    padding:8px 14px;
+
+    font-size:13px;
+
+    transition:.25s;
+}
+
+.severity-pill:hover{
+
+    background:#dbeaff;
+
+    transform:scale(1.05);
+}
+
+.severity-pill input{
+
+    margin-right:6px;
+}
+
+/**************************************************
+ CUSTOM CHECKBOX
+**************************************************/
+
+.severity-pill input[type="checkbox"]{
+
+    accent-color:#0078ff;
+
+    transform:scale(1.1);
+}
+
+/**************************************************
+ MOBILE
+**************************************************/
+
+@media(max-width:768px){
+
+.flash-header{
+
+    flex-direction:column;
+
+    gap:20px;
+
+    text-align:center;
+}
+
+.flash-brand{
+
+    flex-direction:column;
+}
+
+.category-grid{
+
+    grid-template-columns:1fr;
+}
+
+}
+
+/**************************************************
+ ACTION BUTTONS
+**************************************************/
+
+.flash-actions{
+
+    margin-top:40px;
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    gap:15px;
+}
+
+.flash-btn{
+
+    border:none;
+
+    padding:14px 28px;
+
+    border-radius:14px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+}
+
+.flash-btn i{
+    font-size:14px;
+}
+
+/**************************************************
+ PRIMARY BUTTON
+**************************************************/
+
+.flash-btn-primary{
+
+    color:#fff;
+
+    background:linear-gradient(
+      135deg,
+      #0055d4,
+      #0089ff
+    );
+
+    box-shadow:
+        0 10px 25px rgba(0,123,255,.30);
+}
+
+.flash-btn-primary:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:
+        0 15px 35px rgba(0,123,255,.40);
+}
+
+/**************************************************
+ SECONDARY BUTTON
+**************************************************/
+
+.flash-btn-secondary{
+
+    background:#fff;
+
+    color:#41546c;
+
+    border:1px solid #d9e3ef;
+}
+
+.flash-btn-secondary:hover{
+
+    background:#f6f9fc;
+
+    transform:translateY(-2px);
+}
+
+/**************************************************
+ MOBILE
+**************************************************/
+
+@media(max-width:768px){
+
+    .flash-actions{
+
+        flex-direction:column-reverse;
+
+        width:100%;
+    }
+
+    .flash-btn{
+
+        width:100%;
+
+        justify-content:center;
+    }
+
 }</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
@@ -970,19 +1155,101 @@ c.changeGroup();
         <public>false</public>
         <roles/>
         <script><![CDATA[(function() {
-  /* populate the 'data' object */
-  /* e.g., data.table = $sp.getValue('table'); */
 
-})();]]></script>
+    data.hasSavedPrefs = false;
+    data.language = '';
+    data.region = '';
+    data.nnoc_preferences = '';
+    data.tmnsnoc_preferences = '';
+    data.vso_preferences = '';
+    data.edp_preferences = '';
+    data.soa_preferences = '';
+    data.message = '';
+    data.success = false;
+    data.userName = '';
+    data.userEmail = '';
+
+    var userID = gs.getUserID();
+
+    // Get current user info
+    var userGr = new GlideRecord('sys_user');
+    if (userGr.get(userID)) {
+        data.userName = userGr.getDisplayValue('name') + '';
+        data.userEmail = userGr.getValue('email') + '';
+    }
+
+    if (input && input.action === 'save') {
+
+        var grCheck = new GlideRecord('x_bellc_bell_flash_flash_incident');
+        grCheck.addQuery('flash_user', userID);
+        grCheck.addQuery('record_type', 'user');
+        grCheck.setLimit(1);
+        grCheck.query();
+
+        if (grCheck.next()) {
+            grCheck.setValue('language', input.language || '');
+            grCheck.setValue('region', input.region || '');
+            grCheck.setValue('nnoc_preferences', input.nnoc_preferences || '');
+            grCheck.setValue('tmnsnoc_preferences', input.tmnsnoc_preferences || '');
+            grCheck.setValue('vso_preferences', input.vso_preferences || '');
+            grCheck.setValue('edp_preferences', input.edp_preferences || '');
+            grCheck.setValue('soa_preferences', input.soa_preferences || '');
+            grCheck.update();
+            data.message = 'Preferences saved successfully.';
+            data.success = true;
+        } else {
+            var grNew = new GlideRecord('x_bellc_bell_flash_flash_incident');
+            grNew.initialize();
+            grNew.setValue('record_type', 'user');
+            grNew.setValue('flash_user', userID);
+            grNew.setValue('opened_by', userID);
+            grNew.setValue('language', input.language || '');
+            grNew.setValue('region', input.region || '');
+            grNew.setValue('nnoc_preferences', input.nnoc_preferences || '');
+            grNew.setValue('tmnsnoc_preferences', input.tmnsnoc_preferences || '');
+            grNew.setValue('vso_preferences', input.vso_preferences || '');
+            grNew.setValue('edp_preferences', input.edp_preferences || '');
+            grNew.setValue('soa_preferences', input.soa_preferences || '');
+            grNew.insert();
+            data.message = 'Preferences saved successfully.';
+            data.success = true;
+        }
+
+        return;
+
+    }
+
+    // Initial load - check for existing preferences
+    var gr = new GlideRecord('x_bellc_bell_flash_flash_incident');
+    gr.addQuery('flash_user', userID);
+    gr.addQuery('record_type', 'user');
+    gr.setLimit(1);
+    gr.query();
+
+    if (gr.next()) {
+        data.hasSavedPrefs = true;
+        data.language = gr.getValue('language') || '';
+        data.region = gr.getValue('region') || '';
+        data.nnoc_preferences = gr.getValue('nnoc_preferences') || '';
+        data.tmnsnoc_preferences = gr.getValue('tmnsnoc_preferences') || '';
+        data.vso_preferences = gr.getValue('vso_preferences') || '';
+        data.edp_preferences = gr.getValue('edp_preferences') || '';
+        data.soa_preferences = gr.getValue('soa_preferences') || '';
+    }
+
+})();
+]]></script>
         <servicenow>false</servicenow>
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>abhishek.pandey_local</sys_created_by>
         <sys_created_on>2026-08-12 09:19:26</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
         <sys_id>7539dedf356ec3902e334cc7c870139f</sys_id>
         <sys_mod_count>13</sys_mod_count>
         <sys_name>Bell Flash User preferences</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_widget_7539dedf356ec3902e334cc7c870139f</sys_update_name>
         <sys_updated_by>abhishek.pandey_local</sys_updated_by>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "serialNumber": "urn:uuid:244d4998-33b9-4806-9372-1759123aa26e",
+  "metadata": {
+    "timestamp": "2026-08-28T13:11:57.380Z",
+    "tools": {
+      "components": [
+        {
+          "type": "library",
+          "name": "sdk-build-plugins",
+          "group": "@servicenow",
+          "version": "4.11.2",
+          "author": "ServiceNow"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "x-bellc-bell-flash",
+      "version": "1.0.0",
+      "bom-ref": "pkg:servicenow/x-bellc-bell-flash@1.0.0?sys_scope_id=e4322cf12d66cf1082c426a7b7581266",
+      "licenses": [
+        {
+          "license": {
+            "name": "UNLICENSED"
+          }
+        }
+      ],
+      "purl": "pkg:servicenow/x-bellc-bell-flash@1.0.0?sys_scope_id=e4322cf12d66cf1082c426a7b7581266"
+    }
+  },
+  "components": [],
+  "dependencies": [
+    {
+      "ref": "pkg:servicenow/x-bellc-bell-flash@1.0.0?sys_scope_id=e4322cf12d66cf1082c426a7b7581266"
+    }
+  ]
+}]]></content>
+        <external_source>false</external_source>
+        <path>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/bom.json</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-28 07:49:20</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>9f6fae50363f4c8dae201851d645790e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/bom.json</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_module_9f6fae50363f4c8dae201851d645790e</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-28 07:49:20</sys_updated_on>
+    </sys_module>
+</record_update>

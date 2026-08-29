@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_css">
+    <sp_css action="INSERT_OR_UPDATE">
+        <css>.sc-field-error-label {
+  background-color: #00215e !important;
+}
+b, strong {
+  font-family: 'Bell Slim Black';
+  font-weight: bold;
+}
+.nav  &gt; li {
+  margin-top: .3em !important;
+}
+.top-container {
+  margin-top:1rem;
+}
+.navbar {
+  position: relative;
+  min-height: 8rem;
+  padding-top: 0.6rem;
+  margin-bottom: 2rem;
+  border: .1rem solid transparent;
+}
+.navbar-inverse .navbar-nav  &gt; li &gt; a {
+  color: #ffffff;
+  font-family: "arial"
+}
+.navbar-inverse .navbar-nav  &gt; li &gt; a:hover, .navbar-inverse .navbar-nav  &gt; li &gt; a:focus {
+  color: #ffffff;
+  background-color: #428bca;
+}
+.btn {
+  border-radius: 2.5rem;
+}
+
+.breadcrumbs-container .breadcrumbs a:not(.text-muted):not(.btn), .table-striped td a:not(.text-muted):not(.btn), .panel-footer a:not(.text-muted):not(.btn) {
+  color: #428bca; /*!important;*/
+}
+
+.panel-default .panel-heading, .panel-heading.panel-la-jolla-default {
+  background-color: unset;
+  border-color: #dee5e7;
+}
+
+.panel {
+  border-radius: 1.2rem;
+}
+textarea.form-control {
+  border-radius: .4rem;
+  border-color: lightgray;
+}
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: "bell slim black";
+  font-weight: 500;
+  line-height: 1.1;
+  color: inherit;
+}</css>
+        <name>bell markups.css</name>
+        <sys_class_name>sp_css</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-13 08:15:48</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>4f341f2735e647d0df49cd0e0877405a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>bell markups.css</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_css_4f341f2735e647d0df49cd0e0877405a</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-13 08:15:48</sys_updated_on>
+        <turn_off_scss_compilation>false</turn_off_scss_compilation>
+    </sp_css>
+</record_update>

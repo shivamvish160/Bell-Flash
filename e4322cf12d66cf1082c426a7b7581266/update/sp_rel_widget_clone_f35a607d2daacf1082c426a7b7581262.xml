@@ -3,7 +3,7 @@
         <child display_value="Bell Flash SP Footer">f75a60b92daacf1082c426a7b758128e</child>
         <cloned>2022-10-06 21:46:59</cloned>
         <last_validated>2022-10-06 21:46:59</last_validated>
-        <parent display_value="Bell ESC Footer">caf8a70f4719d550ae448109536d43b9</parent>
+        <parent display_value="">caf8a70f4719d550ae448109536d43b9</parent>
         <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;sp_widget&gt;&lt;category&gt;custom&lt;/category&gt;&lt;client_script&gt;&lt;![CDATA[api.controller=function() {
   /* widget controller */
   var c = this;
@@ -55,11 +55,13 @@
         <sys_class_name>sp_rel_widget_clone</sys_class_name>
         <sys_created_by>GI10154</sys_created_by>
         <sys_created_on>2026-08-07 09:23:45</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
         <sys_id>f35a607d2daacf1082c426a7b7581262</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name>f75a60b92daacf1082c426a7b758128e</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_rel_widget_clone_f35a607d2daacf1082c426a7b7581262</sys_update_name>
         <sys_updated_by>GI10154</sys_updated_by>

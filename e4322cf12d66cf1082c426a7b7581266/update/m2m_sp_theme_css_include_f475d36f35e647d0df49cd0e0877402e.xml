@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_theme_css_include">
     <m2m_sp_theme_css_include action="INSERT_OR_UPDATE">
-        <order/>
-        <sp_css_include display_value="BC Custom Fonts">9e0b69061bea4d503c92fc468d4bcbd8</sp_css_include>
+        <order>100</order>
+        <sp_css_include display_value="sp-theme-stock-high-contrast.css">ec74572b35e647d0df49cd0e08774091</sp_css_include>
         <sp_theme display_value="Bell Flash Theme">46f8e8f92d6acf1082c426a7b7581258</sp_theme>
         <sys_class_name>m2m_sp_theme_css_include</sys_class_name>
         <sys_created_by>GI10154</sys_created_by>
-        <sys_created_on>2026-08-07 09:34:47</sys_created_on>
-        <sys_id>d9ec24f52d2ecf1082c426a7b7581268</sys_id>
+        <sys_created_on>2026-08-13 08:20:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f475d36f35e647d0df49cd0e0877402e</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_name>BC Custom Fonts.Bell Flash Theme</sys_name>
+        <sys_name>sp-theme-stock-high-contrast.css.Bell Flash Theme</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
-        <sys_update_name>m2m_sp_theme_css_include_d9ec24f52d2ecf1082c426a7b7581268</sys_update_name>
+        <sys_update_name>m2m_sp_theme_css_include_f475d36f35e647d0df49cd0e0877402e</sys_update_name>
         <sys_updated_by>GI10154</sys_updated_by>
-        <sys_updated_on>2026-08-07 09:34:47</sys_updated_on>
+        <sys_updated_on>2026-08-13 08:20:35</sys_updated_on>
     </m2m_sp_theme_css_include>
 </record_update>

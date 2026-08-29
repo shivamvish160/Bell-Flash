@@ -49,7 +49,7 @@
                 if (returnedData) {
                     c.data.returnedValue = returnedData.updatedText;
                     //alert("Data received from $uibModal:", c.data.returnedValue);
-					$rootScope.$broadcast('bell.flash.nets.template', 'Emit');
+					$rootScope.$broadcast('bell.flash.nets.template', c.data.returnedValue);
 					alert(c.data.returnedValue);
                 }
             }, function(dismissReason) {
@@ -59,196 +59,196 @@
 
 };]]></client_script>
         <controller_as>c</controller_as>
-        <css>.flash-type-widget{&#13;
-    background:#fff;&#13;
-    border-radius:24px;&#13;
-    padding:24px 32px;&#13;
-    box-shadow:0 8px 24px rgba(0,0,0,.08);&#13;
-    margin-bottom:24px;&#13;
-}&#13;
-&#13;
-.flash-type-header{&#13;
-    display:flex;&#13;
-    align-items:center;&#13;
-    gap:12px;&#13;
-&#13;
-    color:#00549F;&#13;
-&#13;
-    font-size:24px;&#13;
-    font-weight:600;&#13;
-&#13;
-    margin-bottom:20px;&#13;
-}&#13;
-&#13;
-.flash-type-header i{&#13;
-    color:#FFD54F;&#13;
-    font-size:28px;&#13;
-}&#13;
-&#13;
-.flash-options{&#13;
-    display:flex;&#13;
-    gap:16px;&#13;
-    flex-wrap:wrap;&#13;
-}&#13;
-&#13;
-.flash-option{&#13;
-    border:none;&#13;
-    background:#F4F8FC;&#13;
-&#13;
-    padding:14px 24px;&#13;
-&#13;
-    border-radius:16px;&#13;
-&#13;
-    font-weight:600;&#13;
-    color:#003E7E;&#13;
-&#13;
-    transition:.3s;&#13;
-&#13;
-    display:flex;&#13;
-    align-items:center;&#13;
-    gap:10px;&#13;
-}&#13;
-&#13;
-.flash-option:hover{&#13;
-    transform:translateY(-2px);&#13;
-    box-shadow:0 6px 16px rgba(0,84,159,.15);&#13;
-}&#13;
-&#13;
-.flash-option.active{&#13;
-    background:linear-gradient(&#13;
-        135deg,&#13;
-        #00549F 0%,&#13;
-        #003E7E 100%&#13;
-    );&#13;
-&#13;
-    color:#fff;&#13;
-}&#13;
-&#13;
-@media(max-width:768px){&#13;
-&#13;
-    .flash-options{&#13;
-        flex-direction:column;&#13;
-    }&#13;
-&#13;
-    .flash-option{&#13;
-        width:100%;&#13;
-        justify-content:center;&#13;
-    }&#13;
-}&#13;
-&#13;
-&#13;
-&#13;
-&#13;
-.jira-modal {&#13;
-    background: #ffffff;&#13;
-    border-radius: 16px;&#13;
-    overflow: hidden;&#13;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);&#13;
-    font-family: "Segoe UI", sans-serif;&#13;
-}&#13;
-&#13;
-.jira-modal-header {&#13;
-    display: flex;&#13;
-    align-items: center;&#13;
-    gap: 15px;&#13;
-    padding: 24px;&#13;
-    background: linear-gradient(&#13;
-        135deg,&#13;
-        #0078d4,&#13;
-        #005fb8&#13;
-    );&#13;
-    color: #fff;&#13;
-}&#13;
-&#13;
-.jira-icon {&#13;
-    width: 52px;&#13;
-    height: 52px;&#13;
-    border-radius: 12px;&#13;
-    background: rgba(255,255,255,0.15);&#13;
-    display: flex;&#13;
-    align-items: center;&#13;
-    justify-content: center;&#13;
-    font-size: 22px;&#13;
-}&#13;
-&#13;
-.jira-modal-header h3 {&#13;
-    margin: 0;&#13;
-    font-size: 20px;&#13;
-    font-weight: 600;&#13;
-}&#13;
-&#13;
-.jira-modal-header p {&#13;
-    margin: 4px 0 0;&#13;
-    opacity: 0.85;&#13;
-    font-size: 13px;&#13;
-}&#13;
-&#13;
-.jira-modal-body {&#13;
-    padding: 24px;&#13;
-}&#13;
-&#13;
-.form-group label {&#13;
-    display: block;&#13;
-    margin-bottom: 8px;&#13;
-    color: #323130;&#13;
-    font-weight: 600;&#13;
-}&#13;
-&#13;
-.ticket-input {&#13;
-    height: 48px !important;&#13;
-    border-radius: 10px !important;&#13;
-    border: 1px solid #d1d1d1 !important;&#13;
-    box-shadow: none !important;&#13;
-    transition: all 0.2s ease;&#13;
-}&#13;
-&#13;
-.ticket-input:focus {&#13;
-    border-color: #0078d4 !important;&#13;
-    box-shadow: 0 0 0 3px rgba(0,120,212,0.15) !important;&#13;
-}&#13;
-&#13;
-.jira-modal-footer {&#13;
-    padding: 16px 24px 24px;&#13;
-    display: flex;&#13;
-    justify-content: flex-end;&#13;
-    gap: 12px;&#13;
-}&#13;
-&#13;
-.btn-primary {&#13;
-    background: #0078d4;&#13;
-    border: none;&#13;
-    border-radius: 8px;&#13;
-    padding: 10px 22px;&#13;
-    font-weight: 600;&#13;
-}&#13;
-&#13;
-.btn-primary:hover {&#13;
-    background: #106ebe;&#13;
-}&#13;
-&#13;
-.btn-secondary {&#13;
-    background: #fff;&#13;
-    border: 1px solid #d1d1d1;&#13;
-    border-radius: 8px;&#13;
-    padding: 10px 22px;&#13;
-}&#13;
-&#13;
-.btn-secondary:hover {&#13;
-    background: #f5f5f5;&#13;
-}&#13;
-&#13;
-.modal-content {&#13;
-    border: none !important;&#13;
-    border-radius: 16px !important;&#13;
-    overflow: hidden;&#13;
-}&#13;
-&#13;
-.modal-dialog {&#13;
-    margin-top: 10vh;&#13;
-}&#13;
-&#13;
-.modal-backdrop {&#13;
-    opacity: 0.4 !important;&#13;
+        <css>.flash-type-widget{
+    background:#fff;
+    border-radius:24px;
+    padding:24px 32px;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+    margin-bottom:24px;
+}
+
+.flash-type-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    color:#00549F;
+
+    font-size:24px;
+    font-weight:600;
+
+    margin-bottom:20px;
+}
+
+.flash-type-header i{
+    color:#FFD54F;
+    font-size:28px;
+}
+
+.flash-options{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+}
+
+.flash-option{
+    border:none;
+    background:#F4F8FC;
+
+    padding:14px 24px;
+
+    border-radius:16px;
+
+    font-weight:600;
+    color:#003E7E;
+
+    transition:.3s;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.flash-option:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 16px rgba(0,84,159,.15);
+}
+
+.flash-option.active{
+    background:linear-gradient(
+        135deg,
+        #00549F 0%,
+        #003E7E 100%
+    );
+
+    color:#fff;
+}
+
+@media(max-width:768px){
+
+    .flash-options{
+        flex-direction:column;
+    }
+
+    .flash-option{
+        width:100%;
+        justify-content:center;
+    }
+}
+
+
+
+
+.jira-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+    font-family: "Segoe UI", sans-serif;
+}
+
+.jira-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 24px;
+    background: linear-gradient(
+        135deg,
+        #0078d4,
+        #005fb8
+    );
+    color: #fff;
+}
+
+.jira-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.jira-modal-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.jira-modal-header p {
+    margin: 4px 0 0;
+    opacity: 0.85;
+    font-size: 13px;
+}
+
+.jira-modal-body {
+    padding: 24px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #323130;
+    font-weight: 600;
+}
+
+.ticket-input {
+    height: 48px !important;
+    border-radius: 10px !important;
+    border: 1px solid #d1d1d1 !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease;
+}
+
+.ticket-input:focus {
+    border-color: #0078d4 !important;
+    box-shadow: 0 0 0 3px rgba(0,120,212,0.15) !important;
+}
+
+.jira-modal-footer {
+    padding: 16px 24px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-primary {
+    background: #0078d4;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: #106ebe;
+}
+
+.btn-secondary {
+    background: #fff;
+    border: 1px solid #d1d1d1;
+    border-radius: 8px;
+    padding: 10px 22px;
+}
+
+.btn-secondary:hover {
+    background: #f5f5f5;
+}
+
+.modal-content {
+    border: none !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+}
+
+.modal-dialog {
+    margin-top: 10vh;
+}
+
+.modal-backdrop {
+    opacity: 0.4 !important;
 }</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
@@ -274,15 +274,17 @@
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>abhishek.pandey_local</sys_created_by>
         <sys_created_on>2026-08-10 10:08:55</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
         <sys_id>ea7194be2d224f900e2b1115792e167a</sys_id>
-        <sys_mod_count>19</sys_mod_count>
+        <sys_mod_count>20</sys_mod_count>
         <sys_name>Bell Flash Nett and General Butt</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_widget_ea7194be2d224f900e2b1115792e167a</sys_update_name>
-        <sys_updated_by>abhishek.pandey_local</sys_updated_by>
-        <sys_updated_on>2026-08-12 11:55:02</sys_updated_on>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-13 09:02:12</sys_updated_on>
         <template><![CDATA[<div class="flash-type-widget">
 
     <div class="flash-type-header">

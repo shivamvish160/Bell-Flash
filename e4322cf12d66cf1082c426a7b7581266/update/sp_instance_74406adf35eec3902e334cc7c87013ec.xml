@@ -11,7 +11,7 @@
         <glyph/>
         <id/>
         <order>1</order>
-        <placeholder_dimensions>{&#13;	"mobile": {&#13;		"height": "250px",&#13;		"width": "100%"&#13;	},&#13;	"desktop": {&#13;		"height": "250px",&#13;		"width": "100%"&#13;	},&#13;	"tablet": {&#13;		"height": "250px",&#13;		"width": "100%"&#13;	}&#13;}</placeholder_dimensions>
+        <placeholder_dimensions>{"mobile":{"height":"250px","width":"100%"},"desktop":{"height":"250px","width":"100%"},"tablet":{"height":"250px","width":"100%"}}</placeholder_dimensions>
         <placeholder_dimensions_script><![CDATA[function evaluateConfig(options) { return {	"mobile": {		"height": "250px",		"width": "100%"	},	"desktop": {		"height": "250px",		"width": "100%"	},	"tablet": {		"height": "250px",		"width": "100%"	}}; }]]></placeholder_dimensions_script>
         <placeholder_template>&lt;!-- 
 	AngularJS template with configurable options.
@@ -37,11 +37,13 @@
         <sys_class_name>sp_instance</sys_class_name>
         <sys_created_by>abhishek.pandey_local</sys_created_by>
         <sys_created_on>2026-08-12 09:49:43</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
         <sys_id>74406adf35eec3902e334cc7c87013ec</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name/>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_instance_74406adf35eec3902e334cc7c87013ec</sys_update_name>
         <sys_updated_by>abhishek.pandey_local</sys_updated_by>

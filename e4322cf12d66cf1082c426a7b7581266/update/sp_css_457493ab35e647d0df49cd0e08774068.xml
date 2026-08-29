@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_css">
+    <sp_css action="INSERT_OR_UPDATE">
+        <css>.label {
+  font-weight: normal !important;
+  font-size: 12px !important;
+}
+
+[accessibility="true"] {
+  a {
+    &amp;:hover, &amp;:focus {
+      text-decoration: underline !important;
+    }
+  }
+  .info-link {
+     &amp;:hover, &amp;:focus {
+       text-decoration: none !important;
+     }
+  }
+  .sp-announcement-root {
+    a {
+      text-decoration: underline !important;
+    }
+  }
+  [uib-rating] {
+    .glyphicon-star {
+      color: black !important;
+    }
+  }
+  input::-webkit-input-placeholder {
+    color: $accessible-placeholder-gray !important;
+  }
+  input::-moz-placeholder {
+    color: $accessible-placeholder-gray !important;
+  }
+  input:-ms-input-placeholder {
+    color: $accessible-placeholder-gray !important;
+  }
+}
+
+.navbar-nav {
+  .open {
+    a {
+      .label {
+        background-color: $navbar-inverse-link-hover-color;
+        color: $brand-primary;
+      }
+    }
+  }
+  li {
+    a:hover, a:focus {
+      .label {
+        background-color: $navbar-inverse-link-hover-color;
+        color: $brand-primary;
+      }
+    }
+  }
+}
+
+.panel-primary {
+  .label {
+    background-color: #F5F5F5;
+    border: 1px solid #dcdcdc;
+    color: #2E2E2E;
+  }
+}
+
+.breadcrumbs-container {
+  background-color: #f0f3f4 !important;
+}
+
+.timeline-badge {
+  &amp;.success {
+    background-color: $brand-success !important;
+  }
+}
+
+.select2-results {
+  .select2-highlighted {
+    background: $brand-primary !important;
+  }
+}
+
+.CodeMirror-linenumber {
+  color: #4c4c4c !important;
+}
+
+.help-block {
+  color: #545454 !important;
+}
+
+.selected {
+  background-color: #707070;
+}
+
+@media (max-width: 767px) {
+  .navbar-inverse .navbar-nav .open .dropdown-menu&gt;li&gt;a {
+    .text-muted {
+      color: $navbar-inverse-link-color !important;
+    }
+  }
+}
+
+// Panel footer is a light gray background, so text color should be dark.
+.panel-footer {
+  color: #515151 !important;
+}
+</css>
+        <name>sp-theme-stock-high-contrast.css</name>
+        <sys_class_name>sp_css</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-13 08:16:51</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>457493ab35e647d0df49cd0e08774068</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>sp-theme-stock-high-contrast.css</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_css_457493ab35e647d0df49cd0e08774068</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-13 08:16:51</sys_updated_on>
+        <turn_off_scss_compilation>false</turn_off_scss_compilation>
+    </sp_css>
+</record_update>

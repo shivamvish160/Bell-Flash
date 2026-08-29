@@ -3,18 +3,18 @@
         <category>other</category>
         <client_script><![CDATA[api.controller=function() {  /* widget controller */  var c = this;};]]></client_script>
         <controller_as>c</controller_as>
-        <css>.sp-tagline-color {&#13;
-	color: $sp-tagline-color;&#13;
-}&#13;
-&#13;
-#homepage-search {&#13;
-  .aisearch {&#13;
-    --classicsponlydonotuse--rem-multipy: 1.6;&#13;
-  }&#13;
-}&#13;
-&#13;
-.text-3x { font-family: "bell slim heavy";}&#13;
-  </css>
+        <css>.sp-tagline-color {
+	color: $sp-tagline-color;
+}
+
+#homepage-search {
+  .aisearch {
+    --classicsponlydonotuse--rem-multipy: 1.6;
+  }
+}
+
+.text-3x { font-family: "bell slim heavy";}
+</css>
         <data_table>sp_instance_ais</data_table>
         <demo_data/>
         <description/>
@@ -38,11 +38,13 @@ else
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>abhishek.pandey_local</sys_created_by>
         <sys_created_on>2026-08-07 16:08:47</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
         <sys_id>8917ca75c06a0790413fcdf64ad09f9f</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>Bell FlashHomepage Search</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_widget_8917ca75c06a0790413fcdf64ad09f9f</sys_update_name>
         <sys_updated_by>abhishek.pandey_local</sys_updated_by>
