@@ -566,6 +566,118 @@
         c.savedSelections.SOA = parsePreferenceString(c.data.soa_preferences);
     }
 
+    /* ── Region checkboxes ──────────────────────────────────────
+     * The Region field is a CHECKBOX list, not a ctrl-click
+     * multi-select.
+     *
+     * `c.data.regions` REMAINS THE SINGLE SOURCE OF TRUTH -- an
+     * array of region NAMES. These helpers only add to or remove
+     * from that array, so the load path (region CSV -> array, above)
+     * and the save path (array -> CSV, in c.save) are completely
+     * unchanged, as is what gets stored.
+     *
+     * The options themselves come from the server in
+     * c.data.regionOptions, read from cmn_location using the same
+     * region list as the Flash record producers. */
+
+    c.isRegionSelected = function(region) {
+        return (c.data.regions || []).indexOf(region) > -1;
+    };
+
+    c.toggleRegion = function(region) {
+        if (!c.data.regions) {
+            c.data.regions = [];
+        }
+
+        var idx = c.data.regions.indexOf(region);
+
+        if (idx > -1)
+            c.data.regions.splice(idx, 1);
+        else
+            c.data.regions.push(region);
+    };
+
+    c.selectAllRegions = function() {
+        /* A copy, never the options array itself -- otherwise
+         * toggling a region afterwards would mutate the option
+         * list and the checkboxes would start disappearing. */
+        c.data.regions = (c.data.regionOptions || []).slice();
+    };
+
+    c.clearAllRegions = function() {
+        c.data.regions = [];
+    };
+
+    /* ── "Select all" checkboxes ────────────────────────────────
+     * Two levels, both purely client-side shortcuts:
+     *   - CARD all:     ticks/unticks every severity on ONE card
+     *   - CATEGORY all: ticks/unticks every severity on EVERY card of
+     *                   the distribution group being shown (NNOC,
+     *                   TMNSNOC, VSO, EDP or SOA)
+     *
+     * They only write `category.selected[severity]` -- the exact
+     * model the individual severity checkboxes already bind to -- so
+     * persistCurrentSelections / buildPreferenceString / the server
+     * save are untouched and the stored preference format is
+     * unchanged. Unticking stores false, which buildPreferenceString
+     * already skips.
+     *
+     * Their checked state is DERIVED (ng-checked), never stored:
+     * ticking the last individual severity on a card lights up that
+     * card's "All", and the group "All" lights up once every card is
+     * fully selected. */
+
+    function cardFullySelected(category) {
+        var sevs = category.severities || [];
+        if (!sevs.length) {
+            return false;
+        }
+        for (var i = 0; i < sevs.length; i++) {
+            if (!category.selected || !category.selected[sevs[i]]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function setCard(category, value) {
+        if (!category.selected) {
+            category.selected = {};
+        }
+        var sevs = category.severities || [];
+        for (var i = 0; i < sevs.length; i++) {
+            category.selected[sevs[i]] = value;
+        }
+    }
+
+    c.isCardAllSelected = function(category) {
+        return cardFullySelected(category);
+    };
+
+    c.toggleCardAll = function(category) {
+        setCard(category, !cardFullySelected(category));
+    };
+
+    c.isGroupAllSelected = function() {
+        var cats = c.data.categories || [];
+        if (!cats.length) {
+            return false;
+        }
+        for (var i = 0; i < cats.length; i++) {
+            if (!cardFullySelected(cats[i])) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+    c.toggleGroupAll = function() {
+        var value = !c.isGroupAllSelected();
+        angular.forEach(c.data.categories, function(category) {
+            setCard(category, value);
+        });
+    };
+
     c.changeGroup = function() {
         // Persist current selections using the PREVIOUS group name
         // (ng-change fires after ng-model updates, so c.data.distributionGroup is already the new value)
@@ -832,6 +944,156 @@
 }
 
 /**************************************************
+ REGION CHECKBOXES
+**************************************************/
+
+/* Region is a CHECKBOX LIST. It used to be `&lt;select multiple&gt;`,
+ * which needs Ctrl/Cmd to pick more than one -- undiscoverable,
+ * awkward on touch, and one stray click wipes the whole selection.
+ * These pills deliberately mirror `.severity-pill` further down, so
+ * the two multi-choice controls on this form look and behave alike.
+ *
+ * `.field label` is `display:block` + UPPERCASE + letter-spacing,
+ * which would wreck a row of inline pills, so `.region-pill` resets
+ * all three. Not resetting an inherited rule is exactly how the old
+ * select ended up squashed flat to 48px. */
+
+.region-fieldset{
+    /* Clear the browser's default fieldset chrome. `min-width:0`
+     * stops a fieldset refusing to shrink inside the grid-based
+     * filter card. */
+    border:0;
+    margin:0;
+    padding:0;
+    min-width:0;
+}
+
+.region-legend{
+    /* Matches `.field label`, and clears the default legend
+     * border / padding / sizing. */
+    display:block;
+    width:auto;
+    border:0;
+    padding:0;
+    float:none;
+
+    color:#28456b;
+    font-size:13px;
+    font-weight:600;
+    line-height:normal;
+    margin-bottom:4px;
+
+    text-transform:uppercase;
+    letter-spacing:.6px;
+}
+
+.region-pill-wrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.region-pill{
+    /* Undo the inherited `.field label` block/uppercase styling. */
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin:0;
+
+    text-transform:none;
+    letter-spacing:0;
+    font-size:14px;
+    font-weight:400;
+    color:#173356;
+
+    background:#eef5ff;
+    border:1px solid #d3e7ff;
+    border-radius:30px;
+    padding:9px 16px;
+
+    cursor:pointer;
+    transition:.2s;
+}
+
+.region-pill:hover{
+    background:#dbeaff;
+}
+
+/* Keyboard focus. The checkbox keeps its native ring; this makes
+ * the whole pill show focus too, which is far easier to spot. */
+.region-pill:focus-within{
+    border-color:#0078ff;
+    box-shadow:0 0 0 3px rgba(0,120,255,.25);
+}
+
+.region-pill input{
+    margin:0;
+    accent-color:#0055d4;
+    cursor:pointer;
+}
+
+/* Ticked. #0055d4 behind white text is 6.5:1, comfortably past the
+ * 4.5:1 WCAG AA floor for normal text -- plain #0078ff is only
+ * 4.1:1, so it is deliberately not used here. */
+.region-pill.active{
+    background:#0055d4;
+    border-color:#0055d4;
+    color:#fff;
+    font-weight:600;
+}
+
+.region-pill.active input{
+    accent-color:#fff;
+}
+
+.region-actions{
+    display:flex;
+    gap:14px;
+    margin-top:12px;
+}
+
+.region-link-btn{
+    border:0;
+    background:none;
+    padding:0;
+
+    color:#0055d4;
+    font-size:13px;
+    font-weight:600;
+
+    cursor:pointer;
+}
+
+.region-link-btn:hover{
+    text-decoration:underline;
+}
+
+/* Help text under a field. `.field label` is uppercased with extra
+ * letter-spacing, so both are reset -- this is a sentence, not a
+ * label. */
+.field .field-hint{
+    display:block;
+    margin:0 0 10px;
+
+    color:#5d6f85;
+    font-size:12px;
+    font-weight:400;
+    line-height:1.5;
+
+    text-transform:none;
+    letter-spacing:0;
+}
+
+/* Comfortable touch targets on small screens. */
+@media(max-width:768px){
+
+    .region-pill{
+        padding:11px 16px;
+        font-size:15px;
+    }
+}
+
+/**************************************************
  SECTION TITLE
 **************************************************/
 
@@ -1004,6 +1266,71 @@
 }
 
 /**************************************************
+ "SELECT ALL" CHECKBOXES
+**************************************************/
+
+/* Group-level toggle sits beside the "&lt;GROUP&gt; Categories" heading. */
+.category-section-header{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px 24px;
+}
+
+.group-all-toggle{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin:4px 0 20px;
+
+    background:#fff;
+    border:1px solid #d3e7ff;
+    border-radius:30px;
+    padding:9px 16px;
+
+    color:#173356;
+    font-size:14px;
+    font-weight:600;
+
+    cursor:pointer;
+    transition:.2s;
+}
+
+.group-all-toggle:hover{
+    background:#eef5ff;
+}
+
+.group-all-toggle:focus-within{
+    border-color:#0078ff;
+    box-shadow:0 0 0 3px rgba(0,120,255,.25);
+}
+
+.group-all-toggle input{
+    margin:0;
+    accent-color:#0055d4;
+    transform:scale(1.1);
+    cursor:pointer;
+}
+
+/* Card "All" pill: same shape as the severity pills, bolder so it
+ * reads as the row's master switch. #0055d4 on white text is 6.5:1
+ * contrast (WCAG AA). */
+.severity-pill-all{
+    font-weight:700;
+}
+
+.severity-pill-all.active{
+    background:#0055d4;
+    border-color:#0055d4;
+    color:#fff;
+}
+
+.severity-pill-all.active input[type="checkbox"]{
+    accent-color:#fff;
+}
+
+/**************************************************
  MOBILE
 **************************************************/
 
@@ -1154,90 +1481,218 @@
         <option_schema/>
         <public>false</public>
         <roles/>
-        <script><![CDATA[(function() {
+        <script><![CDATA[/**
+ * Bell Flash -- "Bell Flash User preferences" widget, SERVER script.
+ *
+ * ── WHERE PREFERENCES LIVE NOW ────────────────────────────────
+ * The OOB `sys_user_preference` table, as ONE JSON document per
+ * user under the key `x_bellc_bell_flash.notification_prefs`.
+ *
+ * This script used to read and write the custom
+ * x_bellc_bell_flash_flash_incident table with record_type=user --
+ * a fake incident row that needed a number and dummy
+ * impact/urgency/state just to hold seven real values, and that
+ * carried a hand-rolled "find the row, else insert" upsert. All of
+ * that is gone. `gs.getUser().savePreference()` is an upsert keyed
+ * on user + name in the signed-in user's own session, so there is
+ * no row to find, nothing to merge and no duplicate to clean up.
+ *
+ * ── THIS SCRIPT IS A THIN ADAPTER, BY DESIGN ──────────────────
+ * Every piece of storage and format logic lives in the
+ * FlashPreferenceDefaults script include, which owns the JSON
+ * document, the authoritative category table and the parser. This
+ * file only moves values between that class and the widget's client
+ * script.
+ *
+ * The client speaks the legacy `Category:Sev1,Sev2;Category2:Sev3`
+ * form: it parses those strings into its per-group selection map and
+ * rebuilds them on save. ⚠ THAT IS NO LONGER A STORAGE FORMAT ⚠ --
+ * it is purely the wire format between the widget's two halves, and
+ * `getLegacyString()` / `saveFromLegacy()` are the only code that
+ * produces or consumes it. Keeping the contract unchanged is
+ * deliberate: it leaves the client's 82 category definitions, group
+ * switcher and severity pills completely untouched.
+ *
+ * ── CURRENT USER ONLY ─────────────────────────────────────────
+ * savePreference() can only ever write the session user's own
+ * preference, so this widget cannot read or modify anyone else's
+ * settings regardless of who loads it. That is why the widget no
+ * longer needs the `admin` role.
+ */
+;(function () {
+    var defaults = new FlashPreferenceDefaults()
 
-    data.hasSavedPrefs = false;
-    data.language = '';
-    data.region = '';
-    data.nnoc_preferences = '';
-    data.tmnsnoc_preferences = '';
-    data.vso_preferences = '';
-    data.edp_preferences = '';
-    data.soa_preferences = '';
-    data.message = '';
-    data.success = false;
-    data.userName = '';
-    data.userEmail = '';
+    /* ── defaults the template and client both rely on ─────────── */
+    data.hasSavedPrefs = false
+    data.language = ''
+    data.region = ''
+    data.regionOptions = []
+    data.nnoc_preferences = ''
+    data.tmnsnoc_preferences = ''
+    data.vso_preferences = ''
+    data.edp_preferences = ''
+    data.soa_preferences = ''
+    data.message = ''
+    data.success = false
+    data.userName = ''
+    data.userEmail = ''
 
-    var userID = gs.getUserID();
+    /**
+     * The eight Bell regions, for the Region CHECKBOX list.
+     *
+     * Read from `cmn_location` using the same name set and ordering as
+     * REGION_QUAL in src/fluent/variable-sets-flash.now.ts, so the
+     * widget and the Flash record producers offer identical choices.
+     *
+     * TWO SAFETY NETS, because this list drives a control that can
+     * silently drop data:
+     *  1. If the query returns nothing (locations renamed, archived or
+     *     not readable), fall back to the hardcoded names -- an empty
+     *     list would leave the user with NO region checkboxes at all.
+     *  2. Any region the user already has SAVED but which is not in
+     *     the list is appended, so an unknown value stays visible and
+     *     ticked instead of disappearing on the next save.
+     *
+     * @param {string} savedCsv the user's saved region names, CSV
+     * @return {Array} region names, in display order
+     */
+    function buildRegionOptions(savedCsv) {
+        var FALLBACK = [
+            'Bell Atlantic',
+            'Bell MTS',
+            'Bell National',
+            'Bell OR',
+            'Bell OR/QR',
+            'Bell QR',
+            'Bell US',
+            'Bell West',
+        ]
 
-    // Get current user info
-    var userGr = new GlideRecord('sys_user');
-    if (userGr.get(userID)) {
-        data.userName = userGr.getDisplayValue('name') + '';
-        data.userEmail = userGr.getValue('email') + '';
-    }
+        var names = []
+        var seen = {}
 
-    if (input && input.action === 'save') {
-
-        var grCheck = new GlideRecord('x_bellc_bell_flash_flash_incident');
-        grCheck.addQuery('flash_user', userID);
-        grCheck.addQuery('record_type', 'user');
-        grCheck.setLimit(1);
-        grCheck.query();
-
-        if (grCheck.next()) {
-            grCheck.setValue('language', input.language || '');
-            grCheck.setValue('region', input.region || '');
-            grCheck.setValue('nnoc_preferences', input.nnoc_preferences || '');
-            grCheck.setValue('tmnsnoc_preferences', input.tmnsnoc_preferences || '');
-            grCheck.setValue('vso_preferences', input.vso_preferences || '');
-            grCheck.setValue('edp_preferences', input.edp_preferences || '');
-            grCheck.setValue('soa_preferences', input.soa_preferences || '');
-            grCheck.update();
-            data.message = 'Preferences saved successfully.';
-            data.success = true;
-        } else {
-            var grNew = new GlideRecord('x_bellc_bell_flash_flash_incident');
-            grNew.initialize();
-            grNew.setValue('record_type', 'user');
-            grNew.setValue('flash_user', userID);
-            grNew.setValue('opened_by', userID);
-            grNew.setValue('language', input.language || '');
-            grNew.setValue('region', input.region || '');
-            grNew.setValue('nnoc_preferences', input.nnoc_preferences || '');
-            grNew.setValue('tmnsnoc_preferences', input.tmnsnoc_preferences || '');
-            grNew.setValue('vso_preferences', input.vso_preferences || '');
-            grNew.setValue('edp_preferences', input.edp_preferences || '');
-            grNew.setValue('soa_preferences', input.soa_preferences || '');
-            grNew.insert();
-            data.message = 'Preferences saved successfully.';
-            data.success = true;
+        function add(value) {
+            var name = String(value === null || value === undefined ? '' : value).trim()
+            if (!name || seen[name]) return
+            seen[name] = true
+            names.push(name)
         }
 
-        return;
+        try {
+            var loc = new GlideRecord('cmn_location')
+            loc.addQuery('name', 'IN', FALLBACK.join(','))
+            loc.orderBy('name')
+            loc.query()
+            while (loc.next()) {
+                add(loc.getValue('name'))
+            }
+        } catch (e) {
+            gs.warn('[BellFlashUserPreferences] could not read cmn_location: ' + e)
+        }
 
+        /* Net 1: never hand the template an empty list. */
+        if (!names.length) {
+            gs.warn(
+                '[BellFlashUserPreferences] no cmn_location rows matched the Bell region ' +
+                    'names; falling back to the hardcoded list so the Region field still renders.'
+            )
+            for (var f = 0; f < FALLBACK.length; f++) {
+                add(FALLBACK[f])
+            }
+        }
+
+        /* Net 2: keep a saved-but-unknown region selectable. */
+        var saved = String(savedCsv === null || savedCsv === undefined ? '' : savedCsv).split(',')
+        for (var s = 0; s < saved.length; s++) {
+            var extra = String(saved[s]).trim()
+            if (extra && !seen[extra]) {
+                gs.info(
+                    '[BellFlashUserPreferences] saved region "' +
+                        extra +
+                        '" is not among the current Bell regions; keeping it as an option so the ' +
+                        "user's saved choice is not lost."
+                )
+                add(extra)
+            }
+        }
+
+        return names
     }
 
-    // Initial load - check for existing preferences
-    var gr = new GlideRecord('x_bellc_bell_flash_flash_incident');
-    gr.addQuery('flash_user', userID);
-    gr.addQuery('record_type', 'user');
-    gr.setLimit(1);
-    gr.query();
-
-    if (gr.next()) {
-        data.hasSavedPrefs = true;
-        data.language = gr.getValue('language') || '';
-        data.region = gr.getValue('region') || '';
-        data.nnoc_preferences = gr.getValue('nnoc_preferences') || '';
-        data.tmnsnoc_preferences = gr.getValue('tmnsnoc_preferences') || '';
-        data.vso_preferences = gr.getValue('vso_preferences') || '';
-        data.edp_preferences = gr.getValue('edp_preferences') || '';
-        data.soa_preferences = gr.getValue('soa_preferences') || '';
+    /* ── who is signed in (display only) ───────────────────────── */
+    var userGr = new GlideRecord('sys_user')
+    userGr.setLimit(1)
+    if (userGr.get(gs.getUserID())) {
+        data.userName = userGr.getDisplayValue('name') + ''
+        data.userEmail = userGr.getValue('email') + ''
     }
 
-})();
+    /* ══════════════════════════════════════════════════════════
+     * SAVE
+     * ══════════════════════════════════════════════════════════ */
+    if (input && input.action === 'save') {
+        /* One upsert of one JSON document. saveFromLegacy() parses
+         * the five submitted strings, canonicalises the
+         * all-or-nothing categories and persists through save(). */
+        data.success = defaults.saveFromLegacy(input.language, input.region, {
+            nnoc: input.nnoc_preferences,
+            tmnsnoc: input.tmnsnoc_preferences,
+            vso: input.vso_preferences,
+            edp: input.edp_preferences,
+            soa: input.soa_preferences,
+        })
+
+        data.message = data.success
+            ? 'Preferences saved successfully.'
+            : 'Your preferences could not be saved. Please try again, or contact support if the problem persists.'
+
+        if (!data.success) {
+            gs.error(
+                '[BellFlashUserPreferences] saveFromLegacy returned false for user ' +
+                    gs.getUserID() +
+                    '; the preference document was not written.'
+            )
+        }
+
+        /* Rebuilt on the save response too, NOT only on load: if the
+         * platform merges the response into `c.data`, an empty
+         * regionOptions here would wipe the Region checkboxes the
+         * moment the user saves. */
+        data.regionOptions = buildRegionOptions(input.region)
+
+        /* Return without re-emitting the loaded state, matching the
+         * previous behaviour: the client keeps its own in-memory
+         * selections and only reads `success` and `message` back. */
+        return
+    }
+
+    /* ══════════════════════════════════════════════════════════
+     * INITIAL LOAD
+     * ══════════════════════════════════════════════════════════ */
+
+    /* 'true'/'false' as a STRING -- hasSavedPreferences() is also
+     * called from `javascript:` expressions, where a real boolean is
+     * not usable. */
+    data.hasSavedPrefs = defaults.hasSavedPreferences() === 'true'
+
+    if (!data.hasSavedPrefs) {
+        data.regionOptions = buildRegionOptions('')
+        return
+    }
+
+    data.language = defaults.getLanguage()
+
+    /* Region NAMES, comma separated -- the client splits on ','. */
+    data.region = defaults.getRegionNames()
+
+    data.regionOptions = buildRegionOptions(data.region)
+
+    data.nnoc_preferences = defaults.getLegacyString('nnoc')
+    data.tmnsnoc_preferences = defaults.getLegacyString('tmnsnoc')
+    data.vso_preferences = defaults.getLegacyString('vso')
+    data.edp_preferences = defaults.getLegacyString('edp')
+    data.soa_preferences = defaults.getLegacyString('soa')
+})()
 ]]></script>
         <servicenow>false</servicenow>
         <sys_class_name>sp_widget</sys_class_name>
@@ -1289,17 +1744,45 @@
     </div>
 
     <div class="field">
-      <label>Region</label>
-      <select multiple ng-model="c.data.regions">
-        <option>Bell Atlantic</option>
-        <option>Bell MTS</option>
-        <option>Bell National</option>
-        <option>Bell OR</option>
-        <option>Bell OR/QR</option>
-        <option>Bell QR</option>
-        <option>Bell US</option>
-        <option>Bell West</option>
-      </select>
+      <!-- REGION: a CHECKBOX list, not a ctrl-click multi-select.
+           A <select multiple> needs Ctrl/Cmd to pick more than one,
+           which is undiscoverable, awkward on touch and easy to wipe
+           with a stray click. Checkboxes also match the severity
+           pills further down this same form.
+           `c.data.regions` is unchanged -- still an array of region
+           NAMES -- so the load and save paths are untouched. -->
+      <fieldset class="region-fieldset">
+        <legend class="region-legend">Region</legend>
+
+        <p id="flash-region-hint" class="field-hint">
+          Tick every region you want notifications for.
+        </p>
+
+        <div class="region-pill-wrap" role="group"
+             aria-describedby="flash-region-hint">
+
+          <label class="region-pill"
+                 ng-class="{'active': c.isRegionSelected(region)}"
+                 ng-repeat="region in c.data.regionOptions track by $index">
+
+            <input type="checkbox"
+                   ng-checked="c.isRegionSelected(region)"
+                   ng-click="c.toggleRegion(region)">
+
+            <span>{{region}}</span>
+
+          </label>
+
+        </div>
+
+        <div class="region-actions" ng-if="c.data.regionOptions.length">
+          <button type="button" class="region-link-btn"
+                  ng-click="c.selectAllRegions()">Select all</button>
+          <button type="button" class="region-link-btn"
+                  ng-click="c.clearAllRegions()">Clear all</button>
+        </div>
+
+      </fieldset>
     </div>
 
     <div class="field">
@@ -1321,7 +1804,19 @@
 
   <div class="flash-section">
 
-    <h3>{{c.data.distributionGroup}} Categories</h3>
+    <div class="category-section-header">
+      <h3>{{c.data.distributionGroup}} Categories</h3>
+
+      <!-- Group "Select all": every severity on every card of the
+           distribution group shown above. Checked state is derived. -->
+      <label class="group-all-toggle" ng-if="c.data.categories.length">
+        <input type="checkbox"
+               ng-checked="c.isGroupAllSelected()"
+               ng-click="c.toggleGroupAll()"
+               aria-label="Select all severities for every {{c.data.distributionGroup}} category">
+        <span>Select all {{c.data.distributionGroup}} categories</span>
+      </label>
+    </div>
 
     <div class="category-grid">
 
@@ -1341,6 +1836,20 @@ ng-repeat="category in c.data.categories track by $index">
         </div>
 
         <div class="severity-container">
+
+          <!-- Card "All": every severity on THIS card. Uses the same
+               pill styling, so it reads as part of the severity row. -->
+          <label class="severity-pill severity-pill-all"
+                 ng-class="{'active': c.isCardAllSelected(category)}">
+
+            <input type="checkbox"
+                   ng-checked="c.isCardAllSelected(category)"
+                   ng-click="c.toggleCardAll(category)"
+                   aria-label="Select all severities for {{category.name}}">
+
+            <span>All</span>
+
+          </label>
 
           <label class="severity-pill"
                  ng-repeat="severity in category.severities track by $index">

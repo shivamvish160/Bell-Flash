@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_wizard_answer">
+  <sys_wizard_answer action="DELETE" apply_defaults="true">
+    <sys_id>49f3ac752da6cf1082c426a7b7581253</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_wizard_answer_49f3ac752da6cf1082c426a7b7581253</sys_update_name>
+    <active>true</active>
+    <answer>Flash Incident</answer>
+    <name>Flash Incident</name>
+    <order>100</order>
+    <question>e5d3f5404f03120048ccb63ca310c7c8</question>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+    <target_url>x_bellc_bell_flash_flash_incident.do</target_url>
+    <type>1</type>
+  </sys_wizard_answer>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sys_wizard_answer_49f3ac752da6cf1082c426a7b7581253</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_wizard_answer">
+  <sys_wizard_answer action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>49f3ac752da6cf1082c426a7b7581253</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_wizard_answer_49f3ac752da6cf1082c426a7b7581253</sys_update_name>
+    <active>true</active>
+    <answer>Flash Incident</answer>
+    <name>Flash Incident</name>
+    <order>100</order>
+    <question>e5d3f5404f03120048ccb63ca310c7c8</question>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+    <target_url>x_bellc_bell_flash_flash_incident.do</target_url>
+    <type>1</type>
+  </sys_wizard_answer>
+</record_update>]]></payload>
+        <payload_hash>-891114406</payload_hash>
+        <record_name>Flash Incident</record_name>
+        <reverted_from/>
+        <source>eef925f98cdfc710ae0ba682b265002e</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-13 20:49:04</sys_created_on>
+        <sys_id>1b0aadf98cdfc710ae0ba682b2650086</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a09c87dd790000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-13 20:49:04</sys_updated_on>
+        <type>Answer</type>
+        <update_guid>d30aadf96fdfc7107e54f0aa17a87886</update_guid>
+        <update_guid_history>d30aadf96fdfc7107e54f0aa17a87886:0,b2256c240d8b075816a9d392b294b7d3:0,c22e10a47fc707588586a9916bc114c3:0,5b8db0b9f9e6c39015e66d364c5de601:1078742265</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:25:12</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sys_wizard_answer">sys_wizard_answer</sys_db_object>
+        <sys_id>7a7a809b0d0f4158a7362af4cd8b0390</sys_id>
+        <sys_metadata>49f3ac752da6cf1082c426a7b7581253</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Flash Incident</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sys_wizard_answer_49f3ac752da6cf1082c426a7b7581253</sys_update_name>
+        <sys_update_version display_value="sys_wizard_answer_49f3ac752da6cf1082c426a7b7581253">1b0aadf98cdfc710ae0ba682b2650086</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:25:12</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

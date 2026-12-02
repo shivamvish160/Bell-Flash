@@ -103,8 +103,7 @@
 // Panel footer is a light gray background, so text color should be dark.
 .panel-footer {
   color: #515151 !important;
-}
-</css>
+}</css>
         <name>sp-theme-stock-high-contrast.css</name>
         <sys_class_name>sp_css</sys_class_name>
         <sys_created_by>GI10154</sys_created_by>

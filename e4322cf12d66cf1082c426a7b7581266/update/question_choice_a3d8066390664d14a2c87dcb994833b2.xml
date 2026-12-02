@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+    <question_choice action="INSERT_OR_UPDATE">
+        <inactive>false</inactive>
+        <order>1</order>
+        <published_ref/>
+        <question display_value="Email language">0ba535085c2b4a9c94925cb3340f1a2f</question>
+        <sys_class_name>question_choice</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>a3d8066390664d14a2c87dcb994833b2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>English</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>question_choice_a3d8066390664d14a2c87dcb994833b2</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:35</sys_updated_on>
+        <text>English</text>
+        <value>English</value>
+    </question_choice>
+    <fx_price action="delete_multiple" query="id=a3d8066390664d14a2c87dcb994833b2"/>
+</record_update>

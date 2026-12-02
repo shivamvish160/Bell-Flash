@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="one_api_service_plan_feature">
+  <one_api_service_plan_feature action="DELETE" apply_defaults="true">
+    <sys_id>2ff6783d2da2035082c426a7b7581254</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>one_api_service_plan_feature_2ff6783d2da2035082c426a7b7581254</sys_update_name>
+    <active>true</active>
+    <applicability_script>(function(featureInput, previousFeatureOutputs) {  
+	/* customize condition logic here, return true or false */  
+	return true;
+  })(featureInput, previousFeatureOutputs);</applicability_script>
+    <applicability_type>script</applicability_type>
+    <delay_output_processing>false</delay_output_processing>
+    <error_policy>continue_service_plan_execution</error_policy>
+    <feature>57f6783d2da2035082c426a7b7581210</feature>
+    <return_request>true</return_request>
+    <service_plan>ebf6783d2da2035082c426a7b7581252</service_plan>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+    <timeout_policy>continue_service_plan_execution</timeout_policy>
+    <timeout_sec>30</timeout_sec>
+  </one_api_service_plan_feature>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>one_api_service_plan_feature_2ff6783d2da2035082c426a7b7581254</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="one_api_service_plan_feature">
+  <one_api_service_plan_feature action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>2ff6783d2da2035082c426a7b7581254</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>one_api_service_plan_feature_2ff6783d2da2035082c426a7b7581254</sys_update_name>
+    <active>true</active>
+    <applicability_script>(function(featureInput, previousFeatureOutputs) {  
+	/* customize condition logic here, return true or false */  
+	return true;
+  })(featureInput, previousFeatureOutputs);</applicability_script>
+    <applicability_type>script</applicability_type>
+    <delay_output_processing>false</delay_output_processing>
+    <error_policy>continue_service_plan_execution</error_policy>
+    <feature>57f6783d2da2035082c426a7b7581210</feature>
+    <return_request>true</return_request>
+    <service_plan>ebf6783d2da2035082c426a7b7581252</service_plan>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+    <timeout_policy>continue_service_plan_execution</timeout_policy>
+    <timeout_sec>30</timeout_sec>
+  </one_api_service_plan_feature>
+</record_update>]]></payload>
+        <payload_hash>409282707</payload_hash>
+        <record_name/>
+        <reverted_from/>
+        <source>eef925f98cdfc710ae0ba682b265002e</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-13 20:48:52</sys_created_on>
+        <sys_id>5c0a69f98cdfc710ae0ba682b2650036</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a09c87ad600000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-13 20:48:52</sys_updated_on>
+        <type>One API Service Plan Feature</type>
+        <update_guid>180a69f9d3dfc7104f6870021b01df36</update_guid>
+        <update_guid_history>180a69f9d3dfc7104f6870021b01df36:0,50252824db8b0758e5fbfbfd522a1be5:0,9a1e5464c7c7075835930bfb27a0abd7:0,a28d70b9e7e6c3900c335556037b288d:1698088212</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:24:10</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="one_api_service_plan_feature">one_api_service_plan_feature</sys_db_object>
+        <sys_id>04850af1a80a45a2a30e1213da47c189</sys_id>
+        <sys_metadata>2ff6783d2da2035082c426a7b7581254</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>___$y$t3m_bu1163r___-c60a6f2aff50221036aeffffffffff07-default: c60a6f2aff50221036aeffffffffff07</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>one_api_service_plan_feature_2ff6783d2da2035082c426a7b7581254</sys_update_name>
+        <sys_update_version display_value="one_api_service_plan_feature_2ff6783d2da2035082c426a7b7581254">5c0a69f98cdfc710ae0ba682b2650036</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:24:10</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

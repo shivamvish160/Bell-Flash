@@ -13,8 +13,7 @@
   }
 }
 
-.text-3x { font-family: "bell slim heavy";}
-</css>
+.text-3x { font-family: "bell slim heavy";}</css>
         <data_table>sp_instance_ais</data_table>
         <demo_data/>
         <description/>
@@ -25,7 +24,7 @@
         <internal>false</internal>
         <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
         <name>Bell FlashHomepage Search</name>
-        <option_schema>[{"name":"typeahead_search","default_value":"{title: 'How can we help?', size: 'lg', color: 'default'}","section":"Presentation","label":"Typeahead Search","type":"string"}]</option_schema>
+        <option_schema>[{"name":"typeahead_search","label":"Typeahead Search","type":"string","section":"Presentation","default_value":"{title: 'How can we help?', size: 'lg', color: 'default'}"}]</option_schema>
         <public>true</public>
         <roles/>
         <script><![CDATA[var aisEnabled = $sp.isAISearchEnabled();

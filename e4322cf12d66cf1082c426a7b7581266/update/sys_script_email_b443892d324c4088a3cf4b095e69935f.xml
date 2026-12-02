@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_email">
+    <sys_script_email action="INSERT_OR_UPDATE">
+        <name>Bell Flash Notification Details</name>
+        <new_lines_to_html>false</new_lines_to_html>
+        <script><![CDATA[/*
+ * Prints the detail rows of the "NNOC Flash Notification" email.
+ *
+ * Promoted Flash notifications live on OOB 'incident'. Condition
+ * level, Flash severity 1-5 and the regions have NO column there --
+ * they are inside the single business_impact JSON payload, so they
+ * are read through FlashPayload (the only sanctioned accessor).
+ *
+ * The OOB 'priority' field is deliberately NOT used for Severity:
+ * Flash severity is 1-5 and lives in the payload, while priority is
+ * derived from impact + urgency and is a different scale.
+ *
+ * ── TWO KINDS OF work_notes ENTRY ─────────────────────────────
+ * work_notes carries BOTH the submitter's Status Update and the
+ * NETS activity log. The worklog is several KB, so it cannot go in
+ * the 4000-character business_impact payload; it is posted as one
+ * journal entry per NETS worklog entry instead, each prefixed with
+ * FlashPayload.NETS_JOURNAL_PREFIX ('[NETS'):
+ *
+ *   [NETS DIARY LOG | 2026-11-18 05:18:54 | NAS_STINGER_LIM-RESET]
+ *   <details text>
+ *
+ * So the Status Update row below does NOT use getJournalEntry(1):
+ * that returns the single NEWEST entry, which on a NETS Flash is a
+ * worklog line, and the submitter's own update would silently
+ * vanish from the email. The entries are enumerated instead -- the
+ * newest entry WITHOUT the marker is the Status Update, and the
+ * marked ones become the "NETS Activity Log" section.
+ *
+ * The inline styles match the surrounding table, so the rendered
+ * email is visually unchanged.
+ */
+(function runMailScript(/* GlideRecord */ current, /* TemplatePrinter */ template,
+    /* Optional EmailOutbound */ email, /* Optional GlideRecord */ email_action,
+    /* Optional GlideRecord */ event) {
+
+    var flash = new FlashPayload();
+    var LABEL = 'padding: 8px 0; font-weight: 600; color: #555;';
+    var VALUE = 'padding: 8px 0; color: #1a1a1a;';
+
+    /* Email size discipline: the FULL activity log always lives on
+     * the incident, the email carries only enough to be useful. */
+    var LOG_MAX_ROWS = 5;
+    var LOG_MAX_CHARS = 300;
+
+    function row(label, value, labelStyle) {
+        template.print('<tr><td style="' + (labelStyle || LABEL) + '">' + label +
+            ':</td><td style="' + VALUE + '">' + (value ? value : '-') + '</td></tr>');
+    }
+
+    function trim(text) {
+        return String(text === null || text === undefined ? '' : text)
+            .replace(/^\s+|\s+$/g, '');
+    }
+
+    /* The worklog is RAW text straight out of NETS (it contains
+     * accented French, '====COMMAND LOG====' automation noise and
+     * whatever an engineer typed), so it MUST be escaped before it
+     * is printed into the HTML body. '&' is replaced first, or the
+     * entities produced after it get double-escaped. */
+    function esc(text) {
+        return String(text === null || text === undefined ? '' : text)
+            .replace(/&/g, '&')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    /* new_lines_to_html is false on this mail script, so newlines
+     * are converted here -- worklog details are multi-line and would
+     * otherwise run together into one unreadable paragraph. */
+    function escLines(text) {
+        return esc(text).replace(/\r?\n/g, '<br>');
+    }
+
+    /* The marker test goes through FlashPayload so the prefix is
+     * defined in exactly one place; the literal is only a fallback
+     * for an instance still carrying an older FlashPayload. */
+    function isNets(text) {
+        try {
+            return flash.isNetsJournalEntry(text);
+        } catch (err) {
+            return trim(text).indexOf('[NETS') === 0;
+        }
+    }
+
+    /* ANY machine-written entry (NETS worklog, Executive Flash
+     * tables, inbound-API audit) -- none of them is a human Status
+     * Update. Same FlashPayload-first / literal-fallback pattern as
+     * isNets(). For NETS and General Flashes, which never carry the
+     * two [FLASH ...] markers, this is exactly isNets(). */
+    function isSystem(text) {
+        try {
+            return flash.isSystemJournalEntry(text);
+        } catch (err) {
+            var raw = trim(text);
+            return raw.indexOf('[NETS') === 0 ||
+                raw.indexOf('[FLASH TABLES]') === 0 ||
+                raw.indexOf('[FLASH API REQUEST]') === 0;
+        }
+    }
+
+    function isTables(text) {
+        return trim(text).indexOf('[FLASH TABLES]') === 0;
+    }
+
+    /*
+     * Every work_notes journal entry, OLDEST FIRST, one array
+     * element per entry.
+     *
+     * sys_journal_field is the PRIMARY source, for reliability
+     * rather than taste: it holds one ROW per entry, so its 'value'
+     * column is exactly the text that was posted and nothing has to
+     * be parsed. NETS worklog details contain newlines AND blank
+     * lines, which is precisely what makes splitting one
+     * concatenated string unsafe.
+     *
+     * getJournalEntry(-1) is the FALLBACK, for the case where the
+     * journal table cannot be read in this context. It returns every
+     * entry in a single string, NEWEST FIRST, each one preceded by a
+     * 'yyyy-MM-dd HH:mm:ss - User (Work notes)' header line -- so
+     * those HEADER LINES, never blank lines, are the split points,
+     * and the result is reversed back to oldest-first.
+     */
+    function journalEntries() {
+        var entries = [];
+
+        try {
+            var gr = new GlideRecord('sys_journal_field');
+            gr.addQuery('element_id', current.getUniqueValue());
+            gr.addQuery('element', 'work_notes');
+            gr.orderBy('sys_created_on');
+            gr.query();
+            while (gr.next()) {
+                var value = trim(gr.getValue('value'));
+                if (value) entries.push(value);
+            }
+        } catch (err) {
+            entries = [];
+        }
+        if (entries.length) return entries;
+
+        var all = '';
+        try {
+            all = current.work_notes.getJournalEntry(-1) || '';
+        } catch (err2) {
+            all = '';
+        }
+        if (!trim(all)) return entries;
+
+        var HEADER = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} - /;
+        var lines = String(all).split('\n');
+        var blocks = [];
+        var block = null;
+
+        for (var i = 0; i < lines.length; i++) {
+            if (HEADER.test(lines[i])) {
+                if (block) blocks.push(block.join('\n'));
+                block = [];
+                continue;
+            }
+            if (!block) block = [];
+            block.push(lines[i]);
+        }
+        if (block) blocks.push(block.join('\n'));
+
+        for (var b = blocks.length - 1; b >= 0; b--) {
+            var text = trim(blocks[b]);
+            if (text) entries.push(text);
+        }
+        return entries;
+    }
+
+    /* Regions are stored as names by FlashPromotion; fall back to the
+     * free-text "region affected" answer when the list is empty. */
+    var regionText = '';
+    try {
+        regionText = flash.toArray(flash.getField(current, 'regions')).join(', ');
+    } catch (e) {
+        regionText = '';
+    }
+    if (!regionText) regionText = flash.getField(current, 'region_affected');
+
+    /* ONE pass over the work_notes journal, walked NEWEST -> OLDEST.
+     * The first entry WITHOUT the '[NETS' marker is the Status
+     * Update the submitter typed; the marked ones are the NETS
+     * activity log, and because the walk is newest-first they come
+     * out of this loop already in newest-first order. */
+    var entries = journalEntries();
+    var statusUpdate = '';
+    var netsLog = [];
+    /* Executive Flash only: the NEWEST '[FLASH TABLES]' entry. The
+     * other system markers ('[FLASH API REQUEST]') are skipped for
+     * the Status Update and never printed. */
+    var tablesEntry = '';
+    for (var k = entries.length - 1; k >= 0; k--) {
+        if (isNets(entries[k])) {
+            netsLog.push(entries[k]);
+        } else if (isSystem(entries[k])) {
+            if (!tablesEntry && isTables(entries[k])) tablesEntry = entries[k];
+        } else if (!statusUpdate) {
+            statusUpdate = entries[k];
+        }
+    }
+
+    row('Flash Number', current.getValue('number'), LABEL + ' width: 140px;');
+    row('Flash Type', flash.getField(current, 'flash_type'));
+    row('Condition Level', flash.getField(current, 'condition_level'));
+    /* api_severity is only ever set on Executive Flashes (the raw
+     * NAS value, e.g. 'SEV 1 - HIGH'); NETS/General print as before. */
+    var severityText = flash.getField(current, 'severity');
+    var apiSeverity = '';
+    try {
+        apiSeverity = trim(flash.getField(current, 'api_severity'));
+    } catch (e5) {
+        apiSeverity = '';
+    }
+    if (apiSeverity) severityText = esc(apiSeverity) + (severityText ? ' (' + severityText + ')' : '');
+    row('Severity', severityText);
+    row('Region', regionText);
+    row('Description', current.getValue('short_description'));
+    row('Start Date/Time', current.getDisplayValue('work_start'));
+    row('Status Update', escLines(statusUpdate));
+
+    /* ── NETS Activity Log ──────────────────────────────────────
+     * Printed ONLY when this record actually has NETS entries: a
+     * General Flash submission has none and must not show an empty
+     * block. At most LOG_MAX_ROWS entries are shown, newest first,
+     * with the total stated, and each detail text is truncated to
+     * LOG_MAX_CHARS -- a live ticket's worklog is several KB and an
+     * email is not the place to reproduce all of it.
+     *
+     * The rows go into the same <tbody> and reuse LABEL / VALUE, so
+     * the section is visually part of the existing table; the label
+     * cell of a log row is blank because the heading row above it
+     * already names the section. */
+    if (netsLog.length) {
+        var shown = netsLog.length < LOG_MAX_ROWS ? netsLog.length : LOG_MAX_ROWS;
+
+        row('NETS Activity Log', 'Showing ' + shown + ' of ' + netsLog.length +
+            (netsLog.length === 1 ? ' entry' : ' entries') + ', newest first');
+
+        for (var n = 0; n < shown; n++) {
+            var entry = String(netsLog[n]);
+            var breakAt = entry.indexOf('\n');
+            var head = breakAt === -1 ? entry : entry.substring(0, breakAt);
+            var body = breakAt === -1 ? '' : trim(entry.substring(breakAt + 1));
+
+            /* '[NETS AUDIT | 2026-11-18 05:00:56 | tmuserfwfm]' is
+             * the machine-readable marker; the brackets come off for
+             * DISPLAY only, leaving type / timestamp / author. */
+            head = trim(head.replace(/^\[NETS\s*/, '').replace(/\]\s*$/, ''));
+
+            if (body.length > LOG_MAX_CHARS) {
+                body = body.substring(0, LOG_MAX_CHARS) + '...';
+            }
+
+            template.print('<tr><td style="' + LABEL + '">&nbsp;</td><td style="' + VALUE +
+                '"><strong>' + esc(head) + '</strong>' +
+                (body ? '<br>' + escLines(body) : '') + '</td></tr>');
+        }
+    }
+
+    /* ── Executive Flash (NAS inbound API) ──────────────────────
+     * Both blocks print ONLY when the record carries the data, and
+     * only Executive Flashes ever do: NETS and General Flashes have
+     * no impacted_customers value and no '[FLASH TABLES]' entry, so
+     * their email is unchanged. All text is escaped (the tables come
+     * from an external system and new_lines_to_html is false). */
+    var impacted = '';
+    try {
+        impacted = trim(flash.getField(current, 'impacted_customers'));
+    } catch (e3) {
+        impacted = '';
+    }
+    if (impacted) row('Impacted customers', esc(impacted));
+
+    var tables = [];
+    if (tablesEntry) {
+        try {
+            tables = flash.parseTablesEntry(tablesEntry) || [];
+        } catch (e4) {
+            tables = [];
+        }
+    }
+    var CELL = 'padding: 4px 8px 4px 0; color: #1a1a1a; border-bottom: 1px solid #e0e0e0; vertical-align: top;';
+    var HEAD = 'padding: 4px 8px 4px 0; font-weight: 600; color: #555; border-bottom: 1px solid #e0e0e0; text-align: left; vertical-align: top;';
+    for (var t = 0; t < tables.length; t++) {
+        var tbl = tables[t];
+        var html = '<table style="width: 100%; border-collapse: collapse; font-size: 13px;">';
+        if (tbl.headers.length) {
+            html += '<thead><tr>';
+            for (var h = 0; h < tbl.headers.length; h++) {
+                html += '<th style="' + HEAD + '">' + esc(tbl.headers[h]) + '</th>';
+            }
+            html += '</tr></thead>';
+        }
+        html += '<tbody>';
+        for (var r = 0; r < tbl.entries.length; r++) {
+            html += '<tr>';
+            for (var c = 0; c < tbl.entries[r].length; c++) {
+                html += '<td style="' + CELL + '">' + escLines(tbl.entries[r][c]) + '</td>';
+            }
+            html += '</tr>';
+        }
+        html += '</tbody></table>';
+
+        template.print('<tr><td colspan="2" style="' + LABEL + '">' +
+            esc(tbl.title || ('Table ' + (t + 1))) + '</td></tr>');
+        template.print('<tr><td colspan="2" style="' + VALUE + '">' + html + '</td></tr>');
+    }
+})(current, template, email, email_action, event);]]></script>
+        <sys_class_name>sys_script_email</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 20:30:11</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>b443892d324c4088a3cf4b095e69935f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash Notification Details</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_script_email_b443892d324c4088a3cf4b095e69935f</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 20:30:11</sys_updated_on>
+    </sys_script_email>
+</record_update>

@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller=function($location, $window) {
+  /* widget controller */
+  var c = this;
+
+    /* User Preference record producer, which replaced the legacy
+     * bell_flash_user_pref form page. A producer is reached at
+     * ?id=sc_cat_item&sys_id=<producer>. */
+    var USER_PREFERENCE_PRODUCER = '75e6db7e4e404ff4af53ce50d7abcc5d';
+
+    c.manageSubscriptions = function() {
+       var targetUrl = $location.path() + "?id=sc_cat_item&sys_id=" + USER_PREFERENCE_PRODUCER;
+        $window.open(targetUrl, "_blank");
+    };
+
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.subscription-card {
+  font-family:BellSlim !important;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #d9d9d9;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* Header */
+
+.subscription-header {
+    background: #f8f8f8;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 24px;
+}
+
+.subscription-header h2 {
+font-family: BellSlim;
+font-weight: 900;
+font-style: Black;
+font-size: 24px;
+leading-trim: NONE;
+line-height: 26px;
+letter-spacing: -0.4px;
+vertical-align: middle;
+
+}
+
+/* Body */
+
+.subscription-body {
+    padding: 24px;
+}
+
+.subscription-body h3 {
+font-weight: 700;
+font-style: Bold;
+font-size: 18px;
+leading-trim: NONE;
+line-height: 19.8px;
+letter-spacing: 0px;
+
+}
+
+.subscription-count {
+    color: #1d1d1d;
+}
+
+.subscription-body p {
+font-weight: 400;
+font-style: Regular;
+font-size: 14px;
+leading-trim: NONE;
+line-height: 18px;
+letter-spacing: 0px;
+
+}
+
+/* Button */
+
+.manage-btn {
+    margin-top: 28px;
+    min-width: 260px;
+    height: 42px;
+    padding: 0 28px;
+    border-radius: 24px;
+    border: 2px solid #004390;
+    background: #ffffff;
+    color: #004390;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.manage-btn:hover {
+    background: #eef4ff;
+}
+
+.manage-btn:focus {
+    outline: none;
+}
+@media (max-width: 1024px) {
+
+    .subscription-header,
+    .subscription-body {
+        padding: 20px;
+    }
+
+    .subscription-header h2 {
+        font-size: 22px;
+        line-height: 30px;
+    }
+
+    .subscription-body h3 {
+        font-size: 18px;
+        line-height: 28px;
+    }
+
+    .subscription-body p {
+        font-size: 15px;
+        line-height: 24px;
+    }
+
+    .manage-btn {
+        min-width: 240px;
+    }
+}
+@media (max-width: 767px) {
+
+    .subscription-header,
+    .subscription-body {
+        padding: 16px;
+    }
+
+    .subscription-header h2 {
+        font-size: 22px;
+        line-height: 28px;
+    }
+
+    .subscription-body h3 {
+        font-size: 18px;
+        line-height: 26px;
+    }
+
+    .subscription-body p {
+        font-size: 14px;
+        line-height: 22px;
+    }
+
+    .manage-btn {
+        width: 100%;
+        min-width: auto;
+        height: 44px;
+        margin-top: 24px;
+    }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) { 
+
+ }]]></link>
+        <name>Flash subscription management homepage</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  /* Number of notification lists the SIGNED-IN user is subscribed to.
+   *
+   * A "list" is one category card on the Bell Flash user preference
+   * page (e.g. NNOC > Broadband) with AT LEAST ONE severity ticked
+   * (Extreme, Sev 1..Sev 4, or Emergency Release's single box).
+   * Counted across all five groups: NNOC, TMNSNOC, VSO, EDP, SOA.
+   *
+   * Read through FlashPreferenceDefaults -- the single owner of
+   * preference storage -- whose getPreferences() already returns only
+   * categories that have at least one severity, and already falls
+   * back to the pre-migration legacy row. So this count always agrees
+   * with what the preference page shows. It replaces the hardcoded 23.
+   */
+  data.subscriptionCount = 0;
+  try {
+    var prefs = new x_bellc_bell_flash.FlashPreferenceDefaults();
+    var groups = prefs.GROUPS || ['nnoc', 'tmnsnoc', 'vso', 'edp', 'soa'];
+    var total = 0;
+    for (var g = 0; g < groups.length; g++) {
+      var subscribed = prefs.getPreferences(groups[g]) || {};
+      for (var category in subscribed) {
+        if (Object.prototype.hasOwnProperty.call(subscribed, category) && subscribed[category]) total++;
+      }
+    }
+    data.subscriptionCount = total;
+  } catch (e) {
+    gs.warn('[Flash subscription management] could not count subscriptions: ' + e);
+  }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-03 16:26:19</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8badc926ad07471464faa736a5c4701e</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_name>Flash subscription management homepage</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_widget_8badc926ad07471464faa736a5c4701e</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-17 12:24:39</sys_updated_on>
+        <template><![CDATA[<div class="subscription-card">
+
+    <div class="subscription-header">
+        <h2>${Subscription Management}</h2>
+    </div>
+
+    <div class="subscription-body">
+
+        <h3>
+            ${You are subscribed to}
+            <span class="subscription-count">{{data.subscriptionCount || 0}}</span>
+            ${notification lists}
+        </h3>
+
+        <p>
+            ${You are able to see and validate which one you receive. If you want to have a closer look, visit your subscriptions page.}
+        </p>
+
+        <button
+            class="manage-btn"
+            ng-click="c.manageSubscriptions()">
+            ${Manage My Subscriptions}
+        </button>
+
+    </div>
+
+</div>]]></template>
+    </sp_widget>
+</record_update>

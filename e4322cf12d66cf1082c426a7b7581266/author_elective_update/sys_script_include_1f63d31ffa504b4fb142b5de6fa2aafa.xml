@@ -1,0 +1,588 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+  <sys_script_include action="DELETE" apply_defaults="true">
+    <sys_id>1f63d31ffa504b4fb142b5de6fa2aafa</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_script_include_1f63d31ffa504b4fb142b5de6fa2aafa</sys_update_name>
+    <access>public</access>
+    <active>true</active>
+    <api_name>x_bellc_bell_flash.FlashPreferenceUpsert</api_name>
+    <caller_access>1</caller_access>
+    <client_callable>false</client_callable>
+    <description>Merges a submitted Bell Flash preference row (x_bellc_bell_flash_flash_incident, record_type=user) onto the user's oldest existing preference row and deletes the duplicate, falling back to closing it when the delete is refused. Must be invoked from a flow whose Run As is System User. Never throws: returns {success, skipped, preference, number, message}.</description>
+    <mobile_callable>false</mobile_callable>
+    <name>FlashPreferenceUpsert</name>
+    <sandbox_callable>false</sandbox_callable>
+    <script><![CDATA[/**
+ * Bell Flash -- the UPSERT half of a "User Preference" submission.
+ *
+ * ── THE PROBLEM ───────────────────────────────────────────────
+ * A record producer can only INSERT. The legacy widget UPSERTED by
+ * (opened_by, record_type=user), so re-submitting the preference
+ * form would otherwise leave several preference rows per user, and
+ * every downstream reader (`setLimit(1)` + first match) would read
+ * an arbitrary one.
+ *
+ * So: the submitted row already carries the complete, serialised
+ * preferences (written by the producer's pre-insert script). This
+ * class copies them onto the user's OLDEST existing preference row
+ * and then removes the duplicate that was just inserted. The first
+ * submission for a user is a no-op: the inserted row IS the
+ * preference row.
+ *
+ * ── WHY IT RUNS AS SYSTEM ─────────────────────────────────────
+ * This is invoked from the "Bell Flash - User Preference
+ * Submission" flow, whose Run As is System User. The upsert writes
+ * to and DELETES a row that the submitting user may not own and may
+ * have no delete rights on, so doing it in the submitter's session
+ * (as the old post-insert script did) made the merge silently
+ * dependent on the submitter's ACLs. The flow supplies the
+ * elevation; this class holds all the logic.
+ *
+ * ── CONTRACT ──────────────────────────────────────────────────
+ * merge() NEVER throws. Like FlashPromotion.enrich() it converts
+ * every failure into a result object with success=false and a
+ * message, which the action's script step turns into success='0'
+ * for the flow to log.
+ */
+var FlashPreferenceUpsert = Class.create()
+
+FlashPreferenceUpsert.prototype = {
+    /** Staging table that also holds the record_type=user rows. */
+    TABLE: 'x_bellc_bell_flash_flash_incident',
+
+    /** `state` used when a duplicate cannot be deleted. */
+    STATE_CLOSED: 7,
+
+    /**
+     * Fields copied from the submitted row onto the surviving
+     * preference row. Unchanged from the retired post-insert script.
+     */
+    PREFERENCE_FIELDS: [
+        'language',
+        'region',
+        'nnoc_preferences',
+        'tmnsnoc_preferences',
+        'vso_preferences',
+        'edp_preferences',
+        'soa_preferences',
+        'short_description',
+    ],
+
+    initialize: function () {},
+
+    /**
+     * Merge a just-submitted preference row into the user's existing
+     * one and drop the duplicate.
+     *
+     * @param {GlideRecord|string} submitted the row the producer
+     *        inserted (whole record from a flow data pill, or a sys_id)
+     * @return {{success: boolean, skipped: boolean, preference: string,
+     *          number: string, message: string}}
+     */
+    merge: function (submitted) {
+        try {
+            var newRowId = this._toSysId(submitted)
+            if (!newRowId) {
+                return this._result(false, false, '', '', 'No preference row sys_id was supplied.')
+            }
+
+            var inserted = new GlideRecord(this.TABLE)
+            if (!inserted.get(newRowId)) {
+                return this._result(
+                    false,
+                    false,
+                    '',
+                    '',
+                    'Preference row ' + newRowId + ' not found.'
+                )
+            }
+
+            if (String(inserted.getValue('record_type') || '') !== 'user') {
+                return this._result(
+                    true,
+                    true,
+                    newRowId,
+                    inserted.getValue('number') || '',
+                    'Not a preference row (record_type is not "user") -- nothing to do.'
+                )
+            }
+
+            var userId = inserted.getValue('opened_by') || ''
+            if (!userId) {
+                return this._result(
+                    false,
+                    false,
+                    newRowId,
+                    inserted.getValue('number') || '',
+                    'Preference row ' + newRowId + ' has no opened_by, so no user to merge onto.'
+                )
+            }
+
+            /* The user's ORIGINAL preference row: oldest first,
+             * excluding the one just inserted. */
+            var existing = new GlideRecord(this.TABLE)
+            existing.addQuery('record_type', 'user')
+            existing.addQuery('opened_by', userId)
+            existing.addQuery('sys_id', '!=', newRowId)
+            existing.orderBy('sys_created_on')
+            existing.setLimit(1)
+            existing.query()
+
+            if (!existing.next()) {
+                // First submission for this user -- the inserted row
+                // IS the preference row and already holds everything.
+                this._clearDefaultsCache()
+                return this._result(
+                    true,
+                    true,
+                    newRowId,
+                    inserted.getValue('number') || '',
+                    'First submission for this user -- the inserted row is the preference row.'
+                )
+            }
+
+            var keptId = existing.getUniqueValue()
+            var keptNumber = existing.getValue('number') || keptId
+
+            for (var i = 0; i < this.PREFERENCE_FIELDS.length; i++) {
+                var field = this.PREFERENCE_FIELDS[i]
+                existing.setValue(field, inserted.getValue(field) || '')
+            }
+            existing.setValue('flash_user', userId)
+            existing.setWorkflow(false) // a preference refresh is not a notification event
+
+            if (!existing.update()) {
+                var failure =
+                    'Could not update the existing preference row ' +
+                    keptId +
+                    ' for user ' +
+                    userId +
+                    '; leaving the newly submitted row in place.'
+                gs.error('[FlashPreferenceUpsert] ' + failure)
+                return this._result(
+                    false,
+                    false,
+                    keptId,
+                    keptNumber,
+                    failure
+                )
+            }
+
+            this._clearDefaultsCache()
+            this._removeDuplicate(newRowId, userId, keptNumber)
+
+            return this._result(
+                true,
+                false,
+                keptId,
+                keptNumber,
+                'Preferences merged into ' + keptNumber + '.'
+            )
+        } catch (e) {
+            var message = 'Unexpected failure during the preference upsert: ' + e
+            gs.error('[FlashPreferenceUpsert] ' + message)
+            return this._result(false, false, '', '', message)
+        }
+    },
+
+    /* ── internals ───────────────────────────────────────────────── */
+
+    /**
+     * Delete the duplicate the producer inserted; if the delete is
+     * refused, close it instead so it can never be mistaken for a
+     * live preference row.
+     */
+    _removeDuplicate: function (newRowId, userId, keptNumber) {
+        var duplicate = new GlideRecord(this.TABLE)
+        if (!duplicate.get(newRowId)) return
+
+        duplicate.setWorkflow(false)
+        if (duplicate.deleteRecord()) return
+
+        gs.warn(
+            '[FlashPreferenceUpsert] could not delete duplicate preference row ' +
+                newRowId +
+                ' for user ' +
+                userId +
+                '; closing it instead. Check delete access on ' +
+                this.TABLE +
+                '.'
+        )
+
+        duplicate.setValue(
+            'short_description',
+            ('Superseded duplicate - preferences merged into ' + keptNumber).substring(0, 300)
+        )
+        duplicate.setValue('state', this.STATE_CLOSED)
+        duplicate.setWorkflow(false)
+        duplicate.update()
+    },
+
+    /**
+     * The form's prefill defaults hold the loaded row in a
+     * short-TTL cache; drop it so a re-render immediately after a
+     * submission cannot show pre-upsert values.
+     */
+    _clearDefaultsCache: function () {
+        try {
+            if (typeof FlashPreferenceDefaults !== 'undefined' && FlashPreferenceDefaults.clearCache) {
+                FlashPreferenceDefaults.clearCache()
+            }
+        } catch (e) {
+            /* The cache is an optimisation -- never fail the upsert. */
+        }
+    },
+
+    /**
+     * Normalise a flow data pill (whole record) or a plain string
+     * into a sys_id.
+     * @param {GlideRecord|string} record
+     * @return {string} sys_id, or '' when nothing usable was supplied
+     */
+    _toSysId: function (record) {
+        if (record === null || record === undefined || record === '') return ''
+
+        try {
+            if (typeof record.getUniqueValue === 'function') {
+                return String(record.getUniqueValue() || '')
+            }
+        } catch (e) {
+            /* not a GlideRecord -- fall through to the string form */
+        }
+
+        return String(record)
+    },
+
+    _result: function (success, skipped, preference, number, message) {
+        return {
+            success: !!success,
+            skipped: !!skipped,
+            preference: preference || '',
+            number: number || '',
+            message: message || '',
+        }
+    },
+
+    type: 'FlashPreferenceUpsert',
+}
+]]></script>
+    <sys_name>FlashPreferenceUpsert</sys_name>
+  </sys_script_include>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sys_script_include_1f63d31ffa504b4fb142b5de6fa2aafa</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sys_script_include"&gt;
+  &lt;sys_script_include action="INSERT_OR_UPDATE" apply_defaults="true"&gt;
+    &lt;sys_id&gt;1f63d31ffa504b4fb142b5de6fa2aafa&lt;/sys_id&gt;
+    &lt;sys_scope display_value="x_bellc_bell_flash"&gt;e4322cf12d66cf1082c426a7b7581266&lt;/sys_scope&gt;
+    &lt;sys_update_name&gt;sys_script_include_1f63d31ffa504b4fb142b5de6fa2aafa&lt;/sys_update_name&gt;
+    &lt;access&gt;public&lt;/access&gt;
+    &lt;active&gt;true&lt;/active&gt;
+    &lt;api_name&gt;x_bellc_bell_flash.FlashPreferenceUpsert&lt;/api_name&gt;
+    &lt;caller_access&gt;1&lt;/caller_access&gt;
+    &lt;client_callable&gt;false&lt;/client_callable&gt;
+    &lt;description&gt;Merges a submitted Bell Flash preference row (x_bellc_bell_flash_flash_incident, record_type=user) onto the user's oldest existing preference row and deletes the duplicate, falling back to closing it when the delete is refused. Must be invoked from a flow whose Run As is System User. Never throws: returns {success, skipped, preference, number, message}.&lt;/description&gt;
+    &lt;mobile_callable&gt;false&lt;/mobile_callable&gt;
+    &lt;name&gt;FlashPreferenceUpsert&lt;/name&gt;
+    &lt;sandbox_callable&gt;false&lt;/sandbox_callable&gt;
+    &lt;script&gt;&lt;![CDATA[/**
+ * Bell Flash -- the UPSERT half of a "User Preference" submission.
+ *
+ * ── THE PROBLEM ───────────────────────────────────────────────
+ * A record producer can only INSERT. The legacy widget UPSERTED by
+ * (opened_by, record_type=user), so re-submitting the preference
+ * form would otherwise leave several preference rows per user, and
+ * every downstream reader (`setLimit(1)` + first match) would read
+ * an arbitrary one.
+ *
+ * So: the submitted row already carries the complete, serialised
+ * preferences (written by the producer's pre-insert script). This
+ * class copies them onto the user's OLDEST existing preference row
+ * and then removes the duplicate that was just inserted. The first
+ * submission for a user is a no-op: the inserted row IS the
+ * preference row.
+ *
+ * ── WHY IT RUNS AS SYSTEM ─────────────────────────────────────
+ * This is invoked from the "Bell Flash - User Preference
+ * Submission" flow, whose Run As is System User. The upsert writes
+ * to and DELETES a row that the submitting user may not own and may
+ * have no delete rights on, so doing it in the submitter's session
+ * (as the old post-insert script did) made the merge silently
+ * dependent on the submitter's ACLs. The flow supplies the
+ * elevation; this class holds all the logic.
+ *
+ * ── CONTRACT ──────────────────────────────────────────────────
+ * merge() NEVER throws. Like FlashPromotion.enrich() it converts
+ * every failure into a result object with success=false and a
+ * message, which the action's script step turns into success='0'
+ * for the flow to log.
+ */
+var FlashPreferenceUpsert = Class.create()
+
+FlashPreferenceUpsert.prototype = {
+    /** Staging table that also holds the record_type=user rows. */
+    TABLE: 'x_bellc_bell_flash_flash_incident',
+
+    /** `state` used when a duplicate cannot be deleted. */
+    STATE_CLOSED: 7,
+
+    /**
+     * Fields copied from the submitted row onto the surviving
+     * preference row. Unchanged from the retired post-insert script.
+     */
+    PREFERENCE_FIELDS: [
+        'language',
+        'region',
+        'nnoc_preferences',
+        'tmnsnoc_preferences',
+        'vso_preferences',
+        'edp_preferences',
+        'soa_preferences',
+        'short_description',
+    ],
+
+    initialize: function () {},
+
+    /**
+     * Merge a just-submitted preference row into the user's existing
+     * one and drop the duplicate.
+     *
+     * @param {GlideRecord|string} submitted the row the producer
+     *        inserted (whole record from a flow data pill, or a sys_id)
+     * @return {{success: boolean, skipped: boolean, preference: string,
+     *          number: string, message: string}}
+     */
+    merge: function (submitted) {
+        try {
+            var newRowId = this._toSysId(submitted)
+            if (!newRowId) {
+                return this._result(false, false, '', '', 'No preference row sys_id was supplied.')
+            }
+
+            var inserted = new GlideRecord(this.TABLE)
+            if (!inserted.get(newRowId)) {
+                return this._result(
+                    false,
+                    false,
+                    '',
+                    '',
+                    'Preference row ' + newRowId + ' not found.'
+                )
+            }
+
+            if (String(inserted.getValue('record_type') || '') !== 'user') {
+                return this._result(
+                    true,
+                    true,
+                    newRowId,
+                    inserted.getValue('number') || '',
+                    'Not a preference row (record_type is not "user") -- nothing to do.'
+                )
+            }
+
+            var userId = inserted.getValue('opened_by') || ''
+            if (!userId) {
+                return this._result(
+                    false,
+                    false,
+                    newRowId,
+                    inserted.getValue('number') || '',
+                    'Preference row ' + newRowId + ' has no opened_by, so no user to merge onto.'
+                )
+            }
+
+            /* The user's ORIGINAL preference row: oldest first,
+             * excluding the one just inserted. */
+            var existing = new GlideRecord(this.TABLE)
+            existing.addQuery('record_type', 'user')
+            existing.addQuery('opened_by', userId)
+            existing.addQuery('sys_id', '!=', newRowId)
+            existing.orderBy('sys_created_on')
+            existing.setLimit(1)
+            existing.query()
+
+            if (!existing.next()) {
+                // First submission for this user -- the inserted row
+                // IS the preference row and already holds everything.
+                this._clearDefaultsCache()
+                return this._result(
+                    true,
+                    true,
+                    newRowId,
+                    inserted.getValue('number') || '',
+                    'First submission for this user -- the inserted row is the preference row.'
+                )
+            }
+
+            var keptId = existing.getUniqueValue()
+            var keptNumber = existing.getValue('number') || keptId
+
+            for (var i = 0; i &lt; this.PREFERENCE_FIELDS.length; i++) {
+                var field = this.PREFERENCE_FIELDS[i]
+                existing.setValue(field, inserted.getValue(field) || '')
+            }
+            existing.setValue('flash_user', userId)
+            existing.setWorkflow(false) // a preference refresh is not a notification event
+
+            if (!existing.update()) {
+                var failure =
+                    'Could not update the existing preference row ' +
+                    keptId +
+                    ' for user ' +
+                    userId +
+                    '; leaving the newly submitted row in place.'
+                gs.error('[FlashPreferenceUpsert] ' + failure)
+                return this._result(
+                    false,
+                    false,
+                    keptId,
+                    keptNumber,
+                    failure
+                )
+            }
+
+            this._clearDefaultsCache()
+            this._removeDuplicate(newRowId, userId, keptNumber)
+
+            return this._result(
+                true,
+                false,
+                keptId,
+                keptNumber,
+                'Preferences merged into ' + keptNumber + '.'
+            )
+        } catch (e) {
+            var message = 'Unexpected failure during the preference upsert: ' + e
+            gs.error('[FlashPreferenceUpsert] ' + message)
+            return this._result(false, false, '', '', message)
+        }
+    },
+
+    /* ── internals ───────────────────────────────────────────────── */
+
+    /**
+     * Delete the duplicate the producer inserted; if the delete is
+     * refused, close it instead so it can never be mistaken for a
+     * live preference row.
+     */
+    _removeDuplicate: function (newRowId, userId, keptNumber) {
+        var duplicate = new GlideRecord(this.TABLE)
+        if (!duplicate.get(newRowId)) return
+
+        duplicate.setWorkflow(false)
+        if (duplicate.deleteRecord()) return
+
+        gs.warn(
+            '[FlashPreferenceUpsert] could not delete duplicate preference row ' +
+                newRowId +
+                ' for user ' +
+                userId +
+                '; closing it instead. Check delete access on ' +
+                this.TABLE +
+                '.'
+        )
+
+        duplicate.setValue(
+            'short_description',
+            ('Superseded duplicate - preferences merged into ' + keptNumber).substring(0, 300)
+        )
+        duplicate.setValue('state', this.STATE_CLOSED)
+        duplicate.setWorkflow(false)
+        duplicate.update()
+    },
+
+    /**
+     * The form's prefill defaults hold the loaded row in a
+     * short-TTL cache; drop it so a re-render immediately after a
+     * submission cannot show pre-upsert values.
+     */
+    _clearDefaultsCache: function () {
+        try {
+            if (typeof FlashPreferenceDefaults !== 'undefined' &amp;&amp; FlashPreferenceDefaults.clearCache) {
+                FlashPreferenceDefaults.clearCache()
+            }
+        } catch (e) {
+            /* The cache is an optimisation -- never fail the upsert. */
+        }
+    },
+
+    /**
+     * Normalise a flow data pill (whole record) or a plain string
+     * into a sys_id.
+     * @param {GlideRecord|string} record
+     * @return {string} sys_id, or '' when nothing usable was supplied
+     */
+    _toSysId: function (record) {
+        if (record === null || record === undefined || record === '') return ''
+
+        try {
+            if (typeof record.getUniqueValue === 'function') {
+                return String(record.getUniqueValue() || '')
+            }
+        } catch (e) {
+            /* not a GlideRecord -- fall through to the string form */
+        }
+
+        return String(record)
+    },
+
+    _result: function (success, skipped, preference, number, message) {
+        return {
+            success: !!success,
+            skipped: !!skipped,
+            preference: preference || '',
+            number: number || '',
+            message: message || '',
+        }
+    },
+
+    type: 'FlashPreferenceUpsert',
+}
+]]&gt;&lt;/script&gt;
+    &lt;sys_name&gt;FlashPreferenceUpsert&lt;/sys_name&gt;
+  &lt;/sys_script_include&gt;
+&lt;/record_update&gt;</payload>
+        <payload_hash>364656690</payload_hash>
+        <record_name>FlashPreferenceUpsert</record_name>
+        <reverted_from/>
+        <source>90b779d401441b18ae0baaa14609ba91</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:09</sys_created_on>
+        <sys_id>83f775d801441b18ae0baaa14609ba14</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a144bf97ff0000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:09</sys_updated_on>
+        <type>Script Include</type>
+        <update_guid>43f775d88b441b186ad8cdeca95b5914</update_guid>
+        <update_guid_history>43f775d88b441b186ad8cdeca95b5914:364656690</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-28 13:43:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sys_script_include">sys_script_include</sys_db_object>
+        <sys_id>887694e890764dc2a3dc88212d0553e4</sys_id>
+        <sys_metadata>1f63d31ffa504b4fb142b5de6fa2aafa</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>FlashPreferenceUpsert</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sys_script_include_1f63d31ffa504b4fb142b5de6fa2aafa</sys_update_name>
+        <sys_update_version display_value="sys_script_include_1f63d31ffa504b4fb142b5de6fa2aafa">83f775d801441b18ae0baaa14609ba14</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 13:43:04</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

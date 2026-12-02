@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller=function() {
+  /* widget controller */
+  var c = this;
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.welcome-container {
+    width: 100%;
+  margin-top: 32px;
+    margin-bottom: 32px;
+}
+
+.welcome {
+    font-family: 'BellSlim Rev';
+    //font-weight: 800;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+    color: #111111;
+    margin-bottom: 12px;
+    word-wrap: break-word;
+}
+
+/* Tablet */
+@media screen and (max-width: 1024px) {
+    .welcome {
+        font-size: 28px;
+        line-height: 34px;
+    }
+}
+
+/* Mobile */
+@media screen and (max-width: 768px) {
+    .welcome {
+        font-size: 22px;
+        line-height: 28px;
+        letter-spacing: -0.2px;
+    }
+}
+
+/* Small Mobile */
+@media screen and (max-width: 480px) {
+    .welcome {
+        font-size: 20px;
+        line-height: 26px;
+    }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) { 
+
+ }]]></link>
+        <name>Flash welcome message for logged in user</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+  data.welcomeMessage = gs.getMessage(
+    'Welcome to the Flash Portal, {0}',
+    [gs.getUser().getFirstName()]
+);
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-03 13:59:19</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>cdbb206aedcb0390df49afe7ed7c97c4</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>Flash welcome message for logged in user</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_widget_cdbb206aedcb0390df49afe7ed7c97c4</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-03 16:49:14</sys_updated_on>
+        <template><![CDATA[<div class="welcome-container">
+    <div class="welcome">
+        {{data.welcomeMessage}}
+    </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

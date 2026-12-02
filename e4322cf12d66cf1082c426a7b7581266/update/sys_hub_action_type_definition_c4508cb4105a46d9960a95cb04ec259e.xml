@@ -1,0 +1,2894 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_action_type_definition">
+    <sys_hub_action_type_definition action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <action_status/>
+        <action_template/>
+        <active>true</active>
+        <annotation/>
+        <attributes>{}</attributes>
+        <authored_on_release_version>-1</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category display_value="">bell_flash</category>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Deletes the throwaway receipt row left behind by the Bell Flash "User Preference" record producer, closing it instead if the delete is refused. The preferences themselves are already stored as a JSON document on sys_user_preference by the producer's pre-insert script, so this action carries no preference data. Must be invoked from a flow whose Run As is System User, because the submitter cannot delete that row.</description>
+        <flow_priority/>
+        <ih_action>false</ih_action>
+        <internal_name>upsert_flash_preference</internal_name>
+        <label_cache>[{"name":"{{action.preference_record}}","label":"action➛Preference receipt row","type":"action","ref":"x_bellc_bell_flash_flash_incident","reference_display":"Preference receipt row","base_type":"reference","parent_table_name":"","column_name":"","choices":null,"attributes":{}},{"name":"{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].__step_status__}}","label":"step➛Delete the preference receipt row➛Step Status","type":"step","ref":"","reference_display":"","base_type":"object","parent_table_name":"","column_name":"","choices":null,"attributes":{}},{"name":"{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].message}}","label":"step➛Delete the preference receipt row➛Message","type":"step","ref":"","reference_display":"Message","base_type":"string","parent_table_name":"","column_name":"message","choices":null,"attributes":{}},{"name":"{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].receipt_id}}","label":"step➛Delete the preference receipt row➛Receipt Id","type":"step","ref":"","reference_display":"Receipt Id","base_type":"string","parent_table_name":"","column_name":"receipt_id","choices":null,"attributes":{}},{"name":"{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].success}}","label":"step➛Delete the preference receipt row➛Success","type":"step","ref":"","reference_display":"Success","base_type":"string","parent_table_name":"","column_name":"success","choices":null,"attributes":{}}]</label_cache>
+        <master_snapshot>f438f55c01441b18ae0baaa14609bac7</master_snapshot>
+        <master_snapshot_digest/>
+        <name>Clean Up Bell Flash User Preference Receipt</name>
+        <natlang/>
+        <outputs/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <state>published</state>
+        <sys_class_name>sys_hub_action_type_definition</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>c4508cb4105a46d9960a95cb04ec259e</sys_id>
+        <sys_mod_count>72</sys_mod_count>
+        <sys_name>Clean Up Bell Flash User Preference Receipt</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_hub_action_type_definition_c4508cb4105a46d9960a95cb04ec259e</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:37</sys_updated_on>
+        <system_level>false</system_level>
+        <type/>
+    </sys_hub_action_type_definition>
+    <sys_variable_value action="delete_multiple" query="document_key=c4508cb4105a46d9960a95cb04ec259e"/>
+    <sys_element_mapping action="delete_multiple" query="id=c4508cb4105a46d9960a95cb04ec259e"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>message</field>
+        <id>c4508cb4105a46d9960a95cb04ec259e</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_id>a57f97a33c994e378d4f486975f62255</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</table>
+        <value>{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].message}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>receipt_id</field>
+        <id>c4508cb4105a46d9960a95cb04ec259e</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-28 11:58:06</sys_created_on>
+        <sys_id>6da7e5a627d2432dafe72b4c514c93c4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 11:58:06</sys_updated_on>
+        <table>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</table>
+        <value>{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].receipt_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>success</field>
+        <id>c4508cb4105a46d9960a95cb04ec259e</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_id>fce106dce4914dc780d4639a9824d95f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</table>
+        <value>{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].success}}</value>
+    </sys_element_mapping>
+    <sys_hub_step_instance action="delete_multiple" query="action=c4508cb4105a46d9960a95cb04ec259e^sys_idNOT IN2ec7ce550d30491f830168150eb73ad0"/>
+    <sys_hub_step_instance action="INSERT_OR_UPDATE">
+        <action display_value="Clean Up Bell Flash User Preference Receipt">c4508cb4105a46d9960a95cb04ec259e</action>
+        <cid>2ec7ce55-0d30-491f-8301-68150eb73ad0</cid>
+        <error_handling_type>2</error_handling_type>
+        <extended_inputs/>
+        <extended_inputs/>
+        <extended_outputs/>
+        <icon/>
+        <inputs/>
+        <label>Delete the preference receipt row</label>
+        <order>1</order>
+        <outputs/>
+        <section/>
+        <step_type display_value="Script">106afb6647032200b4fad7527c9a71e7</step_type>
+        <sys_class_name>sys_hub_step_instance</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>2ec7ce550d30491f830168150eb73ad0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_hub_step_instance_2ec7ce550d30491f830168150eb73ad0</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+    </sys_hub_step_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=2ec7ce550d30491f830168150eb73ad0"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_step_instance</document>
+        <document_key>2ec7ce550d30491f830168150eb73ad0</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_id>b82c288d7d4641f99774c5d36eebddef</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <value>instance</value>
+        <variable display_value="Required Runtime">74315b04b3201300176b051a16a8dc2b</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_step_instance</document>
+        <document_key>2ec7ce550d30491f830168150eb73ad0</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_id>252bc3eb5eb34922b0c25170e3eba010</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <value>/**
+ * Bell Flash -- flow action step: DELETE THE PREFERENCE RECEIPT ROW.
+ *
+ * ── WHAT THIS REPLACED ─────────────────────────────────────────
+ * This step used to call FlashPreferenceUpsert.merge(), which copied
+ * a submitted preference row onto the user's oldest existing
+ * record_type=user row and then deleted the duplicate. All of that
+ * is gone: preferences now live on the OOB `sys_user_preference`
+ * table as one JSON document, written directly by the producer's
+ * pre-insert script through `gs.getUser().savePreference()` -- an
+ * upsert on user+name, so there is no second row to merge.
+ *
+ * What is left is pure cleanup. A record producer must have a target
+ * table and ALWAYS inserts exactly one row (`setAbortAction()` is
+ * forbidden in producer scripts), so every preference submission
+ * leaves behind a throwaway RECEIPT row carrying no preference data.
+ * This step deletes it.
+ *
+ * ── WHY IT STILL NEEDS runAs:'system' ──────────────────────────
+ * The submitter cannot delete the row themselves: the table has
+ * delete_access=0, no delete ACL of its own, and inherits task's.
+ * The flow supplies the elevation. That is now the ONLY reason the
+ * flow exists.
+ *
+ * ── THE TWO SAFETY GUARDS ──────────────────────────────────────
+ * This step deletes records, so it refuses to act on anything that
+ * is not demonstrably a receipt:
+ *   1. `record_type` must be 'user'  -- never touch a real Flash.
+ *   2. `correlation_id` must equal RECEIPT_MARKER -- the pre-insert
+ *      script stamps that ONLY after the preference document was
+ *      saved successfully. An unmarked row means the save failed and
+ *      the row is holding the user's preferences in the legacy
+ *      columns as a fallback, so it MUST survive.
+ * The flow's trigger condition already filters on both; these are
+ * the belt-and-braces check at the point of deletion.
+ *
+ * Never throws: every failure becomes success=0 plus a message, so
+ * the flow can log it instead of dying mid-step.
+ *
+ * INPUT  preference_record  the receipt row, passed as a reference
+ *                           pill (the whole record, not a sys_id).
+ * OUTPUT success            '1' deleted or safely skipped, '0' failed
+ *        receipt_id         sys_id of the row that was acted on
+ *        message            human-readable outcome
+ */
+;(function execute(inputs, outputs) {
+    var TABLE = 'x_bellc_bell_flash_flash_incident'
+    var RECEIPT_MARKER = 'flash_prefs_json_v1'
+
+    /** State used when the row cannot be deleted. 7 = Closed. */
+    var STATE_CLOSED = 7
+
+    outputs.success = '0'
+    outputs.receipt_id = ''
+    outputs.message = ''
+
+    /**
+     * A reference pill may arrive as a GlideRecord, as an object with
+     * a sys_id, or as a bare string. Normalise to a sys_id.
+     * @param {*} value the pill value
+     * @return {string} sys_id, or ''
+     */
+    function toSysId(value) {
+        if (value === null || value === undefined) return ''
+
+        try {
+            if (typeof value.getUniqueValue === 'function') {
+                var unique = value.getUniqueValue()
+                if (unique) return String(unique)
+            }
+        } catch (e) {
+            /* not a GlideRecord -- fall through */
+        }
+
+        try {
+            if (value.sys_id) return String(value.sys_id)
+        } catch (e) {
+            /* no sys_id property -- fall through */
+        }
+
+        var raw = String(value).trim()
+        return /^[0-9a-f]{32}$/i.test(raw) ? raw : ''
+    }
+
+    try {
+        var sysId = toSysId(inputs.preference_record)
+        if (!sysId) {
+            outputs.message =
+                'No usable receipt row was passed to the step; nothing to clean up. ' +
+                'The preference document itself is unaffected.'
+            gs.warn('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        outputs.receipt_id = sysId
+
+        var gr = new GlideRecord(TABLE)
+        if (!gr.get(sysId)) {
+            /* Already gone -- a re-run of the flow, or a manual
+             * tidy-up. The desired end state is satisfied. */
+            outputs.success = '1'
+            outputs.message = 'Receipt row ' + sysId + ' no longer exists; nothing to do.'
+            return
+        }
+
+        var number = gr.getValue('number') || sysId
+
+        /* Guard 1: never touch a real Flash submission. */
+        if (gr.getValue('record_type') !== 'user') {
+            outputs.message =
+                'Refusing to delete ' +
+                number +
+                ': record_type is "' +
+                (gr.getValue('record_type') || '') +
+                '", not "user". This is not a preference receipt.'
+            gs.error('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        /* Guard 2: no marker means the preference write FAILED and
+         * this row is the fallback copy of the user's choices. */
+        if (gr.getValue('correlation_id') !== RECEIPT_MARKER) {
+            outputs.success = '1' // a deliberate skip, not a failure
+            outputs.message =
+                'Keeping ' +
+                number +
+                ': it is not marked "' +
+                RECEIPT_MARKER +
+                '", so the preference document was not saved and this row holds the ' +
+                "user's preferences in the legacy columns. Left in place on purpose."
+            gs.warn('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        if (gr.deleteRecord()) {
+            outputs.success = '1'
+            outputs.message = 'Deleted preference receipt row ' + number + '.'
+            return
+        }
+
+        /* The delete was refused even as System User. Close the row
+         * instead so it stops looking like an open task, and say so
+         * loudly -- the preferences themselves are already safely
+         * stored, so this is untidiness, not data loss. */
+        gr.setValue('state', STATE_CLOSED)
+        gr.setValue('active', false)
+        gr.setValue(
+            'close_notes',
+            'Bell Flash preference receipt. The preferences were saved to the user preference ' +
+                'record; this row carries no data and could not be deleted, so it was closed.'
+        )
+        gr.setWorkflow(false) // no notifications for a bookkeeping row
+
+        if (gr.update()) {
+            outputs.success = '1'
+            outputs.message =
+                'Could not delete receipt row ' + number + '; closed it instead. Preferences were saved successfully.'
+            gs.warn('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        outputs.message =
+            'Could not delete OR close receipt row ' +
+            number +
+            '. It will remain as an open row. Preferences were saved successfully.'
+        gs.error('[FlashPreferenceCleanup] ' + outputs.message)
+    } catch (e) {
+        outputs.message = 'Unexpected failure cleaning up the preference receipt row: ' + e
+        gs.error('[FlashPreferenceCleanup] ' + outputs.message)
+    }
+})(inputs, outputs)
+</value>
+        <variable display_value="Script">71aa7f6647032200b4fad7527c9a719b</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=2ec7ce550d30491f830168150eb73ad0"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>preference_record</field>
+        <id>2ec7ce550d30491f830168150eb73ad0</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_id>c917234bea3a4c80bba02eb752ed46a2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table>var__m_sys_hub_step_ext_input_2ec7ce550d30491f830168150eb73ad0</table>
+        <value>{{action.preference_record}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_sys_hub_step_ext_output_2ec7ce550d30491f830168150eb73ad0^id=2ec7ce550d30491f830168150eb73ad0"/>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_sys_flow_step_definition_input_106afb6647032200b4fad7527c9a71e7^id=2ec7ce550d30491f830168150eb73ad0"/>
+    <sys_hub_step_ext_input action="delete_multiple" query="model=2ec7ce550d30491f830168150eb73ad0^sys_idNOT INfc18781459f04e0b867ecca4f6891d33"/>
+    <sys_hub_step_ext_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>preference_record</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Preference receipt row</label>
+        <mandatory>false</mandatory>
+        <max_length/>
+        <model display_value="Delete the preference receipt row">2ec7ce550d30491f830168150eb73ad0</model>
+        <model_id>2ec7ce550d30491f830168150eb73ad0</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_input_2ec7ce550d30491f830168150eb73ad0</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>fc18781459f04e0b867ecca4f6891d33</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_input>
+    <sys_hub_step_ext_output action="delete_multiple" query="model=2ec7ce550d30491f830168150eb73ad0^sys_idNOT IN31105f6b4f01450e8f297bf2c604fa81,697b3aadd284480cb379ce41e1026ed1,811fc3b4ee7546c39a8a92442c08a8d9"/>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>message</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Outcome message</label>
+        <mandatory>false</mandatory>
+        <max_length>1000</max_length>
+        <model display_value="Delete the preference receipt row">2ec7ce550d30491f830168150eb73ad0</model>
+        <model_id>2ec7ce550d30491f830168150eb73ad0</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_2ec7ce550d30491f830168150eb73ad0</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>31105f6b4f01450e8f297bf2c604fa81</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>receipt_id</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Receipt row sys_id</label>
+        <mandatory>false</mandatory>
+        <max_length>32</max_length>
+        <model display_value="Delete the preference receipt row">2ec7ce550d30491f830168150eb73ad0</model>
+        <model_id>2ec7ce550d30491f830168150eb73ad0</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_2ec7ce550d30491f830168150eb73ad0</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-28 11:58:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>697b3aadd284480cb379ce41e1026ed1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 11:58:07</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value>0</default_value>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>success</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Success</label>
+        <mandatory>false</mandatory>
+        <max_length>1</max_length>
+        <model display_value="Delete the preference receipt row">2ec7ce550d30491f830168150eb73ad0</model>
+        <model_id>2ec7ce550d30491f830168150eb73ad0</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_2ec7ce550d30491f830168150eb73ad0</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>811fc3b4ee7546c39a8a92442c08a8d9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=2ec7ce550d30491f830168150eb73ad0"/>
+    <sys_hub_action_input action="delete_multiple" query="model=c4508cb4105a46d9960a95cb04ec259e^sys_idNOT INb23738e1471242769d6409960fae2207"/>
+    <sys_hub_action_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes/>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>preference_record</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint>The record_type=user receipt row the User Preference record producer just inserted.</hint>
+        <internal_type display_value="Reference">reference</internal_type>
+        <label>Preference receipt row</label>
+        <mandatory>true</mandatory>
+        <max_length>32</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">c4508cb4105a46d9960a95cb04ec259e</model>
+        <model_id>c4508cb4105a46d9960a95cb04ec259e</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_input_c4508cb4105a46d9960a95cb04ec259e</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference display_value="" name="x_bellc_bell_flash_flash_incident">x_bellc_bell_flash_flash_incident</reference>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>b23738e1471242769d6409960fae2207</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=b23738e1471242769d6409960fae2207"/>
+    <sys_hub_action_output action="delete_multiple" query="model=c4508cb4105a46d9960a95cb04ec259e^sys_idNOT IN0a537f7b459045f689b6c01d0b13be0a,38e8314fd65841d3b8def1dda6dacdda,49f5be34fbf848f69650145eaf06f0cc,6b2a2d7fac72413fb139e11aac8fe99c,8c85cad007744391bc94ac11a7eeee9e"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-success</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>success</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint>1 when the receipt row was deleted, closed, already gone, or deliberately kept; 0 on failure.</hint>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Success</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">c4508cb4105a46d9960a95cb04ec259e</model>
+        <model_id>c4508cb4105a46d9960a95cb04ec259e</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>0a537f7b459045f689b6c01d0b13be0a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=0a537f7b459045f689b6c01d0b13be0a"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=0a537f7b459045f689b6c01d0b13be0a"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,action_error_output=true,uiType=object,uiTypeLabel=Object,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-action-status,co_type_name=FDACTIONSTATUS</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>__action_status__</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Action Status</label>
+        <mandatory>false</mandatory>
+        <max_length>65000</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">c4508cb4105a46d9960a95cb04ec259e</model>
+        <model_id>c4508cb4105a46d9960a95cb04ec259e</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>38e8314fd65841d3b8def1dda6dacdda</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=38e8314fd65841d3b8def1dda6dacdda"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=38e8314fd65841d3b8def1dda6dacdda"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-receipt_id</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>receipt_id</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Receipt row sys_id</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">c4508cb4105a46d9960a95cb04ec259e</model>
+        <model_id>c4508cb4105a46d9960a95cb04ec259e</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <next_element/>
+        <order>3</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-28 11:58:09</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>49f5be34fbf848f69650145eaf06f0cc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 11:58:09</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=49f5be34fbf848f69650145eaf06f0cc"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=49f5be34fbf848f69650145eaf06f0cc"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,action_error_output=true,uiType=boolean,uiTypeLabel=True/False,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-action-error,visible_in_ui=false</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value>true</default_value>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>__dont_treat_as_error__</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="">boolean</internal_type>
+        <label>Don't Treat as Error</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">c4508cb4105a46d9960a95cb04ec259e</model>
+        <model_id>c4508cb4105a46d9960a95cb04ec259e</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <next_element/>
+        <order>2</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>6b2a2d7fac72413fb139e11aac8fe99c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=6b2a2d7fac72413fb139e11aac8fe99c"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=6b2a2d7fac72413fb139e11aac8fe99c"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-message</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>message</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Outcome message</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">c4508cb4105a46d9960a95cb04ec259e</model>
+        <model_id>c4508cb4105a46d9960a95cb04ec259e</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <next_element/>
+        <order>2</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8c85cad007744391bc94ac11a7eeee9e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=8c85cad007744391bc94ac11a7eeee9e"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=8c85cad007744391bc94ac11a7eeee9e"/>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=c4508cb4105a46d9960a95cb04ec259e"/>
+    <sys_hub_action_status_metadata action="delete_multiple" query="action_type_id=c4508cb4105a46d9960a95cb04ec259e"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>preference_record</element>
+        <help/>
+        <hint>The record_type=user receipt row the User Preference record producer just inserted.</hint>
+        <label>Preference receipt row</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_input_c4508cb4105a46d9960a95cb04ec259e</name>
+        <plural>Preference receipt rows</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>26ab09cbfeef47b7a7571fc009ef5150</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Preference row</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_input_c4508cb4105a46d9960a95cb04ec259e_preference_record_en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_action_input_c4508cb4105a46d9960a95cb04ec259e"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>__action_status__</element>
+        <help/>
+        <hint/>
+        <label>Action Status</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <plural>Action Status</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>28a3cdf8dd6641879cdac00f0b95eac8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Action Status</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e___action_status___en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>success</element>
+        <help/>
+        <hint>1 when the receipt row was deleted, closed, already gone, or deliberately kept; 0 on failure.</hint>
+        <label>Success</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <plural>Success</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>659c851155074e5e8860dbe8c0c502f7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Success</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e_success_en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>receipt_id</element>
+        <help/>
+        <hint/>
+        <label>Receipt row sys_id</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <plural>Receipt row sys_ids</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-28 11:58:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>7659bc5db104469ea85663f71a31bae0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Receipt row sys_id</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e_receipt_id_en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 11:58:07</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>__dont_treat_as_error__</element>
+        <help/>
+        <hint/>
+        <label>Don't Treat as Error</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <plural>Don't Treat as Errors</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>90f7caf2d4914946acc85bfff5bf3f13</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Don't Treat as Error</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e___dont_treat_as_error___en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>message</element>
+        <help/>
+        <hint/>
+        <label>Outcome message</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e</name>
+        <plural>Outcome messages</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>a907283a81b145c7b11602f256caecef</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Outcome message</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e_message_en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:04</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_action_output_c4508cb4105a46d9960a95cb04ec259e"/>
+    <sys_hub_action_plan action="delete_multiple" query="action_id=c4508cb4105a46d9960a95cb04ec259e^sys_idNOT IN9d38395c01441b18ae0baaa14609ba8e"/>
+    <sys_hub_action_plan action="INSERT_OR_UPDATE">
+        <action_id display_value="Clean Up Bell Flash User Preference Receipt">c4508cb4105a46d9960a95cb04ec259e</action_id>
+        <plan>{"@class":"com.snc.process_flow.engine.serialization.plan_data.ChunkingPlanData","chunk_data":{"table":"sys_hub_action_plan","id":"9d38395c01441b18ae0baaa14609ba8e","name":"plan","plan_signature":null},"plan_data":"CHUNKING_PLAN"}</plan>
+        <snapshot>644a8c9f7c38db90df49377503e69243</snapshot>
+        <sys_class_name>sys_hub_action_plan</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:47:08</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>9d38395c01441b18ae0baaa14609ba8e</sys_id>
+        <sys_mod_count>35</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:37</sys_updated_on>
+    </sys_hub_action_plan>
+    <sys_hub_action_type_snapshot action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <action_status/>
+        <action_template/>
+        <annotation/>
+        <attributes>{}</attributes>
+        <authored_on_release_version>-1</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category display_value="">bell_flash</category>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Deletes the throwaway receipt row left behind by the Bell Flash "User Preference" record producer, closing it instead if the delete is refused. The preferences themselves are already stored as a JSON document on sys_user_preference by the producer's pre-insert script, so this action carries no preference data. Must be invoked from a flow whose Run As is System User, because the submitter cannot delete that row.</description>
+        <flow_priority/>
+        <internal_name>upsert_flash_preference</internal_name>
+        <label_cache>[{"name":"{{action.preference_record}}","label":"action➛Preference receipt row","type":"action","ref":"x_bellc_bell_flash_flash_incident","reference_display":"Preference receipt row","base_type":"reference","parent_table_name":"","column_name":"","choices":null,"attributes":{}},{"name":"{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].__step_status__}}","label":"step➛Delete the preference receipt row➛Step Status","type":"step","ref":"","reference_display":"","base_type":"object","parent_table_name":"","column_name":"","choices":null,"attributes":{}},{"name":"{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].message}}","label":"step➛Delete the preference receipt row➛Message","type":"step","ref":"","reference_display":"Message","base_type":"string","parent_table_name":"","column_name":"message","choices":null,"attributes":{}},{"name":"{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].receipt_id}}","label":"step➛Delete the preference receipt row➛Receipt Id","type":"step","ref":"","reference_display":"Receipt Id","base_type":"string","parent_table_name":"","column_name":"receipt_id","choices":null,"attributes":{}},{"name":"{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].success}}","label":"step➛Delete the preference receipt row➛Success","type":"step","ref":"","reference_display":"Success","base_type":"string","parent_table_name":"","column_name":"success","choices":null,"attributes":{}}]</label_cache>
+        <master>true</master>
+        <name>Clean Up Bell Flash User Preference Receipt</name>
+        <natlang/>
+        <outputs/>
+        <outputs/>
+        <parent_action display_value="Clean Up Bell Flash User Preference Receipt">c4508cb4105a46d9960a95cb04ec259e</parent_action>
+        <sys_class_name>sys_hub_action_type_snapshot</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:47:05</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>f438f55c01441b18ae0baaa14609bac7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:47:05</sys_updated_on>
+        <system_level>false</system_level>
+        <type/>
+    </sys_hub_action_type_snapshot>
+    <sys_variable_value action="delete_multiple" query="document_key=f438f55c01441b18ae0baaa14609bac7"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_type_snapshot</document>
+        <document_key>f438f55c01441b18ae0baaa14609bac7</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:36</sys_created_on>
+        <sys_id>a04a8c9f7c38db90df49377503e69241</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:36</sys_updated_on>
+        <value>{"version":"1.0","complexObjectSchema":{"FlowDesigner:FDACTIONSTATUS":{"code":"Integer","code.$field_facets":{"SimpleMapFacet":"{\"uiTypeLabel\":\"Integer\",\"read_only\":\"false\",\"hint\":\"\",\"uiType\":\"integer\",\"default_value\":\"\",\"label\":\"Code\",\"action_error_output\":\"true\",\"mandatory\":\"false\",\"order\":\"1\",\"max_length\":\"40\"}"},"message":"String","message.$field_facets":{"SimpleMapFacet":"{\"uiTypeLabel\":\"String\",\"read_only\":\"false\",\"hint\":\"\",\"uiType\":\"string\",\"default_value\":\"\",\"label\":\"Message\",\"action_error_output\":\"true\",\"mandatory\":\"false\",\"order\":\"2\",\"max_length\":\"4000\"}"}},"FlowDesigner:FDACTIONSTATUS.$type_facets":{"SimpleMapFacet":"{\"default_value\":\"\",\"label\":\"Action Status\",\"action_error_output\":\"true\",\"mandatory\":\"false\",\"uiUniqueId\":\"794bc342-9c9d-444b-a3f2-dd4b6a5a0173\",\"uiTypeLabel\":\"Object\",\"co_type_name\":\"FDACTIONSTATUS\",\"element_mapping_provider\":\"com.glide.flow_design.action.data.FlowDesignVariableMapper\",\"read_only\":\"false\",\"hint\":null,\"uiType\":\"object\",\"order\":\"1\",\"max_length\":\"65000\"}"}},"complexObject":{"code":{"$cv":{"$c":"java.lang.String","$v":""}},"message":{"$cv":{"$c":"java.lang.String","$v":""}}},"serializationFormat":"JSON"}</value>
+        <variable display_value="Action Status">0138395c01441b18ae0baaa14609ba43</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=f438f55c01441b18ae0baaa14609bac7"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>message</field>
+        <id>f438f55c01441b18ae0baaa14609bac7</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 14:56:38</sys_created_on>
+        <sys_id>ead55adc9d041f54ca325ac799668ccc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 14:56:38</sys_updated_on>
+        <table>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</table>
+        <value>{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].message}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>preference_id</field>
+        <id>f438f55c01441b18ae0baaa14609bac7</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 14:56:38</sys_created_on>
+        <sys_id>66d55adc9d041f54ca325ac799668ccc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 14:56:38</sys_updated_on>
+        <table>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</table>
+        <value>{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].preference_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>preference_number</field>
+        <id>f438f55c01441b18ae0baaa14609bac7</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 14:56:38</sys_created_on>
+        <sys_id>62d55adc9d041f54ca325ac799668ccd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 14:56:38</sys_updated_on>
+        <table>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</table>
+        <value>{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].preference_number}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>receipt_id</field>
+        <id>f438f55c01441b18ae0baaa14609bac7</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-29 11:46:59</sys_created_on>
+        <sys_id>8f17a428ed10979012ca0d4d1d0d4565</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-29 11:46:59</sys_updated_on>
+        <table>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</table>
+        <value>{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].receipt_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>success</field>
+        <id>f438f55c01441b18ae0baaa14609bac7</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 14:56:38</sys_created_on>
+        <sys_id>e6d55adc9d041f54ca325ac799668ccd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 14:56:38</sys_updated_on>
+        <table>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</table>
+        <value>{{step[2ec7ce55-0d30-491f-8301-68150eb73ad0].success}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>__action_status__</field>
+        <id>f438f55c01441b18ae0baaa14609bac7</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 14:56:38</sys_created_on>
+        <sys_id>6ed55adc9d041f54ca325ac799668ccd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 14:56:38</sys_updated_on>
+        <table>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_step_instance action="delete_multiple" query="action=f438f55c01441b18ae0baaa14609bac7^sys_idNOT IN884a4c9f7c38db90df49377503e69281"/>
+    <sys_hub_step_instance action="INSERT_OR_UPDATE">
+        <action display_value="Clean Up Bell Flash User Preference Receipt">f438f55c01441b18ae0baaa14609bac7</action>
+        <cid>2ec7ce55-0d30-491f-8301-68150eb73ad0</cid>
+        <error_handling_type>2</error_handling_type>
+        <extended_inputs/>
+        <extended_inputs/>
+        <extended_outputs/>
+        <icon/>
+        <inputs/>
+        <label>Delete the preference receipt row</label>
+        <order>1</order>
+        <outputs/>
+        <section/>
+        <step_type display_value="Script">106afb6647032200b4fad7527c9a71e7</step_type>
+        <sys_class_name>sys_hub_step_instance</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:34</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>884a4c9f7c38db90df49377503e69281</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+    </sys_hub_step_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=884a4c9f7c38db90df49377503e69281"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_step_instance</document>
+        <document_key>884a4c9f7c38db90df49377503e69281</document_key>
+        <order>600</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:35</sys_created_on>
+        <sys_id>984a4c9f7c38db90df49377503e692fe</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+        <value>/**
+ * Bell Flash -- flow action step: DELETE THE PREFERENCE RECEIPT ROW.
+ *
+ * ── WHAT THIS REPLACED ─────────────────────────────────────────
+ * This step used to call FlashPreferenceUpsert.merge(), which copied
+ * a submitted preference row onto the user's oldest existing
+ * record_type=user row and then deleted the duplicate. All of that
+ * is gone: preferences now live on the OOB `sys_user_preference`
+ * table as one JSON document, written directly by the producer's
+ * pre-insert script through `gs.getUser().savePreference()` -- an
+ * upsert on user+name, so there is no second row to merge.
+ *
+ * What is left is pure cleanup. A record producer must have a target
+ * table and ALWAYS inserts exactly one row (`setAbortAction()` is
+ * forbidden in producer scripts), so every preference submission
+ * leaves behind a throwaway RECEIPT row carrying no preference data.
+ * This step deletes it.
+ *
+ * ── WHY IT STILL NEEDS runAs:'system' ──────────────────────────
+ * The submitter cannot delete the row themselves: the table has
+ * delete_access=0, no delete ACL of its own, and inherits task's.
+ * The flow supplies the elevation. That is now the ONLY reason the
+ * flow exists.
+ *
+ * ── THE TWO SAFETY GUARDS ──────────────────────────────────────
+ * This step deletes records, so it refuses to act on anything that
+ * is not demonstrably a receipt:
+ *   1. `record_type` must be 'user'  -- never touch a real Flash.
+ *   2. `correlation_id` must equal RECEIPT_MARKER -- the pre-insert
+ *      script stamps that ONLY after the preference document was
+ *      saved successfully. An unmarked row means the save failed and
+ *      the row is holding the user's preferences in the legacy
+ *      columns as a fallback, so it MUST survive.
+ * The flow's trigger condition already filters on both; these are
+ * the belt-and-braces check at the point of deletion.
+ *
+ * Never throws: every failure becomes success=0 plus a message, so
+ * the flow can log it instead of dying mid-step.
+ *
+ * INPUT  preference_record  the receipt row, passed as a reference
+ *                           pill (the whole record, not a sys_id).
+ * OUTPUT success            '1' deleted or safely skipped, '0' failed
+ *        receipt_id         sys_id of the row that was acted on
+ *        message            human-readable outcome
+ */
+;(function execute(inputs, outputs) {
+    var TABLE = 'x_bellc_bell_flash_flash_incident'
+    var RECEIPT_MARKER = 'flash_prefs_json_v1'
+
+    /** State used when the row cannot be deleted. 7 = Closed. */
+    var STATE_CLOSED = 7
+
+    outputs.success = '0'
+    outputs.receipt_id = ''
+    outputs.message = ''
+
+    /**
+     * A reference pill may arrive as a GlideRecord, as an object with
+     * a sys_id, or as a bare string. Normalise to a sys_id.
+     * @param {*} value the pill value
+     * @return {string} sys_id, or ''
+     */
+    function toSysId(value) {
+        if (value === null || value === undefined) return ''
+
+        try {
+            if (typeof value.getUniqueValue === 'function') {
+                var unique = value.getUniqueValue()
+                if (unique) return String(unique)
+            }
+        } catch (e) {
+            /* not a GlideRecord -- fall through */
+        }
+
+        try {
+            if (value.sys_id) return String(value.sys_id)
+        } catch (e) {
+            /* no sys_id property -- fall through */
+        }
+
+        var raw = String(value).trim()
+        return /^[0-9a-f]{32}$/i.test(raw) ? raw : ''
+    }
+
+    try {
+        var sysId = toSysId(inputs.preference_record)
+        if (!sysId) {
+            outputs.message =
+                'No usable receipt row was passed to the step; nothing to clean up. ' +
+                'The preference document itself is unaffected.'
+            gs.warn('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        outputs.receipt_id = sysId
+
+        var gr = new GlideRecord(TABLE)
+        if (!gr.get(sysId)) {
+            /* Already gone -- a re-run of the flow, or a manual
+             * tidy-up. The desired end state is satisfied. */
+            outputs.success = '1'
+            outputs.message = 'Receipt row ' + sysId + ' no longer exists; nothing to do.'
+            return
+        }
+
+        var number = gr.getValue('number') || sysId
+
+        /* Guard 1: never touch a real Flash submission. */
+        if (gr.getValue('record_type') !== 'user') {
+            outputs.message =
+                'Refusing to delete ' +
+                number +
+                ': record_type is "' +
+                (gr.getValue('record_type') || '') +
+                '", not "user". This is not a preference receipt.'
+            gs.error('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        /* Guard 2: no marker means the preference write FAILED and
+         * this row is the fallback copy of the user's choices. */
+        if (gr.getValue('correlation_id') !== RECEIPT_MARKER) {
+            outputs.success = '1' // a deliberate skip, not a failure
+            outputs.message =
+                'Keeping ' +
+                number +
+                ': it is not marked "' +
+                RECEIPT_MARKER +
+                '", so the preference document was not saved and this row holds the ' +
+                "user's preferences in the legacy columns. Left in place on purpose."
+            gs.warn('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        if (gr.deleteRecord()) {
+            outputs.success = '1'
+            outputs.message = 'Deleted preference receipt row ' + number + '.'
+            return
+        }
+
+        /* The delete was refused even as System User. Close the row
+         * instead so it stops looking like an open task, and say so
+         * loudly -- the preferences themselves are already safely
+         * stored, so this is untidiness, not data loss. */
+        gr.setValue('state', STATE_CLOSED)
+        gr.setValue('active', false)
+        gr.setValue(
+            'close_notes',
+            'Bell Flash preference receipt. The preferences were saved to the user preference ' +
+                'record; this row carries no data and could not be deleted, so it was closed.'
+        )
+        gr.setWorkflow(false) // no notifications for a bookkeeping row
+
+        if (gr.update()) {
+            outputs.success = '1'
+            outputs.message =
+                'Could not delete receipt row ' + number + '; closed it instead. Preferences were saved successfully.'
+            gs.warn('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        outputs.message =
+            'Could not delete OR close receipt row ' +
+            number +
+            '. It will remain as an open row. Preferences were saved successfully.'
+        gs.error('[FlashPreferenceCleanup] ' + outputs.message)
+    } catch (e) {
+        outputs.message = 'Unexpected failure cleaning up the preference receipt row: ' + e
+        gs.error('[FlashPreferenceCleanup] ' + outputs.message)
+    }
+})(inputs, outputs)
+</value>
+        <variable display_value="Script">71aa7f6647032200b4fad7527c9a719b</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=884a4c9f7c38db90df49377503e69281"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>preference_record</field>
+        <id>884a4c9f7c38db90df49377503e69281</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:35</sys_created_on>
+        <sys_id>984a4c9f7c38db90df49377503e692ff</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+        <table>var__m_sys_hub_step_ext_input_884a4c9f7c38db90df49377503e69281</table>
+        <value>{{action.preference_record}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>script</field>
+        <id>884a4c9f7c38db90df49377503e69281</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:35</sys_created_on>
+        <sys_id>504a4c9f7c38db90df49377503e692d9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+        <table>var__m_sys_flow_step_definition_input_106afb6647032200b4fad7527c9a71e7</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_sys_hub_step_ext_output_884a4c9f7c38db90df49377503e69281^id=884a4c9f7c38db90df49377503e69281"/>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_sys_flow_step_definition_input_106afb6647032200b4fad7527c9a71e7^id=884a4c9f7c38db90df49377503e69281"/>
+    <sys_hub_step_ext_input action="delete_multiple" query="model=884a4c9f7c38db90df49377503e69281^sys_idNOT IN884a4c9f7c38db90df49377503e692aa"/>
+    <sys_hub_step_ext_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>preference_record</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>preference_record</label>
+        <mandatory>false</mandatory>
+        <max_length>8000</max_length>
+        <model display_value="Delete the preference receipt row">884a4c9f7c38db90df49377503e69281</model>
+        <model_id>884a4c9f7c38db90df49377503e69281</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_input_884a4c9f7c38db90df49377503e69281</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:34</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>884a4c9f7c38db90df49377503e692aa</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:34</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_input>
+    <sys_hub_step_ext_output action="delete_multiple" query="model=884a4c9f7c38db90df49377503e69281^sys_idNOT IN084a4c9f7c38db90df49377503e692ca,484a4c9f7c38db90df49377503e692c4,8c4a4c9f7c38db90df49377503e692b1"/>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value>0</default_value>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>success</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>success</label>
+        <mandatory>false</mandatory>
+        <max_length>1</max_length>
+        <model display_value="Delete the preference receipt row">884a4c9f7c38db90df49377503e69281</model>
+        <model_id>884a4c9f7c38db90df49377503e69281</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_884a4c9f7c38db90df49377503e69281</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>084a4c9f7c38db90df49377503e692ca</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>receipt_id</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>receipt_id</label>
+        <mandatory>false</mandatory>
+        <max_length>32</max_length>
+        <model display_value="Delete the preference receipt row">884a4c9f7c38db90df49377503e69281</model>
+        <model_id>884a4c9f7c38db90df49377503e69281</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_884a4c9f7c38db90df49377503e69281</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>484a4c9f7c38db90df49377503e692c4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>message</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>message</label>
+        <mandatory>false</mandatory>
+        <max_length>1000</max_length>
+        <model display_value="Delete the preference receipt row">884a4c9f7c38db90df49377503e69281</model>
+        <model_id>884a4c9f7c38db90df49377503e69281</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_884a4c9f7c38db90df49377503e69281</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:34</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8c4a4c9f7c38db90df49377503e692b1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:34</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=884a4c9f7c38db90df49377503e69281"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>message</element>
+        <help/>
+        <hint/>
+        <label>message</label>
+        <language>en</language>
+        <name>var__m_sys_hub_step_ext_output_884a4c9f7c38db90df49377503e69281</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>0c4a4c9f7c38db90df49377503e692c2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>success</element>
+        <help/>
+        <hint/>
+        <label>success</label>
+        <language>en</language>
+        <name>var__m_sys_hub_step_ext_output_884a4c9f7c38db90df49377503e69281</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>444a4c9f7c38db90df49377503e692d1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>receipt_id</element>
+        <help/>
+        <hint/>
+        <label>receipt_id</label>
+        <language>en</language>
+        <name>var__m_sys_hub_step_ext_output_884a4c9f7c38db90df49377503e69281</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>c84a4c9f7c38db90df49377503e692c8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_hub_action_input action="delete_multiple" query="model=f438f55c01441b18ae0baaa14609bac7^sys_idNOT INf438f55c01441b18ae0baaa14609bacc"/>
+    <sys_hub_action_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=reference</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>preference_record</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint>The record_type=user receipt row the User Preference record producer just inserted.</hint>
+        <internal_type display_value="Reference">reference</internal_type>
+        <label>Preference receipt row</label>
+        <mandatory>true</mandatory>
+        <max_length>32</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">f438f55c01441b18ae0baaa14609bac7</model>
+        <model_id>f438f55c01441b18ae0baaa14609bac7</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_input_f438f55c01441b18ae0baaa14609bac7</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference display_value="" name="x_bellc_bell_flash_flash_incident">x_bellc_bell_flash_flash_incident</reference>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:13:19</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f438f55c01441b18ae0baaa14609bacc</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:34</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=f438f55c01441b18ae0baaa14609bacc"/>
+    <sys_hub_action_output action="delete_multiple" query="model=f438f55c01441b18ae0baaa14609bac7^sys_idNOT IN0138395c01441b18ae0baaa14609ba43,3d3fa1dffc9b446fb6c5501e3e59610e,4d38395c01441b18ae0baaa14609ba5c,5538395c01441b18ae0baaa14609ba7a,c138395c01441b18ae0baaa14609ba2f"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>action_error_output=true,co_type_name=FDACTIONSTATUS,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=object,uiTypeLabel=Object,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-action-status</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>__action_status__</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Action Status</label>
+        <mandatory>false</mandatory>
+        <max_length>65000</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">f438f55c01441b18ae0baaa14609bac7</model>
+        <model_id>f438f55c01441b18ae0baaa14609bac7</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:47:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>0138395c01441b18ae0baaa14609ba43</sys_id>
+        <sys_mod_count>38</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:36</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=0138395c01441b18ae0baaa14609ba43"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=0138395c01441b18ae0baaa14609ba43"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-receipt_id</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>receipt_id</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Receipt row sys_id</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">f438f55c01441b18ae0baaa14609bac7</model>
+        <model_id>f438f55c01441b18ae0baaa14609bac7</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <next_element/>
+        <order>3</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:13:21</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3d3fa1dffc9b446fb6c5501e3e59610e</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:36</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=3d3fa1dffc9b446fb6c5501e3e59610e"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=3d3fa1dffc9b446fb6c5501e3e59610e"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>action_error_output=true,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=boolean,uiTypeLabel=True/False,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-action-error,visible_in_ui=false</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value>true</default_value>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>__dont_treat_as_error__</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="">boolean</internal_type>
+        <label>Don't Treat as Error</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">f438f55c01441b18ae0baaa14609bac7</model>
+        <model_id>f438f55c01441b18ae0baaa14609bac7</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <next_element/>
+        <order>2</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:47:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>4d38395c01441b18ae0baaa14609ba5c</sys_id>
+        <sys_mod_count>82</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:36</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=4d38395c01441b18ae0baaa14609ba5c"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=4d38395c01441b18ae0baaa14609ba5c"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-message</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>message</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Outcome message</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">f438f55c01441b18ae0baaa14609bac7</model>
+        <model_id>f438f55c01441b18ae0baaa14609bac7</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <next_element/>
+        <order>2</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:13:21</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>5538395c01441b18ae0baaa14609ba7a</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:36</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=5538395c01441b18ae0baaa14609ba7a"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=5538395c01441b18ae0baaa14609ba7a"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=c4508cb4105a46d9960a95cb04ec259e-success</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>success</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint>1 when the receipt row was deleted, closed, already gone, or deliberately kept; 0 on failure.</hint>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Success</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Clean Up Bell Flash User Preference Receipt">f438f55c01441b18ae0baaa14609bac7</model>
+        <model_id>f438f55c01441b18ae0baaa14609bac7</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:13:21</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>c138395c01441b18ae0baaa14609ba2f</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:35</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=c138395c01441b18ae0baaa14609ba2f"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=c138395c01441b18ae0baaa14609ba2f"/>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=f438f55c01441b18ae0baaa14609bac7"/>
+    <sys_hub_action_status_metadata action="delete_multiple" query="action_type_id=f438f55c01441b18ae0baaa14609bac7^sys_idNOT INec4a8c9f7c38db90df49377503e69242"/>
+    <sys_hub_action_status_metadata action="INSERT_OR_UPDATE">
+        <action_type_id display_value="Clean Up Bell Flash User Preference Receipt">f438f55c01441b18ae0baaa14609bac7</action_type_id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:36</sys_created_on>
+        <sys_id>ec4a8c9f7c38db90df49377503e69242</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:36</sys_updated_on>
+    </sys_hub_action_status_metadata>
+    <sys_hub_status_condition action="delete_multiple" query="action_status_metadata_id=ec4a8c9f7c38db90df49377503e69242"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>preference_record</element>
+        <help/>
+        <hint>The record_type=user receipt row the User Preference record producer just inserted.</hint>
+        <label>Preference receipt row</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_input_f438f55c01441b18ae0baaa14609bac7</name>
+        <plural>Preference receipt rows</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:47:05</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f038f55c01441b18ae0baaa14609bad2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:47:05</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_action_input_f438f55c01441b18ae0baaa14609bac7"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>receipt_id</element>
+        <help/>
+        <hint/>
+        <label>Receipt row sys_id</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <plural>Receipt row sys_ids</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-28 11:58:08</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>1192e03d51964a7889c6a2c5f50c0110</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 11:58:08</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>message</element>
+        <help/>
+        <hint/>
+        <label>Outcome message</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <plural>Outcome messages</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:47:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>5138395c01441b18ae0baaa14609ba7f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:47:07</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>__dont_treat_as_error__</element>
+        <help/>
+        <hint/>
+        <label>Don't Treat as Error</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <plural>Don't Treat as Errors</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:47:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>5d38395c01441b18ae0baaa14609ba71</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:47:07</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>success</element>
+        <help/>
+        <hint>1 when the receipt row was deleted, closed, already gone, or deliberately kept; 0 on failure.</hint>
+        <label>Success</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <plural>Success</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:47:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8138395c01441b18ae0baaa14609ba41</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:47:07</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>__action_status__</element>
+        <help/>
+        <hint/>
+        <label>Action Status</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7</name>
+        <plural>Action Status</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:47:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8d38395c01441b18ae0baaa14609ba47</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:47:07</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_action_output_f438f55c01441b18ae0baaa14609bac7"/>
+    <sys_hub_action_type_definition action="UPDATE">
+        <sys_id>c4508cb4105a46d9960a95cb04ec259e</sys_id>
+        <latest_snapshot>f438f55c01441b18ae0baaa14609bac7</latest_snapshot>
+        <compiler_build>glide-australia-02-11-2026__patch6mw47-11-13-2026_11-18-2026_1916.zip</compiler_build>
+    </sys_hub_action_type_definition>
+</record_update>

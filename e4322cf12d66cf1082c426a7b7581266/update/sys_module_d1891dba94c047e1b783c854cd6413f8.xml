@@ -1,0 +1,815 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[var FlashInboundApi = Class.create()
+
+/**
+ * Bell Flash -- NAS inbound API (Executive Flash notifications).
+ *
+ * Called ONLY from the scripted REST resources of the "Bell Flash
+ * Inbound API" (src/fluent/flash-inbound-api.now.ts):
+ *
+ *   POST /api/x_bellc_bell_flash/flash             create
+ *                                                  (update when the
+ *                                                  body has flash_id)
+ *   PUT  /api/x_bellc_bell_flash/flash/{flash_id}  update / clear
+ *
+ * ── SECURITY MODEL ──────────────────────────────────────────────
+ * The REST resources are gated by a `rest_endpoint` ACL that requires
+ * the role x_bellc_bell_flash.flash_api (401 unauthenticated, 403
+ * without the role). The NAS service account holds ONLY that role --
+ * no itil -- so the OOB incident write ACLs would refuse it. This
+ * class is therefore TRUSTED server code: it writes the incident with
+ * a plain GlideRecord (scoped GlideRecord does not evaluate ACLs),
+ * relying on the REST ACL as the authorisation, and it can only ever
+ * create Executive Flashes or modify incidents whose
+ * correlation_display is 'Bell Flash - Executive'. NETS / General
+ * Flashes and non-Flash incidents are never written.
+ *
+ * ── STORAGE (everything through FlashPayload) ───────────────────
+ *   correlation_display 'Bell Flash - Executive'
+ *   payload             flash_type 'Executive', condition_level,
+ *                       severity (1-3 digit), api_severity (raw),
+ *                       regions [name], nets_category (technology),
+ *                       impacts.service (services), region_affected
+ *                       (sites), impacted_customers (impacts)
+ *   columns             short_description (buildTitle), description,
+ *                       work_start, work_end, cause, group_list,
+ *                       impact/urgency, contact_type, state,
+ *                       opened_by / caller_id
+ *   work_notes          comment -> a plain (unmarked) entry = the
+ *                       email's Status Update
+ *                       tables  -> '[FLASH TABLES]' + JSON entry
+ *                       request -> '[FLASH API REQUEST]' + raw body
+ *
+ * Every journal entry gets its OWN write: several work_notes
+ * assignments before a single insert/update keep only the last one.
+ */
+FlashInboundApi.prototype = {
+    initialize: function () {
+        this.flash = new FlashPayload()
+    },
+
+    TABLE: 'incident',
+    LOG_PREFIX: '[FlashInboundApi] ',
+
+    /* NAS sends wall-clock US/Eastern time without an offset. */
+    TIME_ZONE: 'America/New_York',
+    DATE_PATTERN: /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/,
+
+    MAX_TABLES: 3,
+    /* sys_journal_field.value is 8000 characters; stay below it so a
+     * tables entry can never be cut and become unparseable. */
+    JOURNAL_MAX: 7900,
+
+    /* NAS severity -> Flash severity digit (1-5 scale of the forms). */
+    SEVERITY_MAP: {
+        'EXTREME': '1',
+        'SEV 1 - HIGH': '2',
+        'SEV 2 - MODERATE': '3',
+    },
+
+    /* NAS region -> the cmn_location NAME the producers store. Exact
+     * (case-insensitive) match only -- cmn_location is NEVER LIKE-
+     * searched (it also holds addresses such as "BELL ISLAND, NL"). */
+    REGION_MAP: {
+        'BELL NATIONAL': 'Bell National',
+        'BELL OR': 'Bell OR',
+        'BELL QR': 'Bell QR',
+        'BELL WEST': 'Bell West',
+        'BELL MTS': 'Bell MTS',
+        'BELL ATLANTIC': 'Bell Atlantic',
+    },
+
+    /* Fallback: 2-letter province code -> region. */
+    PROVINCE_MAP: {
+        ON: 'Bell OR',
+        QC: 'Bell QR',
+        MB: 'Bell MTS',
+        BC: 'Bell West',
+        AB: 'Bell West',
+        SK: 'Bell West',
+        NS: 'Bell Atlantic',
+        NB: 'Bell Atlantic',
+        PE: 'Bell Atlantic',
+        NL: 'Bell Atlantic',
+    },
+
+    DEFAULT_REGION: 'Bell National',
+
+    /* API-only distribution lists (sys_user_group names, seeded in
+     * records-groups.now.ts; NOT producer checkboxes). */
+    API_DIST_LISTS: ['SAO', 'SAL'],
+
+    SEVERITY_LIST: 'EXTREME, SEV 1 - HIGH, SEV 2 - MODERATE',
+
+    /* ────────────────────────────────────────────────────────────
+     * Entry point used by both REST resources.
+     * @param {RESTAPIRequest} request
+     * @param {RESTAPIResponse} response
+     * @param {string} method 'POST' | 'PUT'
+     * ──────────────────────────────────────────────────────────── */
+    handle: function (request, response, method) {
+        var outcome = null
+        try {
+            var pathId = ''
+            try {
+                pathId = this._str(request.pathParams ? request.pathParams.flash_id : '')
+            } catch (e) {
+                pathId = ''
+            }
+            outcome = this._dispatch(request, method, pathId)
+        } catch (err) {
+            gs.error(this.LOG_PREFIX + method + ' failed: ' + err)
+            outcome = this._error(500, 'The request could not be processed.', {})
+        }
+        this._send(response, outcome)
+        this._log(method, outcome)
+    },
+
+    _dispatch: function (request, method, pathId) {
+        var parsed = this._readBody(request)
+        if (parsed.error) return parsed.error
+
+        var body = parsed.body
+        var bodyId = this._has(body, 'flash_id') ? this._str(body.flash_id) : ''
+
+        if (method === 'PUT') {
+            if (!pathId) {
+                return this._error(400, 'flash_id is required in the URL.', { flash_id: 'Required.' })
+            }
+            if (bodyId && bodyId !== pathId) {
+                return this._error(400, 'flash_id in the body does not match the URL.', {
+                    flash_id: 'Does not match the flash_id in the URL.',
+                })
+            }
+            return this._update(pathId, body, parsed.raw)
+        }
+
+        if (bodyId) return this._update(bodyId, body, parsed.raw)
+        return this._create(body, parsed.raw)
+    },
+
+    /* ── create ───────────────────────────────────────────────── */
+    _create: function (body, raw) {
+        var n = this._normalise(body, true)
+        if (n.failed) return this._error(400, 'The request is invalid.', n.errors)
+        var v = n.values
+
+        var regionName = v.region || this.DEFAULT_REGION
+        var description = this._has(v, 'description') ? v.description : ''
+        var iu = this.flash.severityToImpactUrgency(v.severity.digit)
+
+        var gr = new GlideRecord(this.TABLE)
+        gr.initialize()
+
+        /* Mirrors flash-general-pre-insert.js. */
+        gr.setValue('correlation_display', this.flash.correlationDisplay(this.flash.TYPE_EXECUTIVE))
+        gr.setValue('impact', iu.impact)
+        gr.setValue('urgency', iu.urgency)
+        gr.setValue('contact_type', 'self-service')
+        gr.setValue('state', 1)
+        gr.setValue('opened_by', gs.getUserID())
+        gr.setValue('caller_id', gs.getUserID())
+        gr.setValue('short_description', this._title(v.conditionLevel, regionName, description))
+        gr.setValue('description', description)
+        gr.setValue('work_start', v.startTime)
+        if (v.endTime) gr.setValue('work_end', v.endTime)
+        gr.setValue(this.flash.LIST_FIELD, v.distList.id)
+        if (v.rootCause) gr.setValue('cause', v.rootCause)
+        if (v.comment) gr.work_notes = v.comment
+
+        this.flash.set(gr, {
+            flash_type: this.flash.TYPE_EXECUTIVE,
+            condition_level: v.conditionLevel,
+            severity: v.severity.digit,
+            api_severity: v.severity.raw,
+            regions: [regionName],
+            nets_category: v.technology || '',
+            impacts: { service: v.services || '' },
+            region_affected: v.sites || '',
+            impacted_customers: v.impacts || '',
+        })
+
+        var id = gr.insert()
+        if (!id) {
+            gs.error(this.LOG_PREFIX + 'incident insert returned no sys_id')
+            return this._error(500, 'The Flash notification could not be created.', {})
+        }
+        var number = gr.getValue('number')
+
+        /* Separate journal-only writes: they change neither
+         * business_impact nor group_list, so they do not trigger the
+         * "Updated" email. */
+        if (this._has(v, 'tables')) this._journal(id, this.flash.tablesJournalEntry(v.tables))
+        this._journal(id, this._auditEntry(raw))
+
+        return {
+            status: 201,
+            body: { result: { flash_id: id, number: number, action: 'created' } },
+            action: 'created',
+            number: number,
+            flashId: id,
+            changed: [],
+        }
+    },
+
+    /* ── update / clear ───────────────────────────────────────── */
+    _update: function (id, body, raw) {
+        var notFound = this._error(404, 'No Executive Flash notification exists with this flash_id.', {
+            flash_id: 'Unknown flash_id.',
+        })
+        if (!/^[0-9a-f]{32}$/.test(id)) return notFound
+
+        var gr = new GlideRecord(this.TABLE)
+        if (!gr.get(id)) return notFound
+
+        var executive = this.flash.correlationDisplay(this.flash.TYPE_EXECUTIVE)
+        if (this._str(gr.getValue('correlation_display')) !== executive) {
+            if (!this.flash.isFlash(gr)) return notFound
+            return this._error(
+                409,
+                'This flash_id is not an Executive Flash notification and cannot be changed through this API.',
+                { flash_id: 'Not an Executive Flash notification.' }
+            )
+        }
+
+        var n = this._normalise(body, false)
+        if (n.failed) return this._error(400, 'The request is invalid.', n.errors)
+        var v = n.values
+
+        var p = this.flash.get(gr)
+        var patch = {}
+        var columns = {}
+        var changed = []
+
+        if (this._has(v, 'conditionLevel') && v.conditionLevel !== this._str(p.condition_level)) {
+            patch.condition_level = v.conditionLevel
+            changed.push('conditionLevel')
+        }
+
+        if (
+            this._has(v, 'severity') &&
+            (v.severity.digit !== this._str(p.severity) || v.severity.raw !== this._str(p.api_severity))
+        ) {
+            var iu = this.flash.severityToImpactUrgency(v.severity.digit)
+            patch.severity = v.severity.digit
+            patch.api_severity = v.severity.raw
+            columns.impact = iu.impact
+            columns.urgency = iu.urgency
+            changed.push('severity')
+        }
+
+        var currentRegions = this.flash.toArray(p.regions)
+        if (this._has(v, 'region') && !(currentRegions.length === 1 && currentRegions[0] === v.region)) {
+            patch.regions = [v.region]
+            changed.push('region')
+        }
+
+        if (this._has(v, 'distList')) {
+            var nextList = this._replaceApiList(gr.getValue(this.flash.LIST_FIELD), v.distList.id)
+            if (nextList !== this.flash.toList(gr.getValue(this.flash.LIST_FIELD))) {
+                columns[this.flash.LIST_FIELD] = nextList
+                changed.push('distList')
+            }
+        }
+
+        if (this._has(v, 'technology') && v.technology !== this._str(p.nets_category)) {
+            patch.nets_category = v.technology
+            changed.push('technology')
+        }
+        if (this._has(v, 'services') && v.services !== this._str((p.impacts || {}).service)) {
+            patch.impacts = { service: v.services }
+            changed.push('services')
+        }
+        if (this._has(v, 'sites') && v.sites !== this._str(p.region_affected)) {
+            patch.region_affected = v.sites
+            changed.push('sites')
+        }
+        if (this._has(v, 'impacts') && v.impacts !== this._str(p.impacted_customers)) {
+            patch.impacted_customers = v.impacts
+            changed.push('impacts')
+        }
+
+        this._diffColumn(gr, v, 'startTime', 'work_start', columns, changed)
+        this._diffColumn(gr, v, 'endTime', 'work_end', columns, changed)
+        this._diffColumn(gr, v, 'description', 'description', columns, changed)
+        this._diffColumn(gr, v, 'rootCause', 'cause', columns, changed)
+
+        if (v.comment) changed.push('comment')
+
+        var tablesChanged = false
+        if (this._has(v, 'tables')) {
+            var current = this.flash.latestTables(id)
+            if (JSON.stringify(current) !== JSON.stringify(v.tables)) {
+                tablesChanged = true
+                changed.push('tables')
+            }
+        }
+
+        var number = gr.getValue('number')
+        if (!changed.length) {
+            return {
+                status: 200,
+                body: { result: { flash_id: id, number: number, action: 'none', changed: [] } },
+                action: 'none',
+                number: number,
+                flashId: id,
+                changed: [],
+            }
+        }
+
+        /* Title follows the producers' pattern from the EFFECTIVE
+         * values (derived; not reported in changed[]). */
+        var effLevel = this._has(patch, 'condition_level') ? patch.condition_level : this._str(p.condition_level)
+        var effRegions = this._has(patch, 'regions') ? patch.regions : currentRegions
+        var effDescription = this._has(columns, 'description')
+            ? columns.description
+            : this._str(gr.getValue('description'))
+        var title = this._title(effLevel, effRegions.join(', '), effDescription)
+        if (title !== this._str(gr.getValue('short_description'))) columns.short_description = title
+
+        /* Journal-only writes FIRST (machine entries), then the main
+         * write that carries the comment, so the comment is the newest
+         * human entry and the "Updated" email (fired by the payload
+         * stamp below) already sees the new tables. */
+        if (tablesChanged) this._journal(id, this.flash.tablesJournalEntry(v.tables))
+        this._journal(id, this._auditEntry(raw))
+
+        var target = new GlideRecord(this.TABLE)
+        if (!target.get(id)) return notFound
+        for (var column in columns) {
+            if (Object.prototype.hasOwnProperty.call(columns, column)) {
+                target.setValue(column, columns[column])
+            }
+        }
+        patch.last_api_update_on = new GlideDateTime().getValue()
+        /* Not a portal Save: clear the Save-vs-Send marker so the "Updated" email notifies as before. */
+        patch.last_save_mode = ''
+        this.flash.merge(target, patch)
+        if (v.comment) target.work_notes = v.comment
+        target.update()
+
+        return {
+            status: 200,
+            body: { result: { flash_id: id, number: number, action: 'updated', changed: changed } },
+            action: 'updated',
+            number: number,
+            flashId: id,
+            changed: changed,
+        }
+    },
+
+    _diffColumn: function (gr, values, key, column, columns, changed) {
+        if (!this._has(values, key)) return
+        if (values[key] === this._str(gr.getValue(column))) return
+        columns[column] = values[key]
+        changed.push(key)
+    },
+
+    /* Replace any API-only list (SAO / SAL) in group_list with the
+     * requested one; every other group already on the record stays. */
+    _replaceApiList: function (groupList, newId) {
+        var apiIds = {}
+        var groups = this._apiListGroups()
+        for (var name in groups) {
+            if (Object.prototype.hasOwnProperty.call(groups, name)) apiIds[groups[name]] = true
+        }
+        var out = []
+        var ids = this.flash.toArray(groupList)
+        for (var i = 0; i < ids.length; i++) {
+            if (!apiIds[ids[i]]) out.push(ids[i])
+        }
+        out.push(newId)
+        return this.flash.toList(out)
+    },
+
+    /* ── request validation / normalisation ───────────────────── */
+
+    /**
+     * @param {Object} body parsed JSON body
+     * @param {boolean} isCreate
+     * @return {{values: Object, errors: Object, failed: boolean}}
+     *         values holds ONLY the keys the request supplied (and
+     *         that carry a value -- or '' for the clearable fields).
+     */
+    _normalise: function (body, isCreate) {
+        var self = this
+        var values = {}
+        var errors = {}
+
+        /* {present, value} for a scalar field; objects are rejected. */
+        function scalar(name) {
+            if (!self._has(body, name) || body[name] === null || body[name] === undefined) {
+                return { present: false, value: '' }
+            }
+            var raw = body[name]
+            if (typeof raw === 'object' || typeof raw === 'function') {
+                errors[name] = 'Must be a string.'
+                return { present: false, value: '' }
+            }
+            return { present: true, value: String(raw).trim() }
+        }
+
+        function required(name, message) {
+            if (isCreate && !errors[name]) errors[name] = message
+        }
+
+        /* flashType */
+        var type = scalar('flashType')
+        if (type.present && type.value) {
+            if (type.value.toUpperCase() !== self.flash.TYPE_EXECUTIVE.toUpperCase()) {
+                errors.flashType = 'Only "Executive" is accepted.'
+            }
+        } else {
+            required('flashType', 'Required. Must be "Executive".')
+        }
+
+        /* conditionLevel */
+        var level = scalar('conditionLevel')
+        if (level.present && level.value) {
+            var levels = this._conditionLevels()
+            var canonical = levels.byUpper[level.value.toUpperCase()]
+            if (canonical) values.conditionLevel = canonical
+            else errors.conditionLevel = 'Must be one of: ' + levels.labels.join(', ') + '.'
+        } else {
+            required('conditionLevel', 'Required.')
+        }
+
+        /* severity */
+        var severity = scalar('severity')
+        if (severity.present && severity.value) {
+            var key = severity.value.toUpperCase().replace(/\s+/g, ' ')
+            if (Object.prototype.hasOwnProperty.call(this.SEVERITY_MAP, key)) {
+                values.severity = { digit: this.SEVERITY_MAP[key], raw: severity.value }
+            } else {
+                errors.severity = 'Must be one of: ' + this.SEVERITY_LIST + '.'
+            }
+        } else {
+            required('severity', 'Required. One of: ' + this.SEVERITY_LIST + '.')
+        }
+
+        /* distList */
+        var dist = scalar('distList')
+        if (dist.present && dist.value) {
+            var listName = dist.value.toUpperCase()
+            if (this.API_DIST_LISTS.indexOf(listName) < 0) {
+                errors.distList = 'Must be one of: ' + this.API_DIST_LISTS.join(', ') + '.'
+            } else {
+                var groupId = this._apiListGroups()[listName]
+                if (groupId) values.distList = { name: listName, id: groupId }
+                else errors.distList = 'Distribution list "' + listName + '" does not exist or is inactive.'
+            }
+        } else {
+            required('distList', 'Required. One of: ' + this.API_DIST_LISTS.join(', ') + '.')
+        }
+
+        /* region: unknown / missing -> Bell National (never an error) */
+        var region = scalar('region')
+        if (region.present && region.value) values.region = this._resolveRegion(region.value)
+        else if (isCreate) values.region = this.DEFAULT_REGION
+
+        /* startTime (required on create, never clearable) */
+        var start = scalar('startTime')
+        if (start.present && start.value) {
+            var startUtc = this._parseEastern(start.value)
+            if (startUtc) values.startTime = startUtc
+            else errors.startTime = 'Must be "YYYY-MM-DD HH:MM:SS" (US/Eastern).'
+        } else {
+            required('startTime', 'Required. Format "YYYY-MM-DD HH:MM:SS" (US/Eastern).')
+        }
+
+        /* endTime ('' clears) */
+        var end = scalar('endTime')
+        if (end.present) {
+            if (!end.value) {
+                values.endTime = ''
+            } else {
+                var endUtc = this._parseEastern(end.value)
+                if (endUtc) values.endTime = endUtc
+                else errors.endTime = 'Must be "YYYY-MM-DD HH:MM:SS" (US/Eastern) or "".'
+            }
+        }
+
+        /* description ('' clears) */
+        var description = scalar('description')
+        if (description.present) values.description = this._htmlToText(description.value)
+
+        /* rootCause ('' clears) */
+        var cause = scalar('rootCause')
+        if (cause.present) values.rootCause = cause.value
+
+        /* comment ('' is a no-op) */
+        var comment = scalar('comment')
+        if (comment.present && comment.value) values.comment = comment.value
+
+        /* plain strings ('' = not supplied) */
+        var plain = ['technology', 'services', 'sites', 'impacts']
+        for (var i = 0; i < plain.length; i++) {
+            var item = scalar(plain[i])
+            if (item.present && item.value) values[plain[i]] = item.value
+        }
+
+        /* tables */
+        if (this._has(body, 'tables') && body.tables !== null && body.tables !== undefined) {
+            var tables = this._validateTables(body.tables)
+            if (tables.error) errors.tables = tables.error
+            else values.tables = tables.value
+        }
+
+        var failed = false
+        for (var e in errors) {
+            if (Object.prototype.hasOwnProperty.call(errors, e)) failed = true
+        }
+        return { values: values, errors: errors, failed: failed }
+    },
+
+    /**
+     * Shape: array of at most MAX_TABLES
+     * {title: string, headers: string[], entries: string[][]}.
+     * Numbers are accepted in headers / cells and kept as strings.
+     * Output key order matches FlashPayload.parseTablesEntry(), so
+     * JSON.stringify() of both compares equal for equal tables.
+     */
+    _validateTables: function (tables) {
+        var shape = 'Must be a list of at most ' + this.MAX_TABLES +
+            ' tables shaped {title: string, headers: string[], entries: string[][]}.'
+        if (!Array.isArray(tables) || tables.length > this.MAX_TABLES) return { error: shape }
+
+        function cell(value) {
+            if (typeof value === 'string') return value
+            if (typeof value === 'number' && isFinite(value)) return String(value)
+            return null
+        }
+
+        var out = []
+        for (var i = 0; i < tables.length; i++) {
+            var t = tables[i]
+            if (!t || typeof t !== 'object' || Array.isArray(t)) return { error: shape }
+            if (typeof t.title !== 'string') return { error: shape }
+            if (!Array.isArray(t.headers) || !Array.isArray(t.entries)) return { error: shape }
+
+            var headers = []
+            for (var h = 0; h < t.headers.length; h++) {
+                var head = cell(t.headers[h])
+                if (head === null) return { error: shape }
+                headers.push(head)
+            }
+
+            var entries = []
+            for (var r = 0; r < t.entries.length; r++) {
+                if (!Array.isArray(t.entries[r])) return { error: shape }
+                var row = []
+                for (var c = 0; c < t.entries[r].length; c++) {
+                    var value = cell(t.entries[r][c])
+                    if (value === null) return { error: shape }
+                    row.push(value)
+                }
+                entries.push(row)
+            }
+            out.push({ title: t.title, headers: headers, entries: entries })
+        }
+
+        var size = this.flash.tablesJournalEntry(out).length
+        if (size > this.JOURNAL_MAX) {
+            return {
+                error: 'Too large: ' + size + ' characters once stored, the maximum is ' + this.JOURNAL_MAX + '.',
+            }
+        }
+        return { value: out }
+    },
+
+    /* Canonical condition-level labels of the flash_condition_level
+     * variable (question_choice), exactly as the producers read them. */
+    _conditionLevels: function () {
+        if (this._levels) return this._levels
+        var byUpper = {}
+        var labels = []
+        var qc = new GlideRecord('question_choice')
+        qc.addQuery('question.name', 'flash_condition_level')
+        qc.addQuery('inactive', false)
+        qc.orderBy('order')
+        qc.query()
+        while (qc.next()) {
+            var label = this._str(qc.getValue('text'))
+            if (!label || byUpper[label.toUpperCase()]) continue
+            byUpper[label.toUpperCase()] = label
+            labels.push(label)
+        }
+        this._levels = { byUpper: byUpper, labels: labels }
+        return this._levels
+    },
+
+    /* {UPPER NAME: sys_id} of the active API-only list groups. */
+    _apiListGroups: function () {
+        if (this._apiGroups) return this._apiGroups
+        var out = {}
+        var gr = new GlideRecord('sys_user_group')
+        gr.addQuery('name', 'IN', this.API_DIST_LISTS.join(','))
+        gr.addQuery('active', true)
+        gr.query()
+        while (gr.next()) {
+            out[this._str(gr.getValue('name')).toUpperCase()] = gr.getUniqueValue()
+        }
+        this._apiGroups = out
+        return out
+    },
+
+    _resolveRegion: function (text) {
+        var key = this._str(text).toUpperCase().replace(/\s+/g, ' ')
+        if (Object.prototype.hasOwnProperty.call(this.REGION_MAP, key)) return this.REGION_MAP[key]
+        if (Object.prototype.hasOwnProperty.call(this.PROVINCE_MAP, key)) return this.PROVINCE_MAP[key]
+        return this.DEFAULT_REGION
+    },
+
+    /**
+     * 'YYYY-MM-DD HH:MM:SS' US/Eastern wall clock -> internal UTC
+     * value for a glide_date_time column, or null when malformed.
+     *
+     * The zone conversion is done by the platform's time-zone rules
+     * (GlideScheduleDateTime with the 'America/New_York' zone), so
+     * EST/EDT is handled without any offset arithmetic here. The
+     * result is then SANITY-CHECKED: a US/Eastern wall clock is always
+     * 4 h (EDT) or 5 h (EST) behind UTC, so any other difference means
+     * the conversion did not behave and the request fails loudly
+     * rather than storing a wrong time.
+     */
+    _parseEastern: function (text) {
+        var raw = this._str(text)
+        var m = this.DATE_PATTERN.exec(raw)
+        if (!m) return null
+
+        /* Rejects impossible dates (2026-02-30 would roll over). */
+        var naive = new GlideDateTime(raw)
+        if (!naive.isValid() || this._str(naive.getValue()) !== raw) return null
+        var naiveMs = this._ms(naive.getNumericValue())
+
+        var compact = m[1] + m[2] + m[3] + 'T' + m[4] + m[5] + m[6]
+        var attempts = [
+            function (tz) {
+                var sdt = new GlideScheduleDateTime()
+                sdt.setValue(compact)
+                sdt.setTimeZone(tz)
+                return sdt.getMS()
+            },
+            function (tz) {
+                var sdt = new GlideScheduleDateTime(naive)
+                sdt.convertTimeZone(tz, 'UTC')
+                return sdt.getMS()
+            },
+        ]
+
+        for (var i = 0; i < attempts.length; i++) {
+            try {
+                var utcMs = this._ms(attempts[i](this.TIME_ZONE))
+                var diff = utcMs - naiveMs
+                if (diff === 4 * 3600000 || diff === 5 * 3600000) {
+                    var utc = new GlideDateTime()
+                    utc.setNumericValue(utcMs)
+                    return this._str(utc.getValue())
+                }
+            } catch (e) {
+                /* try the next documented mechanism */
+            }
+        }
+        throw new Error('US/Eastern time zone conversion failed for "' + raw + '"')
+    },
+
+    /* <br/>, <br>, <br /> -> newline; other tags stripped; basic
+     * entities decoded ('&amp;' last so '&amp;lt;' stays '&lt;'). */
+    _htmlToText: function (text) {
+        return this._str(text)
+            .replace(/\r\n?/g, '\n')
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/<[^>]*>/g, '')
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&lt;/gi, '<')
+            .replace(/&gt;/gi, '>')
+            .replace(/&quot;/gi, '"')
+            .replace(/&#39;|&apos;/gi, "'")
+            .replace(/&amp;/gi, '&')
+            .trim()
+    },
+
+    /* Producers' title pattern, no ticket prefix. The description is
+     * multi-line, the title is not: whitespace runs collapse. */
+    _title: function (conditionLevel, regionLabel, description) {
+        return this.flash.buildTitle({
+            ticket: '',
+            conditionLevel: conditionLevel,
+            regionLabel: regionLabel,
+            shortDescription: this._str(description).replace(/\s+/g, ' ').trim(),
+        })
+    },
+
+    /* ── journal / audit ──────────────────────────────────────── */
+    _journal: function (id, text) {
+        var gr = new GlideRecord(this.TABLE)
+        if (!gr.get(id)) return
+        gr.work_notes = text
+        gr.update()
+    },
+
+    _auditEntry: function (raw) {
+        var prefix = this.flash.API_REQUEST_JOURNAL_PREFIX + '\n'
+        var text = String(raw === null || raw === undefined ? '' : raw)
+        var room = this.JOURNAL_MAX - prefix.length - 12
+        if (text.length > room) text = text.substring(0, room) + '\n[truncated]'
+        return prefix + text
+    },
+
+    /* ── request / response plumbing ──────────────────────────── */
+    _readBody: function (request) {
+        var raw = ''
+        try {
+            raw = request.body ? request.body.dataString : ''
+        } catch (e) {
+            raw = ''
+        }
+        raw = raw === null || raw === undefined ? '' : String(raw)
+        if (!raw.trim()) {
+            return { error: this._error(400, 'The request body is empty.', {}) }
+        }
+        var body = null
+        try {
+            body = JSON.parse(raw)
+        } catch (e2) {
+            return { error: this._error(400, 'The request body is not valid JSON.', {}) }
+        }
+        if (!body || typeof body !== 'object' || Array.isArray(body)) {
+            return { error: this._error(400, 'The request body must be a JSON object.', {}) }
+        }
+        return { body: body, raw: raw }
+    },
+
+    _error: function (status, message, fields) {
+        return {
+            status: status,
+            body: { error: { message: message, fields: fields || {} } },
+            action: 'rejected',
+            number: '',
+            flashId: '',
+            changed: [],
+            fields: fields || {},
+        }
+    },
+
+    /* Written raw so the body is exactly {result: ...} / {error: ...}. */
+    _send: function (response, outcome) {
+        response.setStatus(outcome.status)
+        response.setContentType('application/json')
+        response.getStreamWriter().writeString(JSON.stringify(outcome.body))
+    },
+
+    /* One line per call. Never logs the body or any credential. */
+    _log: function (method, outcome) {
+        var fieldNames = []
+        for (var f in outcome.fields || {}) {
+            if (Object.prototype.hasOwnProperty.call(outcome.fields, f)) fieldNames.push(f)
+        }
+        gs.info(
+            this.LOG_PREFIX +
+                method +
+                ' status=' + outcome.status +
+                ' action=' + outcome.action +
+                ' number=' + (outcome.number || '-') +
+                ' flash_id=' + (outcome.flashId || '-') +
+                ' changed=' + (outcome.changed && outcome.changed.length ? outcome.changed.join(',') : '-') +
+                (fieldNames.length ? ' invalid=' + fieldNames.join(',') : '')
+        )
+    },
+
+    /* ── helpers ──────────────────────────────────────────────── */
+    _has: function (obj, key) {
+        return !!obj && Object.prototype.hasOwnProperty.call(obj, key)
+    },
+
+    _str: function (value) {
+        if (value === null || value === undefined) return ''
+        return String(value).trim()
+    },
+
+    _ms: function (value) {
+        return parseInt(String(value), 10)
+    },
+
+    type: 'FlashInboundApi',
+}
+]]></content>
+        <external_source>false</external_source>
+        <path>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/script-includes/flash-inbound-api.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-26 15:06:23</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>d1891dba94c047e1b783c854cd6413f8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/script-includes/flash-inbound-api.js</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_module_d1891dba94c047e1b783c854cd6413f8</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-26 15:06:23</sys_updated_on>
+    </sys_module>
+</record_update>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_definition">
+    <sys_ws_definition action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <base_uri>/api/x_bellc_bell_flash/flash</base_uri>
+        <consumes>application/json</consumes>
+        <consumes_customized>true</consumes_customized>
+        <default_version>No active default version</default_version>
+        <doc_link/>
+        <enforce_acl>f59e980ff1f94a89b5198cc0b42ecffe</enforce_acl>
+        <is_versioned>false</is_versioned>
+        <name>Bell Flash Inbound API</name>
+        <namespace>x_bellc_bell_flash</namespace>
+        <produces>application/json</produces>
+        <produces_customized>true</produces_customized>
+        <service_id>flash</service_id>
+        <short_description>NAS inbound API: create, update and clear Executive Flash notifications.</short_description>
+        <sys_class_name>sys_ws_definition</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-26 15:06:36</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>cf1f1c8963264b8193a6a7ab00745305</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash Inbound API</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_ws_definition_cf1f1c8963264b8193a6a7ab00745305</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-26 15:06:36</sys_updated_on>
+    </sys_ws_definition>
+</record_update>

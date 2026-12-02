@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="catalog_ui_policy_action">
+    <catalog_ui_policy_action action="INSERT_OR_UPDATE">
+        <catalog_item display_value="Network Security-by-Design">b60a4fd1cabc41f9a48cad59b4e67878</catalog_item>
+        <catalog_variable>IO:dac6fa7bc97744a38ddc9314bc8accb7</catalog_variable>
+        <cleared>false</cleared>
+        <disabled>ignore</disabled>
+        <field/>
+        <field_message/>
+        <field_message_type>none</field_message_type>
+        <mandatory>ignore</mandatory>
+        <order>100</order>
+        <sys_class_name>catalog_ui_policy_action</sys_class_name>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 12:54:02</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>558bc5f121b54f09b49c2a863ef2731b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>scen_prod_to_telecom</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>catalog_ui_policy_action_558bc5f121b54f09b49c2a863ef2731b</sys_update_name>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 12:54:02</sys_updated_on>
+        <table/>
+        <ui_policy display_value="NetSec SBD: show Connectivity Type / Scenario only for Connectivity Requests">3627bd16c1b94f879ed557c473642736</ui_policy>
+        <value/>
+        <value_action>ignore</value_action>
+        <variable>scen_prod_to_telecom</variable>
+        <variable_set/>
+        <visible>true</visible>
+    </catalog_ui_policy_action>
+</record_update>

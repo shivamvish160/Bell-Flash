@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="user_criteria">
+  <user_criteria action="DELETE" apply_defaults="true">
+    <sys_id>3239558e8d530f10947a5d9e17f47579</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>user_criteria_3239558e8d530f10947a5d9e17f47579</sys_update_name>
+    <active>true</active>
+    <advanced>true</advanced>
+    <company/>
+    <department/>
+    <group/>
+    <location/>
+    <match_all>false</match_all>
+    <name>RETAIL|BG087||||</name>
+    <role/>
+    <script>answer=new x_bellc_kms.Utils().validateRetailUc('','','','','BG087');</script>
+    <sys_domain>global</sys_domain>
+    <sys_domain_path>/</sys_domain_path>
+    <user/>
+  </user_criteria>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>user_criteria_3239558e8d530f10947a5d9e17f47579</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="user_criteria">
+  <user_criteria action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>3239558e8d530f10947a5d9e17f47579</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>user_criteria_3239558e8d530f10947a5d9e17f47579</sys_update_name>
+    <active>true</active>
+    <advanced>true</advanced>
+    <company/>
+    <department/>
+    <group/>
+    <location/>
+    <match_all>false</match_all>
+    <name>RETAIL|BG087||||</name>
+    <role/>
+    <script>answer=new x_bellc_kms.Utils().validateRetailUc('','','','','BG087');</script>
+    <sys_domain>global</sys_domain>
+    <sys_domain_path>/</sys_domain_path>
+    <user/>
+  </user_criteria>
+</record_update>]]></payload>
+        <payload_hash>-784181591</payload_hash>
+        <record_name>RETAIL|BG087||||</record_name>
+        <reverted_from/>
+        <source>d0bd9dc68dd30f10947a5d9e17f47555</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-14 14:33:52</sys_created_on>
+        <sys_id>3ccd550a8dd30f10947a5d9e17f47530</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a0a056b5980000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-14 14:33:52</sys_updated_on>
+        <type>User Criteria</type>
+        <update_guid>f4cd550a51d30f108fb8c6f620c16930</update_guid>
+        <update_guid_history>f4cd550a51d30f108fb8c6f620c16930:0,f63911ced1530f10882753456aa2739e:-1159632078</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:25:14</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="user_criteria">user_criteria</sys_db_object>
+        <sys_id>03cf6a9c7a1c46cf81b91f618ce50b89</sys_id>
+        <sys_metadata>3239558e8d530f10947a5d9e17f47579</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>RETAIL|BG087||||</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>user_criteria_3239558e8d530f10947a5d9e17f47579</sys_update_name>
+        <sys_update_version display_value="user_criteria_3239558e8d530f10947a5d9e17f47579">3ccd550a8dd30f10947a5d9e17f47530</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:25:14</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

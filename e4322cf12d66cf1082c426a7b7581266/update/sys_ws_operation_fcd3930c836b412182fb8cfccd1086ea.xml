@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_operation">
+    <sys_ws_operation action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <consumes>application/json</consumes>
+        <consumes_customized>false</consumes_customized>
+        <default_operation_uri/>
+        <enforce_acl>f59e980ff1f94a89b5198cc0b42ecffe</enforce_acl>
+        <http_method>POST</http_method>
+        <name>Create or update Executive Flash</name>
+        <operation_script><![CDATA[
+(function process(/*RESTAPIRequest*/ request, /*RESTAPIResponse*/ response) {
+    new FlashInboundApi().handle(request, response, 'POST')
+})(request, response)
+]]></operation_script>
+        <operation_uri>/api/x_bellc_bell_flash/flash</operation_uri>
+        <produces>application/json</produces>
+        <produces_customized>false</produces_customized>
+        <relative_path>/</relative_path>
+        <request_example>{"flashType":"Executive","technology":"TECHNOLOGY","services":"INTERNET &amp; VIDEO","conditionLevel":"LOSS OF SERVICE","distList":"SAO","region":"BELL OR","severity":"SEV 1 - HIGH","sites":"TOROON01","impacts":"2513","startTime":"2026-11-18 05:18:54","description":"Line 1&lt;br/&gt;Line 2","comment":"Investigating","tables":[{"title":"Impacted COs","headers":["CO","Customers"],"entries":[["TOROON01","2513"]]}]}</request_example>
+        <requires_acl_authorization>true</requires_acl_authorization>
+        <requires_authentication>true</requires_authentication>
+        <requires_snc_internal_role>true</requires_snc_internal_role>
+        <short_description>Creates an Executive Flash notification (201). When the body contains flash_id, </short_description>
+        <support_trailing_slash>false</support_trailing_slash>
+        <sys_class_name>sys_ws_operation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-26 15:06:36</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>fcd3930c836b412182fb8cfccd1086ea</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Create or update Executive Flash</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_ws_operation_fcd3930c836b412182fb8cfccd1086ea</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-26 15:06:36</sys_updated_on>
+        <web_service_definition display_value="Bell Flash Inbound API">cf1f1c8963264b8193a6a7ab00745305</web_service_definition>
+        <web_service_version/>
+    </sys_ws_operation>
+</record_update>

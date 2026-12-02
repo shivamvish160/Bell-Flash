@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sc_cat_item_category">
+    <sc_cat_item_category action="INSERT_OR_UPDATE">
+        <sc_cat_item display_value="User Preference">75e6db7e4e404ff4af53ce50d7abcc5d</sc_cat_item>
+        <sc_category display_value="Flash Preferences">d9bc71c0e9bf479f8a36eaec588a4ca4</sc_category>
+        <sys_class_name>sc_cat_item_category</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:37</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>4229ef0d8be0435e85e901c26897d938</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sc_cat_item_category_4229ef0d8be0435e85e901c26897d938</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:37</sys_updated_on>
+    </sc_cat_item_category>
+</record_update>

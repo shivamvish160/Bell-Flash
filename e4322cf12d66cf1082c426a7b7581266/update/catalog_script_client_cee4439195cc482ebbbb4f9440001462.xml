@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="catalog_script_client">
+    <catalog_script_client action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <applies_catalog>true</applies_catalog>
+        <applies_extended>false</applies_extended>
+        <applies_req_item>false</applies_req_item>
+        <applies_sc_task>false</applies_sc_task>
+        <applies_target_record>false</applies_target_record>
+        <applies_to>item</applies_to>
+        <cat_item display_value="NETS Flash">4b261b754cfe4f8fb78a8894edbc2fac</cat_item>
+        <cat_variable/>
+        <condition/>
+        <description/>
+        <field/>
+        <global>false</global>
+        <isolate_script>true</isolate_script>
+        <messages/>
+        <name>Flash - NETS submit guard</name>
+        <order>300</order>
+        <published_ref/>
+        <script><![CDATA[/* ══════════════════════════════════════════════════════════════
+ * NETS Flash -- SUBMIT GUARD (onSubmit).
+ *
+ * One job: when the NETS ticket on this form ALREADY has a Flash
+ * notification, submitting must give the submitter a normal success
+ * experience while creating NO second incident -- the existing one
+ * is updated instead, WITH THE ANSWERS ON THIS FORM.
+ *
+ * ── WHY THIS IS CLIENT-SIDE AND NOT A SERVER-SIDE ABORT ───────
+ * Both server-side routes were built, installed and tested on the
+ * instance, and both are refused by cross-scope policy:
+ *   - `current.setAbortAction(true)` in a before-insert business
+ *     rule on `incident` -> "Access to api 'setAbortAction' ...
+ *     refused due to the api's cross-scope access policy".
+ *     Granting CrossScopePrivilege for GlideRecord.setAbortAction
+ *     did not help.
+ *   - `deleteRecord()` on the row just inserted -> "Delete
+ *     operation against 'incident' ... refused due to the TABLE's
+ *     cross-scope access policy", even with the delete privilege
+ *     installed and verified. The real gate is the `incident`
+ *     table's instance-wide Application Access configuration, which
+ *     must not be changed.
+ * So the insert has to be prevented BEFORE it is ever attempted,
+ * and the only place that can happen is here, by returning false.
+ *
+ * The before-insert business rule "Bell Flash - NETS insert or
+ * update" stays exactly as it is: it correctly merges a
+ * resubmission onto the original incident and remains the safety
+ * net for any insert that reaches the server by another path (a
+ * list/form insert, an import, the sync widget). This script simply
+ * means the normal producer path never needs it.
+ *
+ * ── WHY THE ANSWERS ARE SENT, AND WHY AS ONE JSON PARAMETER ───
+ * Cancelling the submit means the business rule above never runs,
+ * so NOTHING else on this path can carry the submitter's answers to
+ * the incident. The guard used to call
+ * NetsTicketSync.syncFromClient with only `sysparm_ticket`, and
+ * that method refreshes NETS-OWNED FIELDS ONLY -- so condition
+ * level, regions, distribution lists, status update, comments,
+ * severity, impacts and ETR were all silently discarded. The
+ * submitter saw a success banner and nothing changed on the
+ * incident (`changed: []` on INC0018263, work_notes holding 9
+ * marked NETS entries and zero human ones).
+ *
+ * The answers are therefore collected off g_form and posted as ONE
+ * `sysparm_answers` JSON object to the new
+ * NetsTicketSync.updateFromForm. One parameter, not ~40
+ * `sysparm_*` ones: the distribution-list set alone is 19
+ * variables, and a single JSON blob cannot drift out of step with
+ * the server's parameter list.
+ *
+ * Every read is guarded with g_form.hasField(), so a variable set
+ * that is not attached to this item simply contributes no answer
+ * instead of breaking the whole guard. A variable that is absent or
+ * unanswered sends nothing, and the server's empty-never-clears
+ * rule then leaves the stored value alone.
+ *
+ * ── DATE/TIME VALUES ARE NOT CONVERTED HERE ───────────────────
+ * g_form holds a date/time variable in the SESSION USER'S DISPLAY
+ * format, while GlideRecord.setValue() on the server needs the
+ * internal 'yyyy-MM-dd HH:mm:ss'. The raw display string is sent as
+ * is and CONVERTED ON THE SERVER by
+ * NetsTicketSync._formDateTime() (the counterpart of the
+ * _toDisplay() the lookup popup uses to fill these variables).
+ * Only the server can apply the session's date format and timezone
+ * reliably, so no conversion is attempted in the browser.
+ *
+ * ── WHY THERE IS NO GlideAjax IN THE DECISION ─────────────────
+ * The guide is explicit that GlideAjax must not be used in
+ * onSubmit, because an async call does not complete before the form
+ * submits -- so its answer cannot be used to DECIDE whether to
+ * submit. This script therefore decides from state the form ALREADY
+ * holds: `flash_existing_incident`, which both lookup paths
+ * (flash-ticket-popup.js and flash-ticket-lookup.js) write from
+ * `result.existing_number` whenever `result.will_update` is true,
+ * and CLEAR whenever it is false. No round trip is needed, because
+ * the lookup already asked the question.
+ *
+ * ── WHY THE ASYNC UPDATE AFTERWARDS IS STILL LEGITIMATE ───────
+ * The "no GlideAjax in onSubmit" rule is about not letting a
+ * submission depend on an answer that has not arrived. That is not
+ * what happens here. On the update branch the submission is
+ * cancelled UNCONDITIONALLY and FIRST -- `return false` does not
+ * look at the GlideAjax result, and nothing about the outcome can
+ * change it. Because the submit is already dead, there is no race:
+ * nothing is navigating away from the form, so the callback is free
+ * to arrive whenever it arrives and report the result in a banner.
+ * ══════════════════════════════════════════════════════════════ */
+
+/* THE SUBMITTER-OWNED VARIABLES, by exact name from
+ * src/fluent/variable-sets-flash.now.ts.
+ *
+ * Grouped as the form is, so a variable added to a set has an
+ * obvious home here:
+ *   Notification Settings  condition level, severity, regions,
+ *                          description, notification start, ETR
+ *   Root Cause             root cause
+ *   Ticket Information     the read-only Jira-derived answers
+ *                          (tm_reference has NO NETS equivalent, so
+ *                          the form is its only source)
+ *   Distribution Lists     the 19 checkboxes -- resolved back to
+ *                          sys_user_group sys_ids on the server by
+ *                          FlashPayload.distListsFromProducer()
+ *   Impacts                the 4 impact + 4 residential answers
+ *   Status                 status update + comments
+ *
+ * `flash_ticket_number` is NOT here: it travels as
+ * `sysparm_ticket`. `flash_existing_incident` and
+ * `flash_lookup_trigger` are form plumbing, not answers. */
+var FLASH_ANSWER_VARIABLES = [
+    'flash_condition_level',
+    'flash_severity',
+    'flash_regions',
+    'flash_description',
+    'flash_notification_start',
+    'flash_etr',
+    'flash_root_cause',
+
+    'flash_nets_reference',
+    'flash_tm_reference',
+    'flash_technology',
+    'flash_region_affected',
+
+    'flash_dist_all',
+    'flash_dist_broadband',
+    'flash_dist_broadcast',
+    'flash_dist_building',
+    'flash_dist_cablevision',
+    'flash_dist_embargo',
+    'flash_dist_emergency_release',
+    'flash_dist_enhanced_services',
+    'flash_dist_fibe_tv',
+    'flash_dist_ftth_fttn',
+    'flash_dist_internet',
+    'flash_dist_ip',
+    'flash_dist_ip_application',
+    'flash_dist_nits',
+    'flash_dist_other',
+    'flash_dist_switching_access_cable',
+    'flash_dist_toc',
+    'flash_dist_transport',
+    'flash_dist_voip_core',
+
+    'flash_service_impact',
+    'flash_voice_impact',
+    'flash_internet_impact',
+    'flash_circuits_impact',
+    'flash_res_ftth',
+    'flash_res_fttn',
+    'flash_res_dsl',
+    'flash_res_total',
+
+    'flash_status_update',
+    'flash_comments',
+]
+
+/* DOUBLE-SUBMIT GUARD.
+ *
+ * Declared at script scope, so it survives between onSubmit calls
+ * on the same loaded form -- which is exactly the window a
+ * double-click on Submit lives in. Without it, two clicks would
+ * fire two updateFromForm round trips for the same ticket. (A
+ * second update is idempotent server-side -- postWorklog() posts
+ * only worklog entries above the `nets_last_worklog_id` watermark
+ * and every merge is empty-never-clears -- so this prevents
+ * duplicate WORK, duplicate journal entries from the Status Update
+ * and duplicate banners.) */
+var flashUpdateDispatched = false
+
+/**
+ * The submitter's current answers, keyed by variable name.
+ *
+ * hasField() guards every read: a set that is not attached to this
+ * item contributes nothing rather than throwing. Values are sent as
+ * the strings g_form holds -- including checkbox 'true'/'false' and
+ * date/time values in SESSION DISPLAY format, both of which the
+ * server normalises.
+ */
+function flashCollectAnswers() {
+    var answers = {}
+
+    for (var i = 0; i < FLASH_ANSWER_VARIABLES.length; i++) {
+        var name = FLASH_ANSWER_VARIABLES[i]
+        if (!g_form.hasField(name)) continue
+
+        var value = g_form.getValue(name)
+        answers[name] = value === null || value === undefined ? '' : String(value)
+    }
+
+    return answers
+}
+
+/**
+ * True when at least one distribution-list GROUP checkbox is ticked
+ * (flash_dist_all is a select-all control, not a group; ticked, it
+ * counts as all ticked). True too when the set is not on this item,
+ * so a missing set never blocks the guard.
+ */
+function flashAnyDistListTicked() {
+    if (g_form.hasField('flash_dist_all') && String(g_form.getValue('flash_dist_all')) === 'true') {
+        return true
+    }
+
+    var present = false
+    for (var i = 0; i < FLASH_ANSWER_VARIABLES.length; i++) {
+        var name = FLASH_ANSWER_VARIABLES[i]
+        if (name.indexOf('flash_dist_') !== 0 || name === 'flash_dist_all') continue
+        if (!g_form.hasField(name)) continue
+        present = true
+        if (String(g_form.getValue(name)) === 'true') return true
+    }
+    return !present
+}
+
+function onSubmit() {
+    /* Not the NETS producer / the set is not on this item: nothing
+     * for this guard to do. */
+    if (!g_form.hasField('flash_ticket_number')) return true
+
+    var ticket = (g_form.getValue('flash_ticket_number') || '').trim()
+
+    /* ── NO TICKET: REFUSE, AND SAY WHY ────────────────────────
+     * This used to `return true` and leave the case to the
+     * variable's `mandatory` flag. That flag has been REMOVED,
+     * because `mandatory: true` together with `readOnly: true`
+     * contradict on a catalog variable and the renderer resolved it
+     * by keeping the field EDITABLE -- which defeated the whole
+     * point of locking the ticket number.
+     *
+     * So the requirement lives here now. A NETS Flash without a NETS
+     * ticket is meaningless: the ticket becomes `correlation_id` and
+     * is what the create-vs-update decision keys on.
+     *
+     * This is still not a silent block -- the reason is stated and
+     * it points at the only control that can populate the field. */
+    if (!ticket) {
+        g_form.addErrorMessage(
+            'A NETS ticket is required. Tick "Look up a NETS ticket", enter the ticket ' +
+                'number and let the lookup populate the form before submitting.'
+        )
+        if (g_form.hasField('flash_lookup_trigger')) {
+            g_form.showFieldMsg(
+                'flash_lookup_trigger',
+                'Tick this to look up the NETS ticket for this Flash.',
+                'error'
+            )
+        }
+        return false
+    }
+
+    /* ── NO CONDITION LEVEL / SEVERITY: REFUSE ─────────────────
+     * On the NETS producer both are READ-ONLY and filled by the
+     * lookup popup only (flash-nets-readonly.js). Their `mandatory`
+     * flag is switched off on load, because setReadOnly() is ignored
+     * on a field that is mandatory AND empty -- so the requirement
+     * lives HERE, before any update dispatch. hasField-guarded so a
+     * missing set never blocks the guard. */
+    var missingNets = []
+    if (
+        g_form.hasField('flash_condition_level') &&
+        !(g_form.getValue('flash_condition_level') || '').trim()
+    ) {
+        missingNets.push('Condition level')
+    }
+    if (g_form.hasField('flash_severity') && !(g_form.getValue('flash_severity') || '').trim()) {
+        missingNets.push('Severity')
+    }
+    if (missingNets.length) {
+        g_form.addErrorMessage(
+            missingNets.join(' and ') +
+                ' must come from NETS. Tick "Look up a NETS ticket" and run the lookup ' +
+                'to populate ' +
+                (missingNets.length > 1 ? 'them' : 'it') +
+                ' before submitting.'
+        )
+        if (g_form.hasField('flash_lookup_trigger')) {
+            g_form.showFieldMsg(
+                'flash_lookup_trigger',
+                'Tick this to look up the NETS ticket for this Flash.',
+                'error'
+            )
+        }
+        return false
+    }
+
+    /* ── NO DISTRIBUTION LIST: REFUSE ──────────────────────────
+     * Same rule as the set-level "Flash - Distribution list
+     * required" script (flash-dist-required.js), repeated HERE and
+     * BEFORE any dispatch: on the update branch below this guard
+     * cancels the submit and sends the answers itself, so without
+     * this check a resubmission could clear the requirement. The
+     * notifications are addressed to the selected lists, so a Flash
+     * with none would email nobody. flash_dist_all ticked counts as
+     * every list ticked. */
+    if (!flashAnyDistListTicked()) {
+        g_form.addErrorMessage(
+            'Select at least one distribution list. The Flash notification is emailed to the ' +
+                'members of the distribution lists you select.'
+        )
+        if (g_form.hasField('flash_dist_all')) {
+            g_form.showFieldMsg('flash_dist_all', 'Select at least one distribution list.', 'error')
+        }
+        return false
+    }
+
+    var existing = g_form.hasField('flash_existing_incident')
+        ? (g_form.getValue('flash_existing_incident') || '').trim()
+        : ''
+
+    /* ── CREATE PATH -- completely unchanged ───────────────────
+     * No Flash notification exists for this ticket, so the normal
+     * record-producer insert runs exactly as it always has. */
+    if (!existing) return true
+
+    /* ── UPDATE PATH ───────────────────────────────────────────── */
+
+    if (flashUpdateDispatched) {
+        /* Second click. Say so, and still cancel. */
+        g_form.addInfoMessage(
+            'The update of ' + existing + ' is already running. Please wait for the result.'
+        )
+        return false
+    }
+    flashUpdateDispatched = true
+
+    /* Fire-and-report. Issued here, but it decides NOTHING about the
+     * submission -- see the header note. The `return false` below is
+     * unconditional. */
+    var ga = new GlideAjax('x_bellc_bell_flash.NetsTicketSync')
+    ga.addParam('sysparm_name', 'updateFromForm')
+    ga.addParam('sysparm_ticket', ticket)
+
+    /* EVERY ANSWER ON THE FORM, as one JSON parameter. This is what
+     * makes the resubmission actually apply the submitter's edits to
+     * the existing incident instead of only refreshing NETS data. */
+    ga.addParam('sysparm_answers', JSON.stringify(flashCollectAnswers()))
+
+    ga.getXMLAnswer(function (answer) {
+        if (!answer) {
+            flashUpdateDispatched = false // allow a retry
+            g_form.addErrorMessage(
+                'No new incident was created, because NETS ticket ' +
+                    ticket +
+                    ' already has the Flash notification ' +
+                    existing +
+                    '. The update of ' +
+                    existing +
+                    ' did not get a response from the server -- press Submit again to retry.'
+            )
+            return
+        }
+
+        var result
+        try {
+            result = JSON.parse(answer)
+        } catch (e) {
+            flashUpdateDispatched = false
+            g_form.addErrorMessage(
+                'The update of ' + existing + ' returned an unreadable response. Please retry.'
+            )
+            return
+        }
+
+        if (result && result.success) {
+            var number = result.number || existing
+            var changed = result.changed && result.changed.length ? result.changed.join(', ') : ''
+
+            /* THE SUCCESS EXPERIENCE. Names the incident explicitly,
+             * so the submitter can see what happened to their work
+             * and go and find it -- and now also names WHAT CHANGED,
+             * so "it worked" is distinguishable from "nothing needed
+             * changing". A generic success banner over an unchanged
+             * record is exactly how the original bug stayed hidden. */
+            if (changed) {
+                g_form.addInfoMessage(
+                    'NETS Flash notification ' +
+                        number +
+                        ' has been updated with your answers and the latest NETS data. ' +
+                        'Updated: ' +
+                        changed +
+                        '. No second incident was created for ticket ' +
+                        ticket +
+                        '.'
+                )
+            } else {
+                g_form.addInfoMessage(
+                    'NETS Flash notification ' +
+                        number +
+                        ' already matched your answers and the latest NETS data, so no changes ' +
+                        'were needed. No second incident was created for ticket ' +
+                        ticket +
+                        '.'
+                )
+            }
+            return
+        }
+
+        /* Server-side refusal (e.g. the incident belongs to a
+         * different notification type, the notification no longer
+         * exists, or write access is missing). Never leave the
+         * submitter with no feedback. */
+        flashUpdateDispatched = false
+        g_form.addErrorMessage(
+            (result && result.message) ||
+                'The update of ' + existing + ' failed. Please retry or contact support.'
+        )
+    })
+
+    /* CANCEL THE SUBMISSION. This is the whole point: no insert is
+     * ever attempted, so no duplicate incident can exist, not even
+     * transiently -- which also means the "NNOC Flash Notification"
+     * trigger cannot fire a spurious email for a throwaway row. */
+    return false
+}
+]]></script>
+        <sys_class_name>catalog_script_client</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-24 14:05:22</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>cee4439195cc482ebbbb4f9440001462</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Flash - NETS submit guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>catalog_script_client_cee4439195cc482ebbbb4f9440001462</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-24 14:05:22</sys_updated_on>
+        <table/>
+        <type>onSubmit</type>
+        <ui_type>10</ui_type>
+        <va_supported>true</va_supported>
+        <variable_set/>
+        <view/>
+    </catalog_script_client>
+</record_update>

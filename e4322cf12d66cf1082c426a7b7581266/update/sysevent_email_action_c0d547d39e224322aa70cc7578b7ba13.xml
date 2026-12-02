@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sysevent_email_action">
+    <sysevent_email_action action="INSERT_OR_UPDATE">
+        <action_insert>true</action_insert>
+        <action_update>false</action_update>
+        <active>true</active>
+        <advanced_condition/>
+        <affected_field_on_event/>
+        <category display_value="Uncategorized" name="Uncategorized">c97d83137f4432005f58108c3ffa917a</category>
+        <collection>incident</collection>
+        <condition table="incident">correlation_displaySTARTSWITHBell Flash<item endquery="false" field="correlation_display" goto="false" newquery="false" operator="STARTSWITH" or="false" value="Bell Flash"/>
+        </condition>
+        <content_type>text/html</content_type>
+        <default_digest>false</default_digest>
+        <default_interval/>
+        <description>Sends an email to the members of the distribution lists selected on the Bell Flash (incident.group_list) when a Bell Flash notification is sent. Flash-specific content is read from the business_impact payload via FlashPayload.</description>
+        <digest_from/>
+        <digest_html/>
+        <digest_reply_to/>
+        <digest_separator_html><![CDATA[<p>&nbsp;</p>
+<hr>
+<p>&nbsp;</p>]]></digest_separator_html>
+        <digest_separator_text><![CDATA[--------------------------------------------------------------------------------
+]]></digest_separator_text>
+        <digest_subject/>
+        <digest_template/>
+        <digest_text/>
+        <digest_type>single</digest_type>
+        <digestable>false</digestable>
+        <enable_dynamic_translation>false</enable_dynamic_translation>
+        <event_name/>
+        <event_parm_1>false</event_parm_1>
+        <event_parm_2>false</event_parm_2>
+        <exclude_delegates>false</exclude_delegates>
+        <force_delivery>false</force_delivery>
+        <from/>
+        <generation_type>engine</generation_type>
+        <importance>high</importance>
+        <include_attachments>false</include_attachments>
+        <item>event.parm1</item>
+        <item_table/>
+        <mandatory>false</mandatory>
+        <message/>
+        <message_html><![CDATA[<div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px;">
+<div style="background: linear-gradient(135deg, #00549f, #009fe3); color: #fff; padding: 20px 24px; border-radius: 12px 12px 0 0;">
+<h2 style="margin: 0; font-size: 22px;">⚡ NNOC Flash Notification</h2>
+<p style="margin: 6px 0 0; opacity: 0.9; font-size: 14px;">A new flash incident has been sent</p>
+</div>
+<div style="background: #ffffff; padding: 24px; border: 1px solid #e0e0e0; border-top: none; border-radius: 0 0 12px 12px;">
+<table style="width: 100%; border-collapse: collapse;">
+<tbody>
+${mail_script:Bell Flash Notification Details}
+</tbody>
+</table>
+<hr style="border: none; border-top: 1px solid #e0e0e0; margin: 16px 0;">
+<p style="color: #777; font-size: 12px; margin: 0;">This is an automated notification from the Bell Flash system.</p>
+</div>
+</div>]]></message_html>
+        <message_list/>
+        <message_text/>
+        <name>NNOC Flash Notification</name>
+        <omit_watermark>false</omit_watermark>
+        <order>100</order>
+        <push_message_only>false</push_message_only>
+        <recipient_fields>group_list</recipient_fields>
+        <recipient_groups/>
+        <recipient_users/>
+        <reply_to/>
+        <send_self>true</send_self>
+        <sms_alternate/>
+        <style/>
+        <subject>NNOC Flash Alert: ${number} - ${short_description}</subject>
+        <subscribable>false</subscribable>
+        <sys_class_name>sysevent_email_action</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-14 14:33:51</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>c0d547d39e224322aa70cc7578b7ba13</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>NNOC Flash Notification</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sysevent_email_action_c0d547d39e224322aa70cc7578b7ba13</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-16 12:32:40</sys_updated_on>
+        <sys_version>2</sys_version>
+        <template display_value="CSM Branded Email">09fe5021e095be10670a660b1d6d6f32</template>
+        <type>email</type>
+        <weight>0</weight>
+    </sysevent_email_action>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>c0d547d39e224322aa70cc7578b7ba13</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-16 12:32:39</sys_created_on>
+        <sys_id>3c3557e68d974b50947a5d9e17f47525</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-16 12:32:39</sys_updated_on>
+        <table>sysevent_email_action</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

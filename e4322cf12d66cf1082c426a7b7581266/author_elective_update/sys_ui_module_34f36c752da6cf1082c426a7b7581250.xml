@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_module">
+  <sys_ui_module action="DELETE" apply_defaults="true">
+    <sys_id>34f36c752da6cf1082c426a7b7581250</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_ui_module_34f36c752da6cf1082c426a7b7581250</sys_update_name>
+    <active>true</active>
+    <application>64f36c752da6cf1082c426a7b758120c</application>
+    <name>Flash Incidents</name>
+    <path_relative_to_root>false</path_relative_to_root>
+    <sys_domain>global</sys_domain>
+    <sys_domain_path>/</sys_domain_path>
+    <table>x_bellc_bell_flash_flash_incident</table>
+    <uncancelable>false</uncancelable>
+  </sys_ui_module>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sys_ui_module_34f36c752da6cf1082c426a7b7581250</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_module">
+  <sys_ui_module action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>34f36c752da6cf1082c426a7b7581250</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_ui_module_34f36c752da6cf1082c426a7b7581250</sys_update_name>
+    <active>true</active>
+    <application>64f36c752da6cf1082c426a7b758120c</application>
+    <name>Flash Incidents</name>
+    <path_relative_to_root>false</path_relative_to_root>
+    <sys_domain>global</sys_domain>
+    <sys_domain_path>/</sys_domain_path>
+    <table>x_bellc_bell_flash_flash_incident</table>
+    <uncancelable>false</uncancelable>
+  </sys_ui_module>
+</record_update>]]></payload>
+        <payload_hash>-1500259240</payload_hash>
+        <record_name>Flash Incidents</record_name>
+        <reverted_from/>
+        <source>eb15e424358b0758df49cd0e087740a7</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-28 08:20:00</sys_created_on>
+        <sys_id>62256c24358b0758df49cd0e0877403c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a0477450380000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-28 08:20:00</sys_updated_on>
+        <type>Module</type>
+        <update_guid>2e256c241f8b07588c9f9e1022f0703b</update_guid>
+        <update_guid_history>2e256c241f8b07588c9f9e1022f0703b:0,a12edc6462c70758912413f1b8427cc7:0,b0f36c7521a6cf106f3cb301a2a57c55:550917735</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:25:10</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sys_ui_module">sys_ui_module</sys_db_object>
+        <sys_id>8e10a502ff644a91b62ebe85b9746b41</sys_id>
+        <sys_metadata>34f36c752da6cf1082c426a7b7581250</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Flash Incidents</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sys_ui_module_34f36c752da6cf1082c426a7b7581250</sys_update_name>
+        <sys_update_version display_value="sys_ui_module_34f36c752da6cf1082c426a7b7581250">62256c24358b0758df49cd0e0877403c</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:25:10</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

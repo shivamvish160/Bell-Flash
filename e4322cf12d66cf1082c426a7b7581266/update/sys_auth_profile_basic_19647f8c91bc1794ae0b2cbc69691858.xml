@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_auth_profile_basic">
+    <sys_auth_profile_basic action="INSERT_OR_UPDATE">
+        <name>Bell Flash - Nets App User</name>
+        <password>﷞﷟﷒ab960f311bd21110435a21b6b04bcb2c﷬﷔1﷬﷭ijoO_WceJTVDAVs6PQRu5g==U9Y7yUzXVH2H15_a8ZoogLPMde1Cj_ZyLKVNdBRtX_Q=﷮﷯</password>
+        <sys_class_name>sys_auth_profile_basic</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-22 09:58:58</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>19647f8c91bc1794ae0b2cbc69691858</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash - Nets App User</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_auth_profile_basic_19647f8c91bc1794ae0b2cbc69691858</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-22 09:58:58</sys_updated_on>
+        <username>fidNetsSnowUAT</username>
+    </sys_auth_profile_basic>
+</record_update>

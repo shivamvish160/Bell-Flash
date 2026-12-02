@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_message">
+    <sys_ui_message action="INSERT_OR_UPDATE">
+        <application/>
+        <code/>
+        <commented_message/>
+        <key>You are able to see and validate which one you receive. If you want to have a closer look, visit your subscriptions page.</key>
+        <language>fq</language>
+        <message>listes de notificationsCliquez sur le lien ci-dessous pour voir et valider celles que vous recevrez.</message>
+        <sys_class_name>sys_ui_message</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-03 16:57:54</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>eb3559e6ad87471464faa736a5c4703e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>You are able to see and validate which one you receive. If you want to have a closer look, visit your subscriptions page.</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_ui_message_eb3559e6ad87471464faa736a5c4703e</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-03 16:57:54</sys_updated_on>
+    </sys_ui_message>
+</record_update>

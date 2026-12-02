@@ -1,0 +1,904 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_flow">
+    <sys_hub_flow action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,timeFromCreateToActivate=4001384000,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version/>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Runs as System User. On creation of an incident carrying the NETS Bell Flash marker (correlation_display = "Bell Flash - NETS"), enriches that incident in place with the System-User half of the storage map -- distribution lists, journals, probable cause and the business_impact payload -- and logs a flow error if the enrichment failed.</description>
+        <display_name_after_preview/>
+        <flow_priority>MEDIUM</flow_priority>
+        <generation_source>fluent</generation_source>
+        <internal_name>bell_flash_nets_submission</internal_name>
+        <label_cache>[{"name":"Created_1.current","label":"Trigger - Record Created➛incident Record","type":"reference","base_type":"reference","usedInstances":{"45658771-f65e-422e-9612-289f75bd20f6":["incident_record"]},"attributes":{}},{"name":"45658771-f65e-422e-9612-289f75bd20f6.success","label":"45658771-f65e-422e-9612-289f75bd20f6➛success","type":"string","base_type":"string","usedInstances":{"85f89f60-154f-432d-8f5a-0f654ed5c7f3":["condition"]},"attributes":{}},{"name":"45658771-f65e-422e-9612-289f75bd20f6.message","label":"45658771-f65e-422e-9612-289f75bd20f6➛message","type":"string","base_type":"string","usedInstances":{"7f1f6bfd-c3c6-447d-aa67-93079b952429":["log_message"]},"attributes":{}}]</label_cache>
+        <master_snapshot>f88afd1001c41b18ae0baaa14609ba2d</master_snapshot>
+        <master_snapshot_digest/>
+        <name>Bell Flash - NETS Submission</name>
+        <natlang/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <remote_trigger_id>b85a88df7c38db90df49377503e69200</remote_trigger_id>
+        <run_as>system</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <show_draft_actions>false</show_draft_actions>
+        <show_triggered_flows>false</show_triggered_flows>
+        <status>published</status>
+        <substatus/>
+        <sys_class_name>sys_hub_flow</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>6b93182624934252b50b55ce72665d4e</sys_id>
+        <sys_mod_count>72</sys_mod_count>
+        <sys_name>Bell Flash - NETS Submission</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_hub_flow_6b93182624934252b50b55ce72665d4e</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:54</sys_updated_on>
+        <type>flow</type>
+        <updation_source/>
+        <version>2</version>
+        <version_record/>
+    </sys_hub_flow>
+    <sys_variable_value action="delete_multiple" query="document_key=6b93182624934252b50b55ce72665d4e"/>
+    <sys_flow_record_trigger action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <condition table="incident">correlation_display=Bell Flash - NETS<item endquery="false" field="correlation_display" goto="false" newquery="false" operator="=" or="false" value="Bell Flash - NETS"/>
+        </condition>
+        <name/>
+        <on_delete>false</on_delete>
+        <on_insert>true</on_insert>
+        <on_update>false</on_update>
+        <published_version/>
+        <run_flow_in>background</run_flow_in>
+        <run_on_extended>false</run_on_extended>
+        <run_when_setting>both</run_when_setting>
+        <run_when_user_list/>
+        <run_when_user_setting>any</run_when_user_setting>
+        <sys_class_name>sys_flow_record_trigger</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:54</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>b85a88df7c38db90df49377503e69200</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:54</sys_updated_on>
+        <table>incident</table>
+        <trigger_definition/>
+    </sys_flow_record_trigger>
+    <sys_trigger_runner_mapping action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <data>{"run_flow_in":"background","run_when_user_list":[],"run_when_setting":"both","run_when_user_setting":"any","run_on_extended":"false"}</data>
+        <identifier>6b93182624934252b50b55ce72665d4e</identifier>
+        <identifier_type>flow</identifier_type>
+        <runner>FDTriggerRunner</runner>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:54</sys_created_on>
+        <sys_id>f45a88df7c38db90df49377503e69201</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:54</sys_updated_on>
+        <trigger display_value="">b85a88df7c38db90df49377503e69200</trigger>
+    </sys_trigger_runner_mapping>
+    <sys_trigger_runner_mapping action="delete_multiple" query="identifier=6b93182624934252b50b55ce72665d4e^sys_idNOT INf45a88df7c38db90df49377503e69201"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=6b93182624934252b50b55ce72665d4e"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=6b93182624934252b50b55ce72665d4e"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=6b93182624934252b50b55ce72665d4e^sys_idNOT IN374a84df7c38db90df49377503e6928b,3b4ac4df7c38db90df49377503e6927d"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Bell Flash - NETS Submission">6b93182624934252b50b55ce72665d4e</model>
+        <model_id>6b93182624934252b50b55ce72665d4e</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_6b93182624934252b50b55ce72665d4e</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:50</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>374a84df7c38db90df49377503e6928b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:50</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=374a84df7c38db90df49377503e6928b"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Bell Flash - NETS Submission">6b93182624934252b50b55ce72665d4e</model>
+        <model_id>6b93182624934252b50b55ce72665d4e</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_6b93182624934252b50b55ce72665d4e</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:50</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3b4ac4df7c38db90df49377503e6927d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:50</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=3b4ac4df7c38db90df49377503e6927d"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=6b93182624934252b50b55ce72665d4e"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=6b93182624934252b50b55ce72665d4e"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=6b93182624934252b50b55ce72665d4e^sys_idNOT INb30cc073f54c498ca86c059a3f8a12ae"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment>A NETS Bell Flash submission was created on the incident table, identified by its correlation_display marker.</comment>
+        <display_text/>
+        <flow display_value="Bell Flash - NETS Submission">6b93182624934252b50b55ce72665d4e</flow>
+        <generation_source/>
+        <name>Created</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:07</sys_created_on>
+        <sys_id>b30cc073f54c498ca86c059a3f8a12ae</sys_id>
+        <sys_mod_count>41</sys_mod_count>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:51</sys_updated_on>
+        <trigger_definition display_value="Created">798916a0c31322002841b63b12d3ae7c</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/+1XTW8aMRD9K9aeWolIqXrLrWkSCSltpEDbQxqtzHoWrBqb2rOQbcR/73g/wFmWBBK2raqcYMcf82bmPXt8cx+hleMx2L52yHUCg9z1RXQSRb1I8REo+jvkIwX0LTWC1VwN8xmQGb051nzqxwTMQAvQWC5NJkYmcCkdfd/c9qIp14KjsXl0gjaDXpRaMx3CdKY40l4pV46Mxgqw0cm74+NeVOxbOaEN51xl/lvqRBZuyKV0tDz/ujmSTKQSFnTpe8Yt7YV+5/uNmBpusCW0ChVhgjv0QYoV4CCsymKBiyut8mDKnZO/oFifOYiDRFUz0sHELK4hBUKcwIXUhbtqUJmEq9UXR6rWKENwFMtyucrBhQRVFc0lVs7wQ4JyXid22dulyteZZleanVcxsiJDbrPsZWmfKPk9RQU/Mx9QEXlaV8lXnyanl4FXo1mSWYoeGeWT1VlmWCNI+1M+htIN7asgwaAI6RcXfn2Szkk9DmLfAqUY38Si8hBQTYyXQLhtI8quArCZjo2OV9RbS6HG39BBbd5BBFtLvtU3Njjwr2oj4mLueS5qynUglm8T0GwAVGrjfxF9yQ8sl5HBSZOiqbHslOys7z3xAnwhnM9GH4W2Clt3CtJEDrl2GAL1dWY12i3AOsO1Cyba2rLDg3qx1hfEqtit2DR/SISG1ivrjlLfQtjtzl/VHqhOmQXx5dAC5zrf0Lf3JDVJOmeJIWd32JlSRjz5MbYm02IbivUM9kZAyjOFb7u7ko2Fx+E8nPE3heoR0ekXajRMZlOp4diOel1TrtXtqzrLVH00Wkgsj+6mNusht9cTZU82JAGAmguJof6RFpI1rmL9nh0fvxenoBS7UNxN2BH7fD4cbHJlr7U7cClMUAtkbMlVZ1yqXn/PpdKCa3QxmpgLEQeIVw+LqRGgzoJKV/whycwydNEy4AH1tqunX0ftYdFldNQbtl0d1Nj4a4OSbjs7pI2G2KStjZVMWZUcek2McoYTIEyKjizauUDVZTPqC9qEdmYYDTD7R8AdpvnzSFo6wLLcjaOiNO7T/zUY+YTz1zumLX2FMjfUPFZSQKzKscNfNgUPAmitlau815zZJMxz2FKF+5hDbEnBf8iV29/5oInUMBUAAA==</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_create</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=6b93182624934252b50b55ce72665d4e^sys_idNOT IN7f1f6bfdc3c6447daa6793079b952429,45658771f65e422e9612289f75bd20f6"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Log">5bc1bcc6531003003bf1d9109ec587d4</action_type>
+        <action_type_parent display_value="">5bc1bcc6531003003bf1d9109ec587d4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>5bc1bcc6531003003bf1d9109ec587d4</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Bell Flash - NETS Submission">6b93182624934252b50b55ce72665d4e</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>85f89f60-154f-432d-8f5a-0f654ed5c7f3</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>7f1f6bfdc3c6447daa6793079b952429</sys_id>
+        <sys_mod_count>42</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_hub_action_instance_v2_7f1f6bfdc3c6447daa6793079b952429</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:51</sys_updated_on>
+        <ui_id>7f1f6bfd-c3c6-447d-aa67-93079b952429</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VUUW/aMBD+K5GfCSKBQOFtgyJNaqk0pvahqpDjXMCSY2e2A2WI/74zMZCuaBtS9zQpL/fls+++u8/3vCOSFkBGRKjlQsAaBGmRNRWVw0BrpTHOuCkF3T56+NbDJdV41oImox1hKy4yDZKMnl9ahGfIS1IWpYz1k27U6XTxS/MoG0adIbDkZpAN8ApBU8w4Inc+84Vi7LZ0EFspzsDHd/7Y+AgqnbkyOi0CrxZkBpg/p8JAixRUZtQqvT0hGmj2IMUZWHFp8TbiyK+G/8B8vY7j5YCKGNT/TuHC96OG8wm1dG51xWylPbUu1mAvdieJYRjMlIQgDBsdbpS+b525X2SuGixeh54ZNZlPVEsulw3yBpEzOW6Sj4P7db6e293j5DLIaSXs+HoF0V8riK9R0L1CQc8pqJv/UFqu0I0kcp6hqTiORomqkLPaZ+Sk9/FtoR6dvDW+F1UZtACUzmbON95E+XylNl+PHplyeajI/xSKUXGKqLWap5V1/d0REFDgRYuCliU2YlFqteaHw1hs0V4KDNq5UBtMavhStilz0troatqeIj45wI9UcyfzHq/Bw/sWMVszFtSYs1i08OJ75SqppXsNi0OjDkeY5qX9hAnW4Mt17W88ywKMoUtozOAzCBFMMdEqmN1+mwcgNWcrJynIKReQjYLdrpf08c0PojDvJxD24hjCYT+Kw/hmmA+SNIs7eb/t797v3++cf5PkTxss7v5ug0HS2GD3p75cbJbfYgYHf/B6c4vNj+DxIX3YFouT5GPW2KXF8P6pXfXS/r+H9PITL3455G4HAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=7f1f6bfdc3c6447daa6793079b952429"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</action_type>
+        <action_type_parent display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</action_type_parent>
+        <attributes/>
+        <comment>Enrich the submitted NETS Flash incident as System User</comment>
+        <compiled_snapshot>cc7a06809d4c9754ca325ac799668cd3</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Bell Flash - NETS Submission">6b93182624934252b50b55ce72665d4e</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>45658771f65e422e9612289f75bd20f6</sys_id>
+        <sys_mod_count>45</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_hub_action_instance_v2_45658771f65e422e9612289f75bd20f6</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:51</sys_updated_on>
+        <ui_id>45658771-f65e-422e-9612-289f75bd20f6</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/3WSS2/bMBCE/wqxZyGwHVdudEvduihQJEAd9BIEAh8riABNqnykUQX/9y5Lxdal15nZ5bcjPU9g+QmhAW2lVmhj61E6r6CCV25SdqZp75FHVO36RibvKXQ+k690GAwff84xUgbuaVlED80EstdGURia55cKtKLInZCi3n7Y7erbeitq/Li6W223G1WL9WrXbVa0wnCBhqIHw0PP3qHI+C9mHIdseOyQXpM4S9/nRT8WOg1ktnUF+BbRKiSojpuAFZy4VTw6P0ITfSKBTlaP1oyXRK+Jo4GnHi9YTJZimBhZJP0rWvTcMOfZw5enI/uExrByScFlg3cqSfQ3kJ98C/oPsd9uqgX+9UZYyO3cNtnfrnb3mUd+JGAZk58/guydlhhK7Qo7nkzcL7USeByidraMRC7M+7Qz6WQfStlwWbD4yCkQDA65vlzI3E537N3vS9cHbf81PZvGSW4WUeRe9geNJv8UNp0EZSvgMXotUsyc07mCMIY9dReuMNRG+yvlVQVthmjLHXlEej3Eexn1K87vnV/+Anu5CYrkAgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=45658771f65e422e9612289f75bd20f6"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=6b93182624934252b50b55ce72665d4e"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=6b93182624934252b50b55ce72665d4e^sys_idNOT IN85f89f60154f432d8f5a0f654ed5c7f3"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">5c487d5c01441b18ae0baaa14609bacc</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Bell Flash - NETS Submission">6b93182624934252b50b55ce72665d4e</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>85f89f60154f432d8f5a0f654ed5c7f3</sys_id>
+        <sys_mod_count>44</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_hub_flow_logic_instance_v2_85f89f60154f432d8f5a0f654ed5c7f3</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:51</sys_updated_on>
+        <ui_id>85f89f60-154f-432d-8f5a-0f654ed5c7f3</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Vy27bMBD8lYJn29CL8uMWOAgQIG2AJsilDYQVHzZRSlRFKokq+N+7lGQ7SFwkba69iUPucmY0K3XENK5qnL01Z9aqTUlW3+4nRJUew+eOKE5WhExICYXAJ2ZKrpwyJUIPoBuPdV1CU7qYz8OpTKmYJlEkpss0jKbRYinnNOdRINOZbRgT1u5235sgiHmAHbiylYb27sON2FZpXouRfgU1snWiJqvuxVYvZwlU0jCgLI7SOAqCaJGEeRrnYcRjEEmKDTXkQuPR9TO9JyxwbeUh62pVbsb11Vh6swdNzT2VKJgQ8eREyQWSkKCtmJACSg7O1C1ZubpBoBbAr0vdHk5sVemGV1DAk1W/hO8UBP6kFKiLiWH3sMxGVwdYnoMDpNIw19TjUbY1Ch0cHOFCQqPd+jk2HLiuepV9iYNc76uNboryy2AGOTTYv0REGoskROWVeu6jEHmzNY9f9ywvVNm7Mm5qw0AfVuDQu7xxnk9HhBYFNsoKqCp0NKtq86D6YuRSzDYaFzOpzSNe6jM8A+aJz9BYmF0gft7Dd1Arr+IztsFizILNLKtVtdfWX052E2Jbu9Zg7VEjmpv9bDzDQfGoLRvs8SV9ozO8+EGMMnaTjnhWV2aj2GVpHaDsm9Ze+gguqMRIp0FIE5nEEV9ICphtmghO2VzGZIyqDECGSxaejirEJ2KZ9cBxPF/PGXl7RN5x76sR+TQk/8+M/mZawjemZUTeNS6U/p+WD0+Lp5mDVSzr/w7Yzn+w/nFcRtMvlND8ZIROzdO9z/TA6vA2mLJYduuxy/1Py2+0GDk/dUfo0dQ/vOwjtvsNoPYejP4GAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=6b93182624934252b50b55ce72665d4e"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=6b93182624934252b50b55ce72665d4e"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_variable_6b93182624934252b50b55ce72665d4e"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_6b93182624934252b50b55ce72665d4e</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:50</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3b4ac4df7c38db90df49377503e69283</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:50</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_6b93182624934252b50b55ce72665d4e</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:50</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f74ac4df7c38db90df49377503e69279</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:50</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_6b93182624934252b50b55ce72665d4e"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_6b93182624934252b50b55ce72665d4e"/>
+    <sys_hub_flow_snapshot action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>false</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes/>
+        <authored_on_release_version>-1</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Runs as System User. On creation of an incident carrying the NETS Bell Flash marker (correlation_display = "Bell Flash - NETS"), enriches that incident in place with the System-User half of the storage map -- distribution lists, journals, probable cause and the business_impact payload -- and logs a flow error if the enrichment failed.</description>
+        <flow_priority>MEDIUM</flow_priority>
+        <internal_name>bell_flash_nets_submission</internal_name>
+        <label_cache>[{"name":"Created_1.current","label":"Trigger - Record Created➛incident Record","type":"reference","base_type":"reference","usedInstances":{"45658771-f65e-422e-9612-289f75bd20f6":["incident_record"]},"attributes":{}},{"name":"45658771-f65e-422e-9612-289f75bd20f6.success","label":"45658771-f65e-422e-9612-289f75bd20f6➛success","type":"string","base_type":"string","usedInstances":{"85f89f60-154f-432d-8f5a-0f654ed5c7f3":["condition"]},"attributes":{}},{"name":"45658771-f65e-422e-9612-289f75bd20f6.message","label":"45658771-f65e-422e-9612-289f75bd20f6➛message","type":"string","base_type":"string","usedInstances":{"7f1f6bfd-c3c6-447d-aa67-93079b952429":["log_message"]},"attributes":{}}]</label_cache>
+        <master>true</master>
+        <name>Bell Flash - NETS Submission</name>
+        <natlang/>
+        <outputs/>
+        <parent_flow display_value="Bell Flash - NETS Submission">6b93182624934252b50b55ce72665d4e</parent_flow>
+        <remote_trigger_id/>
+        <run_as>system</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <status>draft</status>
+        <sys_class_name>sys_hub_flow_snapshot</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:57:11</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>f88afd1001c41b18ae0baaa14609ba2d</sys_id>
+        <sys_mod_count>34</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:53</sys_updated_on>
+        <type>flow</type>
+        <version>2</version>
+    </sys_hub_flow_snapshot>
+    <sys_variable_value action="delete_multiple" query="document_key=f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=f88afd1001c41b18ae0baaa14609ba2d^sys_idNOT IN7c8afd1001c41b18ae0baaa14609ba2f"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>f88afd1001c41b18ae0baaa14609ba2d</id>
+        <name>Bell Flash - NETS Submission</name>
+        <sys_class_name>sys_flow_cat_variable_model</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:57:12</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>7c8afd1001c41b18ae0baaa14609ba2f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:57:12</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=7c8afd1001c41b18ae0baaa14609ba2f"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=f88afd1001c41b18ae0baaa14609ba2d^sys_idNOT IN22e5da109d441f54ca325ac799668c59,26e5da109d441f54ca325ac799668c3d"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Bell Flash - NETS Submission">f88afd1001c41b18ae0baaa14609ba2d</model>
+        <model_id>f88afd1001c41b18ae0baaa14609ba2d</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_f88afd1001c41b18ae0baaa14609ba2d</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 14:56:55</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>22e5da109d441f54ca325ac799668c59</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 14:56:55</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=22e5da109d441f54ca325ac799668c59"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Bell Flash - NETS Submission">f88afd1001c41b18ae0baaa14609ba2d</model>
+        <model_id>f88afd1001c41b18ae0baaa14609ba2d</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_f88afd1001c41b18ae0baaa14609ba2d</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 14:56:55</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>26e5da109d441f54ca325ac799668c3d</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 12:00:13</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=26e5da109d441f54ca325ac799668c3d"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=f88afd1001c41b18ae0baaa14609ba2d^sys_idNOT IN4d8afd1001c41b18ae0baaa14609bae3"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment>A NETS Bell Flash submission was created on the incident table, identified by its correlation_display marker.</comment>
+        <display_text/>
+        <flow display_value="Bell Flash - NETS Submission">f88afd1001c41b18ae0baaa14609ba2d</flow>
+        <generation_source/>
+        <name>Created</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:57:13</sys_created_on>
+        <sys_id>4d8afd1001c41b18ae0baaa14609bae3</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 14:56:56</sys_updated_on>
+        <trigger_definition display_value="Created">798916a0c31322002841b63b12d3ae7c</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/+1XTW8aMRD9K9aeWolIqXrLrWkSCSltpEDbQxqtzHoWrBqb2rOQbcR/73g/wFmWBBK2raqcYMcf82bmPXt8cx+hleMx2L52yHUCg9z1RXQSRb1I8REo+jvkIwX0LTWC1VwN8xmQGb051nzqxwTMQAvQWC5NJkYmcCkdfd/c9qIp14KjsXl0gjaDXpRaMx3CdKY40l4pV46Mxgqw0cm74+NeVOxbOaEN51xl/lvqRBZuyKV0tDz/ujmSTKQSFnTpe8Yt7YV+5/uNmBpusCW0ChVhgjv0QYoV4CCsymKBiyut8mDKnZO/oFifOYiDRFUz0sHELK4hBUKcwIXUhbtqUJmEq9UXR6rWKENwFMtyucrBhQRVFc0lVs7wQ4JyXid22dulyteZZleanVcxsiJDbrPsZWmfKPk9RQU/Mx9QEXlaV8lXnyanl4FXo1mSWYoeGeWT1VlmWCNI+1M+htIN7asgwaAI6RcXfn2Szkk9DmLfAqUY38Si8hBQTYyXQLhtI8quArCZjo2OV9RbS6HG39BBbd5BBFtLvtU3Njjwr2oj4mLueS5qynUglm8T0GwAVGrjfxF9yQ8sl5HBSZOiqbHslOys7z3xAnwhnM9GH4W2Clt3CtJEDrl2GAL1dWY12i3AOsO1Cyba2rLDg3qx1hfEqtit2DR/SISG1ivrjlLfQtjtzl/VHqhOmQXx5dAC5zrf0Lf3JDVJOmeJIWd32JlSRjz5MbYm02IbivUM9kZAyjOFb7u7ko2Fx+E8nPE3heoR0ekXajRMZlOp4diOel1TrtXtqzrLVH00Wkgsj+6mNusht9cTZU82JAGAmguJof6RFpI1rmL9nh0fvxenoBS7UNxN2BH7fD4cbHJlr7U7cClMUAtkbMlVZ1yqXn/PpdKCa3QxmpgLEQeIVw+LqRGgzoJKV/whycwydNEy4AH1tqunX0ftYdFldNQbtl0d1Nj4a4OSbjs7pI2G2KStjZVMWZUcek2McoYTIEyKjizauUDVZTPqC9qEdmYYDTD7R8AdpvnzSFo6wLLcjaOiNO7T/zUY+YTz1zumLX2FMjfUPFZSQKzKscNfNgUPAmitlau815zZJMxz2FKF+5hDbEnBf8iV29/5oInUMBUAAA==</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_create</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=f88afd1001c41b18ae0baaa14609ba2d^sys_idNOT INc58afd1001c41b18ae0baaa14609bae1,098afd1001c41b18ae0baaa14609bae2"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</action_type>
+        <action_type_parent display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</action_type_parent>
+        <attributes/>
+        <comment>Enrich the submitted NETS Flash incident as System User</comment>
+        <compiled_snapshot>cc7a06809d4c9754ca325ac799668cd3</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Bell Flash - NETS Submission">f88afd1001c41b18ae0baaa14609ba2d</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:57:13</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>c58afd1001c41b18ae0baaa14609bae1</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 12:00:15</sys_updated_on>
+        <ui_id>45658771-f65e-422e-9612-289f75bd20f6</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/3VSXWvbQBD8K+KehbBjJ3H0ljpxKbQJ1CYvIYjV3co6ON2p9+FEFf7v3bMUWxTyqJnZvZlZvfZMQ4MsZ1JzKVD7wiI3VrCUHUCFyPT92iJ4FMU848FaEh2PxAvpWgXdyygjpAVLyzxalveM11IJErP89S1lUpBkJlacL++wuhLlUlzPVuVssVzMq5vb1e3i5u6aVigoUZF0o8DVyacpIr606bs2EhYrpNc4jtDPcdHvCU4D0ds8ZfjhUQskUxUohylrQAvwxnYs9zYQQJHFs1bdWVFL8pGzXY1nWwkfiknKLvGEf0eNFlRibPL0uNsm31CpZEgy2E1aa0TgaDMWn/xw8i95X1ylE/uXjGwCF2PbRP+40NUDeNiSYe6DHY/AayM5uqF2gRUE5ddTbBA8t14aPYx4KNXntFGh0U9D2ey8YHLk4MgMtrG+WMjYTrWtzfu5643Up6ZHUhkOaiJFsLzeSFTxp9ChKUmbMvDeyjL46LNnqLCJd26gbaXeF9TcQZ6Wkscm2yv6yCpl3smMk3udAY+BMroiZBvCH07wC1gZ0/2iNadXgtz9/8McU+Y6t6Y7uUtwoos/IdoeahgDF0NncYRb2fp7evWAY7bj2z9k+YPcUAMAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=c58afd1001c41b18ae0baaa14609bae1"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Log">5bc1bcc6531003003bf1d9109ec587d4</action_type>
+        <action_type_parent display_value="Log">0e0ae8c2531003003bf1d9109ec587c8</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>5bc1bcc6531003003bf1d9109ec587d4</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Bell Flash - NETS Submission">f88afd1001c41b18ae0baaa14609ba2d</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>85f89f60-154f-432d-8f5a-0f654ed5c7f3</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:57:13</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>098afd1001c41b18ae0baaa14609bae2</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 12:00:15</sys_updated_on>
+        <ui_id>7f1f6bfd-c3c6-447d-aa67-93079b952429</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VUUW/aMBD+K5GfCSKBQOFtgyJNaqk0pvahqpDjXMCSY2e2A2WI/74zMZCuaBtS9zQpL/fls+++u8/3vCOSFkBGRKjlQsAaBGmRNRWVw0BrpTHOuCkF3T56+NbDJdV41oImox1hKy4yDZKMnl9ahGfIS1IWpYz1k27U6XTxS/MoG0adIbDkZpAN8ApBU8w4Inc+84Vi7LZ0EFspzsDHd/7Y+AgqnbkyOi0CrxZkBpg/p8JAixRUZtQqvT0hGmj2IMUZWHFp8TbiyK+G/8B8vY7j5YCKGNT/TuHC96OG8wm1dG51xWylPbUu1mAvdieJYRjMlIQgDBsdbpS+b525X2SuGixeh54ZNZlPVEsulw3yBpEzOW6Sj4P7db6e293j5DLIaSXs+HoF0V8riK9R0L1CQc8pqJv/UFqu0I0kcp6hqTiORomqkLPaZ+Sk9/FtoR6dvDW+F1UZtACUzmbON95E+XylNl+PHplyeajI/xSKUXGKqLWap5V1/d0REFDgRYuCliU2YlFqteaHw1hs0V4KDNq5UBtMavhStilz0troatqeIj45wI9UcyfzHq/Bw/sWMVszFtSYs1i08OJ75SqppXsNi0OjDkeY5qX9hAnW4Mt17W88ywKMoUtozOAzCBFMMdEqmN1+mwcgNWcrJynIKReQjYLdrpf08c0PojDvJxD24hjCYT+Kw/hmmA+SNIs7eb/t797v3++cf5PkTxss7v5ug0HS2GD3p75cbJbfYgYHf/B6c4vNj+DxIX3YFouT5GPW2KXF8P6pXfXS/r+H9PITL3455G4HAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=098afd1001c41b18ae0baaa14609bae2"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=f88afd1001c41b18ae0baaa14609ba2d^sys_idNOT IN498afd1001c41b18ae0baaa14609badf"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">5c487d5c01441b18ae0baaa14609bacc</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Bell Flash - NETS Submission">f88afd1001c41b18ae0baaa14609ba2d</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:57:13</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>498afd1001c41b18ae0baaa14609badf</sys_id>
+        <sys_mod_count>69</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:53</sys_updated_on>
+        <ui_id>85f89f60-154f-432d-8f5a-0f654ed5c7f3</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Vy27bMBD8lYJn29CL8uMWOAgQIG2AJsilDYQVHzZRSlRFKokq+N+7lGQ7SFwkba69iUPucmY0K3XENK5qnL01Z9aqTUlW3+4nRJUew+eOKE5WhExICYXAJ2ZKrpwyJUIPoBuPdV1CU7qYz8OpTKmYJlEkpss0jKbRYinnNOdRINOZbRgT1u5235sgiHmAHbiylYb27sON2FZpXouRfgU1snWiJqvuxVYvZwlU0jCgLI7SOAqCaJGEeRrnYcRjEEmKDTXkQuPR9TO9JyxwbeUh62pVbsb11Vh6swdNzT2VKJgQ8eREyQWSkKCtmJACSg7O1C1ZubpBoBbAr0vdHk5sVemGV1DAk1W/hO8UBP6kFKiLiWH3sMxGVwdYnoMDpNIw19TjUbY1Ch0cHOFCQqPd+jk2HLiuepV9iYNc76uNboryy2AGOTTYv0REGoskROWVeu6jEHmzNY9f9ywvVNm7Mm5qw0AfVuDQu7xxnk9HhBYFNsoKqCp0NKtq86D6YuRSzDYaFzOpzSNe6jM8A+aJz9BYmF0gft7Dd1Arr+IztsFizILNLKtVtdfWX052E2Jbu9Zg7VEjmpv9bDzDQfGoLRvs8SV9ozO8+EGMMnaTjnhWV2aj2GVpHaDsm9Ze+gguqMRIp0FIE5nEEV9ICphtmghO2VzGZIyqDECGSxaejirEJ2KZ9cBxPF/PGXl7RN5x76sR+TQk/8+M/mZawjemZUTeNS6U/p+WD0+Lp5mDVSzr/w7Yzn+w/nFcRtMvlND8ZIROzdO9z/TA6vA2mLJYduuxy/1Py2+0GDk/dUfo0dQ/vOwjtvsNoPYejP4GAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_variable_f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_f88afd1001c41b18ae0baaa14609ba2d</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:52</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>545a08df7c38db90df49377503e692dc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:52</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_f88afd1001c41b18ae0baaa14609ba2d</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:52</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>d05a08df7c38db90df49377503e692d2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:52</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_f88afd1001c41b18ae0baaa14609ba2d"/>
+    <sys_hub_flow action="UPDATE">
+        <sys_id>6b93182624934252b50b55ce72665d4e</sys_id>
+        <latest_snapshot>f88afd1001c41b18ae0baaa14609ba2d</latest_snapshot>
+        <compiler_build>glide-australia-02-11-2026__patch6mw45-10-29-2026_11-03-2026_2134.zip</compiler_build>
+        <version_record/>
+    </sys_hub_flow>
+    <sys_flow_trigger_plan action="delete_multiple" query="plan_id=6b93182624934252b50b55ce72665d4e^sys_idNOT INd98afd1001c41b18ae0baaa14609baf3"/>
+    <sys_flow_trigger_plan action="INSERT_OR_UPDATE">
+        <binding_strategy>com.snc.process_flow.engine.binding.OncePerRecord</binding_strategy>
+        <plan>{"@class":"com.snc.process_flow.engine.serialization.plan_data.ChunkingPlanData","chunk_data":{"table":"sys_flow_trigger_plan","id":"d98afd1001c41b18ae0baaa14609baf3","name":"plan","plan_signature":null},"plan_data":"CHUNKING_PLAN"}</plan>
+        <plan_id>6b93182624934252b50b55ce72665d4e</plan_id>
+        <snapshot>f88afd1001c41b18ae0baaa14609ba2d</snapshot>
+        <sys_class_name>sys_flow_trigger_plan</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:57:13</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>d98afd1001c41b18ae0baaa14609baf3</sys_id>
+        <sys_mod_count>30</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:54</sys_updated_on>
+        <trigger display_value="">b85a88df7c38db90df49377503e69200</trigger>
+    </sys_flow_trigger_plan>
+    <sys_flow_subflow_plan action="delete_multiple" query="plan_id=6b93182624934252b50b55ce72665d4e"/>
+</record_update>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_column">
+  <sp_column action="DELETE" apply_defaults="true">
+    <sys_id>8c2144fa2de60f900e2b1115792e1686</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sp_column_8c2144fa2de60f900e2b1115792e1686</sys_update_name>
+    <class_name/>
+    <order>1</order>
+    <semantic_tag/>
+    <size>12</size>
+    <size_lg/>
+    <size_sm/>
+    <size_xs/>
+    <sp_row>88218c762de60f900e2b1115792e16fa</sp_row>
+  </sp_column>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sp_column_8c2144fa2de60f900e2b1115792e1686</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_column">
+  <sp_column action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>8c2144fa2de60f900e2b1115792e1686</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sp_column_8c2144fa2de60f900e2b1115792e1686</sys_update_name>
+    <class_name/>
+    <order>1</order>
+    <semantic_tag/>
+    <size>12</size>
+    <size_lg/>
+    <size_sm/>
+    <size_xs/>
+    <sp_row>88218c762de60f900e2b1115792e16fa</sp_row>
+  </sp_column>
+</record_update>]]></payload>
+        <payload_hash>84347112</payload_hash>
+        <record_name>1</record_name>
+        <reverted_from/>
+        <source>eb15e424358b0758df49cd0e087740a7</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-28 08:19:50</sys_created_on>
+        <sys_id>54256824358b0758df49cd0e08774003</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a047742afe0000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-28 08:19:50</sys_updated_on>
+        <type>Column</type>
+        <update_guid>10256824a98b0758cdc2afd1a2ef5503</update_guid>
+        <update_guid_history>10256824a98b0758cdc2afd1a2ef5503:0,ea1e94640cc70758f693b7d8e72b221d:0,002144fa13e60f907419881aa61adf8a:-584857767</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="Record deleted 2026-09-11 04:12:31">51b96ccdd5dbcb50df495429bf8bb756</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>abhishek.pandey_local</sys_created_by>
+        <sys_created_on>2026-09-11 08:12:31</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sp_column">sp_column</sys_db_object>
+        <sys_id>920d737f993e47409e248a5d85fe9000</sys_id>
+        <sys_metadata>8c2144fa2de60f900e2b1115792e1686</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>1</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sp_column_8c2144fa2de60f900e2b1115792e1686</sys_update_name>
+        <sys_update_version display_value="sp_column_8c2144fa2de60f900e2b1115792e1686">54256824358b0758df49cd0e08774003</sys_update_version>
+        <sys_updated_by>abhishek.pandey_local</sys_updated_by>
+        <sys_updated_on>2026-09-11 08:12:31</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

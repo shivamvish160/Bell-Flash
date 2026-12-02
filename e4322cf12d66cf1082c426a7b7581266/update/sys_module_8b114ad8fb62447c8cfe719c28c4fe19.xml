@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[/**
+ * Flow Designer SCRIPT STEP for the "Enrich Bell Flash Incident"
+ * custom action.
+ *
+ * Deliberately thin glue: every mapping decision, variable-pool read
+ * and payload write lives in the FlashPromotion script include, so
+ * payload knowledge is not scattered across flow steps.
+ *
+ * The step runs inside a flow whose Run As is System User, which is
+ * the entire reason the flow exists -- a record producer inserts in
+ * the submitting user's session, and that session cannot reliably
+ * write to an incident AFTER the insert (journals such as
+ * work_notes, plus restricted fields), so the elevation has to come
+ * from the flow.
+ *
+ * inputs.incident_record   the incident created by the General or
+ *                          NETS record producer (whole-record
+ *                          reference; FlashPromotion normalises it
+ *                          to a sys_id)
+ * outputs.success          '1' when the incident was enriched or was
+ *                          intentionally skipped, '0' on failure
+ * outputs.incident_id      sys_id of the incident ('' when unknown)
+ * outputs.incident_number  number of the incident ('' when unknown)
+ * outputs.message          human-readable outcome, surfaced in the flow log
+ */
+;(function execute(inputs, outputs) {
+    var result = null
+
+    try {
+        result = new FlashPromotion().enrich(inputs.incident_record)
+    } catch (e) {
+        gs.error('[FlashPromotion step] unexpected failure: ' + e)
+        result = {
+            success: false,
+            incident: '',
+            number: '',
+            message: 'Unexpected failure: ' + e,
+        }
+    }
+
+    outputs.success = result.success ? '1' : '0'
+    outputs.incident_id = result.incident || ''
+    outputs.incident_number = result.number || ''
+    outputs.message = result.message || ''
+})(inputs, outputs)
+]]></content>
+        <external_source>false</external_source>
+        <path>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/actions/flash-promote-step.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:50</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8b114ad8fb62447c8cfe719c28c4fe19</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/actions/flash-promote-step.js</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_module_8b114ad8fb62447c8cfe719c28c4fe19</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:50</sys_updated_on>
+    </sys_module>
+</record_update>

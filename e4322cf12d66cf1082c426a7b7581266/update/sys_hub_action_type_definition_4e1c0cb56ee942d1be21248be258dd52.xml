@@ -1,0 +1,3069 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_action_type_definition">
+    <sys_hub_action_type_definition action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <action_status/>
+        <action_template/>
+        <active>true</active>
+        <annotation/>
+        <attributes>{}</attributes>
+        <authored_on_release_version>-1</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category display_value="">bell_flash</category>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Writes the System-User half of the Bell Flash storage map onto an incident created by the General or NETS record producer: group_list, work_notes, comments, cause, impact + urgency and the business_impact JSON payload, via the FlashPromotion script include. Enriches the incident IN PLACE -- there is no staging row and no promotion. Must be invoked from a flow whose Run As is System User.</description>
+        <flow_priority/>
+        <ih_action>false</ih_action>
+        <internal_name>promote_flash_to_incident</internal_name>
+        <label_cache>[{"name":"{{action.incident_record}}","label":"action➛Flash incident","type":"action","ref":"incident","reference_display":"Flash incident","base_type":"reference","parent_table_name":"","column_name":"","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].__step_status__}}","label":"step➛Run FlashPromotion.enrich()➛Step Status","type":"step","ref":"","reference_display":"","base_type":"object","parent_table_name":"","column_name":"","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].incident_id}}","label":"step➛Run FlashPromotion.enrich()➛Incident Id","type":"step","ref":"","reference_display":"Incident Id","base_type":"string","parent_table_name":"","column_name":"incident_id","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].incident_number}}","label":"step➛Run FlashPromotion.enrich()➛Incident Number","type":"step","ref":"","reference_display":"Incident Number","base_type":"string","parent_table_name":"","column_name":"incident_number","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].message}}","label":"step➛Run FlashPromotion.enrich()➛Message","type":"step","ref":"","reference_display":"Message","base_type":"string","parent_table_name":"","column_name":"message","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].success}}","label":"step➛Run FlashPromotion.enrich()➛Success","type":"step","ref":"","reference_display":"Success","base_type":"string","parent_table_name":"","column_name":"success","choices":null,"attributes":{}}]</label_cache>
+        <master_snapshot>cc7a06809d4c9754ca325ac799668cd3</master_snapshot>
+        <master_snapshot_digest/>
+        <name>Enrich Bell Flash Incident</name>
+        <natlang/>
+        <outputs/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <state>published</state>
+        <sys_class_name>sys_hub_action_type_definition</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>4e1c0cb56ee942d1be21248be258dd52</sys_id>
+        <sys_mod_count>86</sys_mod_count>
+        <sys_name>Enrich Bell Flash Incident</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_hub_action_type_definition_4e1c0cb56ee942d1be21248be258dd52</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:32</sys_updated_on>
+        <system_level>false</system_level>
+        <type/>
+    </sys_hub_action_type_definition>
+    <sys_variable_value action="delete_multiple" query="document_key=4e1c0cb56ee942d1be21248be258dd52"/>
+    <sys_element_mapping action="delete_multiple" query="id=4e1c0cb56ee942d1be21248be258dd52"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>incident_id</field>
+        <id>4e1c0cb56ee942d1be21248be258dd52</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_id>e437669cf8d34f86ae975ced79864199</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <table>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</table>
+        <value>{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].incident_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>incident_number</field>
+        <id>4e1c0cb56ee942d1be21248be258dd52</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_id>7bd1b1942657482eadf684c112c0d03c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <table>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</table>
+        <value>{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].incident_number}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>message</field>
+        <id>4e1c0cb56ee942d1be21248be258dd52</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_id>05e82d8f7ad948bfbd3f39b62ce09a28</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <table>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</table>
+        <value>{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].message}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>success</field>
+        <id>4e1c0cb56ee942d1be21248be258dd52</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_id>12e3d6c10c504085aff3136949c9fa32</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <table>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</table>
+        <value>{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].success}}</value>
+    </sys_element_mapping>
+    <sys_hub_step_instance action="delete_multiple" query="action=4e1c0cb56ee942d1be21248be258dd52^sys_idNOT IN5b2835f33386496d8e467d74d31d45ab"/>
+    <sys_hub_step_instance action="INSERT_OR_UPDATE">
+        <action display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</action>
+        <cid>5b2835f3-3386-496d-8e46-7d74d31d45ab</cid>
+        <error_handling_type>2</error_handling_type>
+        <extended_inputs/>
+        <extended_inputs/>
+        <extended_outputs/>
+        <icon/>
+        <inputs/>
+        <label>Run FlashPromotion.enrich()</label>
+        <order>1</order>
+        <outputs/>
+        <section/>
+        <step_type display_value="Script">106afb6647032200b4fad7527c9a71e7</step_type>
+        <sys_class_name>sys_hub_step_instance</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>5b2835f33386496d8e467d74d31d45ab</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_hub_step_instance_5b2835f33386496d8e467d74d31d45ab</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+    </sys_hub_step_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=5b2835f33386496d8e467d74d31d45ab"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_step_instance</document>
+        <document_key>5b2835f33386496d8e467d74d31d45ab</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_id>bd66b7f463b84e4ca4e43406c9a80039</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <value>instance</value>
+        <variable display_value="Required Runtime">74315b04b3201300176b051a16a8dc2b</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_step_instance</document>
+        <document_key>5b2835f33386496d8e467d74d31d45ab</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_id>50a72d8e16aa46fd8176f634bd27545e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <value>/**
+ * Flow Designer SCRIPT STEP for the "Enrich Bell Flash Incident"
+ * custom action.
+ *
+ * Deliberately thin glue: every mapping decision, variable-pool read
+ * and payload write lives in the FlashPromotion script include, so
+ * payload knowledge is not scattered across flow steps.
+ *
+ * The step runs inside a flow whose Run As is System User, which is
+ * the entire reason the flow exists -- a record producer inserts in
+ * the submitting user's session, and that session cannot reliably
+ * write to an incident AFTER the insert (journals such as
+ * work_notes, plus restricted fields), so the elevation has to come
+ * from the flow.
+ *
+ * inputs.incident_record   the incident created by the General or
+ *                          NETS record producer (whole-record
+ *                          reference; FlashPromotion normalises it
+ *                          to a sys_id)
+ * outputs.success          '1' when the incident was enriched or was
+ *                          intentionally skipped, '0' on failure
+ * outputs.incident_id      sys_id of the incident ('' when unknown)
+ * outputs.incident_number  number of the incident ('' when unknown)
+ * outputs.message          human-readable outcome, surfaced in the flow log
+ */
+;(function execute(inputs, outputs) {
+    var result = null
+
+    try {
+        result = new FlashPromotion().enrich(inputs.incident_record)
+    } catch (e) {
+        gs.error('[FlashPromotion step] unexpected failure: ' + e)
+        result = {
+            success: false,
+            incident: '',
+            number: '',
+            message: 'Unexpected failure: ' + e,
+        }
+    }
+
+    outputs.success = result.success ? '1' : '0'
+    outputs.incident_id = result.incident || ''
+    outputs.incident_number = result.number || ''
+    outputs.message = result.message || ''
+})(inputs, outputs)
+</value>
+        <variable display_value="Script">71aa7f6647032200b4fad7527c9a719b</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=5b2835f33386496d8e467d74d31d45ab"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>incident_record</field>
+        <id>5b2835f33386496d8e467d74d31d45ab</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:00</sys_created_on>
+        <sys_id>419d39dc0fe048988943e84e4292d8b2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:00</sys_updated_on>
+        <table>var__m_sys_hub_step_ext_input_5b2835f33386496d8e467d74d31d45ab</table>
+        <value>{{action.incident_record}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_sys_hub_step_ext_output_5b2835f33386496d8e467d74d31d45ab^id=5b2835f33386496d8e467d74d31d45ab"/>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_sys_flow_step_definition_input_106afb6647032200b4fad7527c9a71e7^id=5b2835f33386496d8e467d74d31d45ab"/>
+    <sys_hub_step_ext_input action="delete_multiple" query="model=5b2835f33386496d8e467d74d31d45ab^sys_idNOT INdfd47bf964c84fe08d2e84948bb798dc"/>
+    <sys_hub_step_ext_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_record</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Flash incident</label>
+        <mandatory>false</mandatory>
+        <max_length/>
+        <model display_value="Run FlashPromotion.enrich()">5b2835f33386496d8e467d74d31d45ab</model>
+        <model_id>5b2835f33386496d8e467d74d31d45ab</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_input_5b2835f33386496d8e467d74d31d45ab</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:00</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>dfd47bf964c84fe08d2e84948bb798dc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:00</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_input>
+    <sys_hub_step_ext_output action="delete_multiple" query="model=5b2835f33386496d8e467d74d31d45ab^sys_idNOT IN08cf1692a33f4f778f60f4d3c331c760,281c8df4974f4e9698c88541b69a952f,39f606f70edb45829702665752e72b37,dfa1c86152074441991c9ccaf2ac4396"/>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value>0</default_value>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>success</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Success</label>
+        <mandatory>false</mandatory>
+        <max_length>1</max_length>
+        <model display_value="Run FlashPromotion.enrich()">5b2835f33386496d8e467d74d31d45ab</model>
+        <model_id>5b2835f33386496d8e467d74d31d45ab</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_5b2835f33386496d8e467d74d31d45ab</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>08cf1692a33f4f778f60f4d3c331c760</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_number</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Incident number</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Run FlashPromotion.enrich()">5b2835f33386496d8e467d74d31d45ab</model>
+        <model_id>5b2835f33386496d8e467d74d31d45ab</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_5b2835f33386496d8e467d74d31d45ab</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>281c8df4974f4e9698c88541b69a952f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>message</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Outcome message</label>
+        <mandatory>false</mandatory>
+        <max_length>1000</max_length>
+        <model display_value="Run FlashPromotion.enrich()">5b2835f33386496d8e467d74d31d45ab</model>
+        <model_id>5b2835f33386496d8e467d74d31d45ab</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_5b2835f33386496d8e467d74d31d45ab</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>39f606f70edb45829702665752e72b37</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_id</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Incident sys_id</label>
+        <mandatory>false</mandatory>
+        <max_length>32</max_length>
+        <model display_value="Run FlashPromotion.enrich()">5b2835f33386496d8e467d74d31d45ab</model>
+        <model_id>5b2835f33386496d8e467d74d31d45ab</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_5b2835f33386496d8e467d74d31d45ab</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:48</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>dfa1c86152074441991c9ccaf2ac4396</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:48</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=5b2835f33386496d8e467d74d31d45ab"/>
+    <sys_hub_action_input action="delete_multiple" query="model=4e1c0cb56ee942d1be21248be258dd52^sys_idNOT IN9bcb645776364b6e8090442d6b107f20"/>
+    <sys_hub_action_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes/>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_record</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint>The incident created by the General or NETS Bell Flash record producer.</hint>
+        <internal_type display_value="Reference">reference</internal_type>
+        <label>Flash incident</label>
+        <mandatory>true</mandatory>
+        <max_length>32</max_length>
+        <model display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</model>
+        <model_id>4e1c0cb56ee942d1be21248be258dd52</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_input_4e1c0cb56ee942d1be21248be258dd52</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference display_value="Incident" name="incident">incident</reference>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:01</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>9bcb645776364b6e8090442d6b107f20</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:01</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=9bcb645776364b6e8090442d6b107f20"/>
+    <sys_hub_action_output action="delete_multiple" query="model=4e1c0cb56ee942d1be21248be258dd52^sys_idNOT IN2ba7e95ae95e4712907a0f920216ebbb,2f885bbe79494b1c905d5bb4c5dc4209,af296135f168494c9e82ebcc25b16407,c845546c46de490e82da40da486a8ca0,f285ec55dfff4fe6a61ceb8b14c19787,fcf8fb8c1fd246db8b30978bc94e216d"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-success</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>success</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint>1 when an incident was created or the row was intentionally skipped, 0 on failure.</hint>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Success</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</model>
+        <model_id>4e1c0cb56ee942d1be21248be258dd52</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>2ba7e95ae95e4712907a0f920216ebbb</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=2ba7e95ae95e4712907a0f920216ebbb"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=2ba7e95ae95e4712907a0f920216ebbb"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,action_error_output=true,uiType=boolean,uiTypeLabel=True/False,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-action-error,visible_in_ui=false</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value>true</default_value>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>__dont_treat_as_error__</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="">boolean</internal_type>
+        <label>Don't Treat as Error</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</model>
+        <model_id>4e1c0cb56ee942d1be21248be258dd52</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <next_element/>
+        <order>2</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>2f885bbe79494b1c905d5bb4c5dc4209</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=2f885bbe79494b1c905d5bb4c5dc4209"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=2f885bbe79494b1c905d5bb4c5dc4209"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-incident_id</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_id</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Incident sys_id</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</model>
+        <model_id>4e1c0cb56ee942d1be21248be258dd52</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <next_element/>
+        <order>2</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>af296135f168494c9e82ebcc25b16407</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=af296135f168494c9e82ebcc25b16407"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=af296135f168494c9e82ebcc25b16407"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-message</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>message</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Outcome message</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</model>
+        <model_id>4e1c0cb56ee942d1be21248be258dd52</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <next_element/>
+        <order>4</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>c845546c46de490e82da40da486a8ca0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=c845546c46de490e82da40da486a8ca0"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=c845546c46de490e82da40da486a8ca0"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,action_error_output=true,uiType=object,uiTypeLabel=Object,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-action-status,co_type_name=FDACTIONSTATUS</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>__action_status__</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Action Status</label>
+        <mandatory>false</mandatory>
+        <max_length>65000</max_length>
+        <model display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</model>
+        <model_id>4e1c0cb56ee942d1be21248be258dd52</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f285ec55dfff4fe6a61ceb8b14c19787</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=f285ec55dfff4fe6a61ceb8b14c19787"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=f285ec55dfff4fe6a61ceb8b14c19787"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-incident_number</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_number</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Incident number</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</model>
+        <model_id>4e1c0cb56ee942d1be21248be258dd52</model_id>
+        <model_table>sys_hub_action_type_definition</model_table>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <next_element/>
+        <order>3</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>fcf8fb8c1fd246db8b30978bc94e216d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=fcf8fb8c1fd246db8b30978bc94e216d"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=fcf8fb8c1fd246db8b30978bc94e216d"/>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=4e1c0cb56ee942d1be21248be258dd52"/>
+    <sys_hub_action_status_metadata action="delete_multiple" query="action_type_id=4e1c0cb56ee942d1be21248be258dd52"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>incident_record</element>
+        <help/>
+        <hint>The incident created by the General or NETS Bell Flash record producer.</hint>
+        <label>Flash incident</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_input_4e1c0cb56ee942d1be21248be258dd52</name>
+        <plural>Flash incidents</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:02</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>b1f82a49258d4bfb9297e5d24b7cc48a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Flash incident</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_input_4e1c0cb56ee942d1be21248be258dd52_incident_record_en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:02</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_action_input_4e1c0cb56ee942d1be21248be258dd52"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>__action_status__</element>
+        <help/>
+        <hint/>
+        <label>Action Status</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <plural>Action Status</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>2fd9501430e849eaa6447d12a0581ce4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Action Status</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52___action_status___en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>incident_number</element>
+        <help/>
+        <hint/>
+        <label>Incident number</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <plural>Incident numbers</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3ba15a007c03402d880ff7530845d099</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Incident number</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52_incident_number_en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>message</element>
+        <help/>
+        <hint/>
+        <label>Outcome message</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <plural>Outcome messages</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3f8c60ee6ad8478b9929e9bf8954a6b1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Outcome message</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52_message_en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>success</element>
+        <help/>
+        <hint>1 when an incident was created or the row was intentionally skipped, 0 on failure.</hint>
+        <label>Success</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <plural>Success</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>56ce5cb34bf0478d974bcc28873b18df</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Success</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52_success_en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>incident_id</element>
+        <help/>
+        <hint/>
+        <label>Incident sys_id</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <plural>Incident sys_ids</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>e8099fe414e64cc7afbaf4f0512a0447</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Incident sys_id</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52_incident_id_en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>__dont_treat_as_error__</element>
+        <help/>
+        <hint/>
+        <label>Don't Treat as Error</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52</name>
+        <plural>Don't Treat as Errors</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f0830ddad25d40d8a6bfbd1b2fb332a5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Don't Treat as Error</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_documentation_var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52___dont_treat_as_error___en</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:49</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_action_output_4e1c0cb56ee942d1be21248be258dd52"/>
+    <sys_hub_action_plan action="delete_multiple" query="action_id=4e1c0cb56ee942d1be21248be258dd52^sys_idNOT IN787a86809d4c9754ca325ac799668c36"/>
+    <sys_hub_action_plan action="INSERT_OR_UPDATE">
+        <action_id display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</action_id>
+        <plan>{"@class":"com.snc.process_flow.engine.serialization.plan_data.ChunkingPlanData","chunk_data":{"table":"sys_hub_action_plan","id":"787a86809d4c9754ca325ac799668c36","name":"plan","plan_signature":null},"plan_data":"CHUNKING_PLAN"}</plan>
+        <snapshot>9f3a0c9f7c38db90df49377503e692b5</snapshot>
+        <sys_class_name>sys_hub_action_plan</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:21</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>787a86809d4c9754ca325ac799668c36</sys_id>
+        <sys_mod_count>42</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:32</sys_updated_on>
+    </sys_hub_action_plan>
+    <sys_hub_action_type_snapshot action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <action_status/>
+        <action_template/>
+        <annotation/>
+        <attributes>{}</attributes>
+        <authored_on_release_version>-1</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category display_value="">bell_flash</category>
+        <copied_from/>
+        <copied_from_name/>
+        <description>Writes the System-User half of the Bell Flash storage map onto an incident created by the General or NETS record producer: group_list, work_notes, comments, cause, impact + urgency and the business_impact JSON payload, via the FlashPromotion script include. Enriches the incident IN PLACE -- there is no staging row and no promotion. Must be invoked from a flow whose Run As is System User.</description>
+        <flow_priority/>
+        <internal_name>promote_flash_to_incident</internal_name>
+        <label_cache>[{"name":"{{action.incident_record}}","label":"action➛Flash incident","type":"action","ref":"incident","reference_display":"Flash incident","base_type":"reference","parent_table_name":"","column_name":"","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].__step_status__}}","label":"step➛Run FlashPromotion.enrich()➛Step Status","type":"step","ref":"","reference_display":"","base_type":"object","parent_table_name":"","column_name":"","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].incident_id}}","label":"step➛Run FlashPromotion.enrich()➛Incident Id","type":"step","ref":"","reference_display":"Incident Id","base_type":"string","parent_table_name":"","column_name":"incident_id","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].incident_number}}","label":"step➛Run FlashPromotion.enrich()➛Incident Number","type":"step","ref":"","reference_display":"Incident Number","base_type":"string","parent_table_name":"","column_name":"incident_number","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].message}}","label":"step➛Run FlashPromotion.enrich()➛Message","type":"step","ref":"","reference_display":"Message","base_type":"string","parent_table_name":"","column_name":"message","choices":null,"attributes":{}},{"name":"{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].success}}","label":"step➛Run FlashPromotion.enrich()➛Success","type":"step","ref":"","reference_display":"Success","base_type":"string","parent_table_name":"","column_name":"success","choices":null,"attributes":{}}]</label_cache>
+        <master>true</master>
+        <name>Enrich Bell Flash Incident</name>
+        <natlang/>
+        <outputs/>
+        <outputs/>
+        <parent_action display_value="Enrich Bell Flash Incident">4e1c0cb56ee942d1be21248be258dd52</parent_action>
+        <sys_class_name>sys_hub_action_type_snapshot</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:18</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_id>cc7a06809d4c9754ca325ac799668cd3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:28:18</sys_updated_on>
+        <system_level>false</system_level>
+        <type/>
+    </sys_hub_action_type_snapshot>
+    <sys_variable_value action="delete_multiple" query="document_key=cc7a06809d4c9754ca325ac799668cd3"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_type_snapshot</document>
+        <document_key>cc7a06809d4c9754ca325ac799668cd3</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:31</sys_created_on>
+        <sys_id>d33a0c9f7c38db90df49377503e692b3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:31</sys_updated_on>
+        <value>{"version":"1.0","complexObjectSchema":{"FlowDesigner:FDACTIONSTATUS":{"code":"Integer","code.$field_facets":{"SimpleMapFacet":"{\"uiTypeLabel\":\"Integer\",\"read_only\":\"false\",\"hint\":\"\",\"uiType\":\"integer\",\"default_value\":\"\",\"label\":\"Code\",\"action_error_output\":\"true\",\"mandatory\":\"false\",\"order\":\"1\",\"max_length\":\"40\"}"},"message":"String","message.$field_facets":{"SimpleMapFacet":"{\"uiTypeLabel\":\"String\",\"read_only\":\"false\",\"hint\":\"\",\"uiType\":\"string\",\"default_value\":\"\",\"label\":\"Message\",\"action_error_output\":\"true\",\"mandatory\":\"false\",\"order\":\"2\",\"max_length\":\"4000\"}"}},"FlowDesigner:FDACTIONSTATUS.$type_facets":{"SimpleMapFacet":"{\"default_value\":\"\",\"label\":\"Action Status\",\"action_error_output\":\"true\",\"mandatory\":\"false\",\"uiUniqueId\":\"794bc342-9c9d-444b-a3f2-dd4b6a5a0173\",\"uiTypeLabel\":\"Object\",\"co_type_name\":\"FDACTIONSTATUS\",\"element_mapping_provider\":\"com.glide.flow_design.action.data.FlowDesignVariableMapper\",\"read_only\":\"false\",\"hint\":null,\"uiType\":\"object\",\"order\":\"1\",\"max_length\":\"65000\"}"}},"complexObject":{"code":{"$cv":{"$c":"java.lang.String","$v":""}},"message":{"$cv":{"$c":"java.lang.String","$v":""}}},"serializationFormat":"JSON"}</value>
+        <variable display_value="Action Status">a47a46809d4c9754ca325ac799668cce</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=cc7a06809d4c9754ca325ac799668cd3"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>incident_id</field>
+        <id>cc7a06809d4c9754ca325ac799668cd3</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 20:30:41</sys_created_on>
+        <sys_id>bdb89e409dc0d754ca325ac799668c9a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 20:30:41</sys_updated_on>
+        <table>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</table>
+        <value>{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].incident_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>incident_number</field>
+        <id>cc7a06809d4c9754ca325ac799668cd3</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 20:30:41</sys_created_on>
+        <sys_id>b9b89e409dc0d754ca325ac799668c9b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 20:30:41</sys_updated_on>
+        <table>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</table>
+        <value>{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].incident_number}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>message</field>
+        <id>cc7a06809d4c9754ca325ac799668cd3</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 20:30:41</sys_created_on>
+        <sys_id>35b89e409dc0d754ca325ac799668c9b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 20:30:41</sys_updated_on>
+        <table>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</table>
+        <value>{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].message}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>success</field>
+        <id>cc7a06809d4c9754ca325ac799668cd3</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 20:30:41</sys_created_on>
+        <sys_id>31b89e409dc0d754ca325ac799668c9c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 20:30:41</sys_updated_on>
+        <table>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</table>
+        <value>{{step[5b2835f3-3386-496d-8e46-7d74d31d45ab].success}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>__action_status__</field>
+        <id>cc7a06809d4c9754ca325ac799668cd3</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 20:30:41</sys_created_on>
+        <sys_id>b5b89e409dc0d754ca325ac799668c9c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 20:30:41</sys_updated_on>
+        <table>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_step_instance action="delete_multiple" query="action=cc7a06809d4c9754ca325ac799668cd3^sys_idNOT INe63ac89f7c38db90df49377503e69297"/>
+    <sys_hub_step_instance action="INSERT_OR_UPDATE">
+        <action display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</action>
+        <cid>5b2835f3-3386-496d-8e46-7d74d31d45ab</cid>
+        <error_handling_type>2</error_handling_type>
+        <extended_inputs/>
+        <extended_inputs/>
+        <extended_outputs/>
+        <icon/>
+        <inputs/>
+        <label>Run FlashPromotion.enrich()</label>
+        <order>1</order>
+        <outputs/>
+        <section/>
+        <step_type display_value="Script">106afb6647032200b4fad7527c9a71e7</step_type>
+        <sys_class_name>sys_hub_step_instance</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>e63ac89f7c38db90df49377503e69297</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:30</sys_updated_on>
+    </sys_hub_step_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=e63ac89f7c38db90df49377503e69297"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_step_instance</document>
+        <document_key>e63ac89f7c38db90df49377503e69297</document_key>
+        <order>600</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:30</sys_created_on>
+        <sys_id>433a0c9f7c38db90df49377503e69244</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:30</sys_updated_on>
+        <value>/**
+ * Flow Designer SCRIPT STEP for the "Enrich Bell Flash Incident"
+ * custom action.
+ *
+ * Deliberately thin glue: every mapping decision, variable-pool read
+ * and payload write lives in the FlashPromotion script include, so
+ * payload knowledge is not scattered across flow steps.
+ *
+ * The step runs inside a flow whose Run As is System User, which is
+ * the entire reason the flow exists -- a record producer inserts in
+ * the submitting user's session, and that session cannot reliably
+ * write to an incident AFTER the insert (journals such as
+ * work_notes, plus restricted fields), so the elevation has to come
+ * from the flow.
+ *
+ * inputs.incident_record   the incident created by the General or
+ *                          NETS record producer (whole-record
+ *                          reference; FlashPromotion normalises it
+ *                          to a sys_id)
+ * outputs.success          '1' when the incident was enriched or was
+ *                          intentionally skipped, '0' on failure
+ * outputs.incident_id      sys_id of the incident ('' when unknown)
+ * outputs.incident_number  number of the incident ('' when unknown)
+ * outputs.message          human-readable outcome, surfaced in the flow log
+ */
+;(function execute(inputs, outputs) {
+    var result = null
+
+    try {
+        result = new FlashPromotion().enrich(inputs.incident_record)
+    } catch (e) {
+        gs.error('[FlashPromotion step] unexpected failure: ' + e)
+        result = {
+            success: false,
+            incident: '',
+            number: '',
+            message: 'Unexpected failure: ' + e,
+        }
+    }
+
+    outputs.success = result.success ? '1' : '0'
+    outputs.incident_id = result.incident || ''
+    outputs.incident_number = result.number || ''
+    outputs.message = result.message || ''
+})(inputs, outputs)
+</value>
+        <variable display_value="Script">71aa7f6647032200b4fad7527c9a719b</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=e63ac89f7c38db90df49377503e69297"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>incident_record</field>
+        <id>e63ac89f7c38db90df49377503e69297</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:30</sys_created_on>
+        <sys_id>c73a0c9f7c38db90df49377503e69245</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:30</sys_updated_on>
+        <table>var__m_sys_hub_step_ext_input_e63ac89f7c38db90df49377503e69297</table>
+        <value>{{action.incident_record}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>script</field>
+        <id>e63ac89f7c38db90df49377503e69297</id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:30</sys_created_on>
+        <sys_id>7a3a0c9f7c38db90df49377503e69243</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:30</sys_updated_on>
+        <table>var__m_sys_flow_step_definition_input_106afb6647032200b4fad7527c9a71e7</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_sys_hub_step_ext_output_e63ac89f7c38db90df49377503e69297^id=e63ac89f7c38db90df49377503e69297"/>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_sys_flow_step_definition_input_106afb6647032200b4fad7527c9a71e7^id=e63ac89f7c38db90df49377503e69297"/>
+    <sys_hub_step_ext_input action="delete_multiple" query="model=e63ac89f7c38db90df49377503e69297^sys_idNOT IN6a3ac89f7c38db90df49377503e6929b"/>
+    <sys_hub_step_ext_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_record</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>incident_record</label>
+        <mandatory>false</mandatory>
+        <max_length>8000</max_length>
+        <model display_value="Run FlashPromotion.enrich()">e63ac89f7c38db90df49377503e69297</model>
+        <model_id>e63ac89f7c38db90df49377503e69297</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_input_e63ac89f7c38db90df49377503e69297</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>6a3ac89f7c38db90df49377503e6929b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:29</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_input>
+    <sys_hub_step_ext_output action="delete_multiple" query="model=e63ac89f7c38db90df49377503e69297^sys_idNOT IN323ac89f7c38db90df49377503e692a4,7e3ac89f7c38db90df49377503e692e8,f23ac89f7c38db90df49377503e692b7,f63ac89f7c38db90df49377503e692bd"/>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_id</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>incident_id</label>
+        <mandatory>false</mandatory>
+        <max_length>32</max_length>
+        <model display_value="Run FlashPromotion.enrich()">e63ac89f7c38db90df49377503e69297</model>
+        <model_id>e63ac89f7c38db90df49377503e69297</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_e63ac89f7c38db90df49377503e69297</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>323ac89f7c38db90df49377503e692a4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:29</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value>0</default_value>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>success</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>success</label>
+        <mandatory>false</mandatory>
+        <max_length>1</max_length>
+        <model display_value="Run FlashPromotion.enrich()">e63ac89f7c38db90df49377503e69297</model>
+        <model_id>e63ac89f7c38db90df49377503e69297</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_e63ac89f7c38db90df49377503e69297</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:30</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>7e3ac89f7c38db90df49377503e692e8</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:30</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>message</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>message</label>
+        <mandatory>false</mandatory>
+        <max_length>1000</max_length>
+        <model display_value="Run FlashPromotion.enrich()">e63ac89f7c38db90df49377503e69297</model>
+        <model_id>e63ac89f7c38db90df49377503e69297</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_e63ac89f7c38db90df49377503e69297</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f23ac89f7c38db90df49377503e692b7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:29</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_step_ext_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=string,uiTypeLabel=String</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_number</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>incident_number</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Run FlashPromotion.enrich()">e63ac89f7c38db90df49377503e69297</model>
+        <model_id>e63ac89f7c38db90df49377503e69297</model_id>
+        <model_table>sys_hub_step_instance</model_table>
+        <name>var__m_sys_hub_step_ext_output_e63ac89f7c38db90df49377503e69297</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_step_ext_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f63ac89f7c38db90df49377503e692bd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:29</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_step_ext_output>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=e63ac89f7c38db90df49377503e69297"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>message</element>
+        <help/>
+        <hint/>
+        <label>message</label>
+        <language>en</language>
+        <name>var__m_sys_hub_step_ext_output_e63ac89f7c38db90df49377503e69297</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>ba3ac89f7c38db90df49377503e692bb</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:29</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>success</element>
+        <help/>
+        <hint/>
+        <label>success</label>
+        <language>en</language>
+        <name>var__m_sys_hub_step_ext_output_e63ac89f7c38db90df49377503e69297</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:30</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f63ac89f7c38db90df49377503e692f0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:30</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>incident_number</element>
+        <help/>
+        <hint/>
+        <label>incident_number</label>
+        <language>en</language>
+        <name>var__m_sys_hub_step_ext_output_e63ac89f7c38db90df49377503e69297</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:30</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>fa3ac89f7c38db90df49377503e692c1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:30</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>incident_id</element>
+        <help/>
+        <hint/>
+        <label>incident_id</label>
+        <language>en</language>
+        <name>var__m_sys_hub_step_ext_output_e63ac89f7c38db90df49377503e69297</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>fe3ac89f7c38db90df49377503e692a8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:29</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_hub_action_input action="delete_multiple" query="model=cc7a06809d4c9754ca325ac799668cd3^sys_idNOT IN0d8cc49ef2db4d508b03431f67873695"/>
+    <sys_hub_action_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=reference</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_record</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint>The incident created by the General or NETS Bell Flash record producer.</hint>
+        <internal_type display_value="Reference">reference</internal_type>
+        <label>Flash incident</label>
+        <mandatory>true</mandatory>
+        <max_length>32</max_length>
+        <model display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</model>
+        <model_id>cc7a06809d4c9754ca325ac799668cd3</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_input_cc7a06809d4c9754ca325ac799668cd3</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference display_value="Incident" name="incident">incident</reference>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_input</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:13:15</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>0d8cc49ef2db4d508b03431f67873695</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:28</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=0d8cc49ef2db4d508b03431f67873695"/>
+    <sys_hub_action_output action="delete_multiple" query="model=cc7a06809d4c9754ca325ac799668cd3^sys_idNOT IN3c7a46809d4c9754ca325ac799668cfa,647a46809d4c9754ca325ac799668cd5,a47a46809d4c9754ca325ac799668cce,a87a46809d4c9754ca325ac799668ce8,ac7a46809d4c9754ca325ac799668cad,fc7a46809d4c9754ca325ac799668cf3"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-message</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>message</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Outcome message</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</model>
+        <model_id>cc7a06809d4c9754ca325ac799668cd3</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <next_element/>
+        <order>4</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:13:16</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3c7a46809d4c9754ca325ac799668cfa</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:31</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=3c7a46809d4c9754ca325ac799668cfa"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=3c7a46809d4c9754ca325ac799668cfa"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-incident_id</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_id</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Incident sys_id</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</model>
+        <model_id>cc7a06809d4c9754ca325ac799668cd3</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <next_element/>
+        <order>2</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:13:16</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>647a46809d4c9754ca325ac799668cd5</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:31</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=647a46809d4c9754ca325ac799668cd5"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=647a46809d4c9754ca325ac799668cd5"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>action_error_output=true,co_type_name=FDACTIONSTATUS,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=object,uiTypeLabel=Object,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-action-status</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>__action_status__</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Action Status</label>
+        <mandatory>false</mandatory>
+        <max_length>65000</max_length>
+        <model display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</model>
+        <model_id>cc7a06809d4c9754ca325ac799668cd3</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:20</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>a47a46809d4c9754ca325ac799668cce</sys_id>
+        <sys_mod_count>46</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:30</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=a47a46809d4c9754ca325ac799668cce"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=a47a46809d4c9754ca325ac799668cce"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>action_error_output=true,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=boolean,uiTypeLabel=True/False,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-action-error,visible_in_ui=false</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value>true</default_value>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>__dont_treat_as_error__</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="">boolean</internal_type>
+        <label>Don't Treat as Error</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</model>
+        <model_id>cc7a06809d4c9754ca325ac799668cd3</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <next_element/>
+        <order>2</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:20</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>a87a46809d4c9754ca325ac799668ce8</sys_id>
+        <sys_mod_count>95</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:31</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=a87a46809d4c9754ca325ac799668ce8"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=a87a46809d4c9754ca325ac799668ce8"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-success</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>success</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint>1 when an incident was created or the row was intentionally skipped, 0 on failure.</hint>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Success</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</model>
+        <model_id>cc7a06809d4c9754ca325ac799668cd3</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <next_element/>
+        <order>1</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:13:16</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>ac7a46809d4c9754ca325ac799668cad</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:30</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=ac7a46809d4c9754ca325ac799668cad"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=ac7a46809d4c9754ca325ac799668cad"/>
+    <sys_hub_action_output action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=string,uiTypeLabel=String,uiUniqueId=4e1c0cb56ee942d1be21248be258dd52-incident_number</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>incident_number</element>
+        <element_prototype/>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_link/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Incident number</label>
+        <mandatory>false</mandatory>
+        <max_length>40</max_length>
+        <model display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</model>
+        <model_id>cc7a06809d4c9754ca325ac799668cd3</model_id>
+        <model_table>sys_hub_action_type_snapshot</model_table>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <next_element/>
+        <order>3</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_action_output</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:13:16</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>fc7a46809d4c9754ca325ac799668cf3</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:31</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_action_output>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=fc7a46809d4c9754ca325ac799668cf3"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=fc7a46809d4c9754ca325ac799668cf3"/>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=cc7a06809d4c9754ca325ac799668cd3"/>
+    <sys_hub_action_status_metadata action="delete_multiple" query="action_type_id=cc7a06809d4c9754ca325ac799668cd3^sys_idNOT INd33a0c9f7c38db90df49377503e692b5"/>
+    <sys_hub_action_status_metadata action="INSERT_OR_UPDATE">
+        <action_type_id display_value="Enrich Bell Flash Incident">cc7a06809d4c9754ca325ac799668cd3</action_type_id>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-01 19:15:32</sys_created_on>
+        <sys_id>d33a0c9f7c38db90df49377503e692b5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 19:15:32</sys_updated_on>
+    </sys_hub_action_status_metadata>
+    <sys_hub_status_condition action="delete_multiple" query="action_status_metadata_id=d33a0c9f7c38db90df49377503e692b5"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>incident_record</element>
+        <help/>
+        <hint>The incident created by the General or NETS Bell Flash record producer.</hint>
+        <label>Flash incident</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_input_cc7a06809d4c9754ca325ac799668cd3</name>
+        <plural>Flash incidents</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:02</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>028c9b85638c4e908a1d5d82a4a57645</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:02</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_action_input_cc7a06809d4c9754ca325ac799668cd3"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>__dont_treat_as_error__</element>
+        <help/>
+        <hint/>
+        <label>Don't Treat as Error</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <plural>Don't Treat as Errors</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:20</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>307a46809d4c9754ca325ac799668cf2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:28:20</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>message</element>
+        <help/>
+        <hint/>
+        <label>Outcome message</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <plural>Outcome messages</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:21</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>307a86809d4c9754ca325ac799668c0c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:28:21</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>incident_number</element>
+        <help/>
+        <hint/>
+        <label>Incident number</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <plural>Incident numbers</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:20</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>7c7a46809d4c9754ca325ac799668cf8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:28:20</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>__action_status__</element>
+        <help/>
+        <hint/>
+        <label>Action Status</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <plural>Action Status</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:20</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>a47a46809d4c9754ca325ac799668cd3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:28:20</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>success</element>
+        <help/>
+        <hint>1 when an incident was created or the row was intentionally skipped, 0 on failure.</hint>
+        <label>Success</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <plural>Success</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:20</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>e47a46809d4c9754ca325ac799668ccc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:28:20</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>incident_id</element>
+        <help/>
+        <hint/>
+        <label>Incident sys_id</label>
+        <language>en</language>
+        <name>var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3</name>
+        <plural>Incident sys_ids</plural>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:20</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>e87a46809d4c9754ca325ac799668ce6</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:28:20</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_action_output_cc7a06809d4c9754ca325ac799668cd3"/>
+    <sys_hub_action_type_definition action="UPDATE">
+        <sys_id>4e1c0cb56ee942d1be21248be258dd52</sys_id>
+        <latest_snapshot>cc7a06809d4c9754ca325ac799668cd3</latest_snapshot>
+        <compiler_build>glide-australia-02-11-2026__patch6mw47-11-13-2026_11-18-2026_1916.zip</compiler_build>
+    </sys_hub_action_type_definition>
+</record_update>

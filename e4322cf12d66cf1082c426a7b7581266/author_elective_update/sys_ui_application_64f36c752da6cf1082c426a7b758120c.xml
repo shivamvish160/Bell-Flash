@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_application">
+  <sys_ui_application action="DELETE" apply_defaults="true">
+    <sys_id>64f36c752da6cf1082c426a7b758120c</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_ui_application_64f36c752da6cf1082c426a7b758120c</sys_update_name>
+    <active>true</active>
+    <name>Flash Incident</name>
+    <sys_domain>global</sys_domain>
+    <sys_domain_path>/</sys_domain_path>
+  </sys_ui_application>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sys_ui_application_64f36c752da6cf1082c426a7b758120c</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_application">
+  <sys_ui_application action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>64f36c752da6cf1082c426a7b758120c</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_ui_application_64f36c752da6cf1082c426a7b758120c</sys_update_name>
+    <active>true</active>
+    <name>Flash Incident</name>
+    <sys_domain>global</sys_domain>
+    <sys_domain_path>/</sys_domain_path>
+  </sys_ui_application>
+</record_update>]]></payload>
+        <payload_hash>240761253</payload_hash>
+        <record_name>Flash Incident</record_name>
+        <reverted_from/>
+        <source>eb15e424358b0758df49cd0e087740a7</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-28 08:20:00</sys_created_on>
+        <sys_id>22256c24358b0758df49cd0e08774039</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a0477450060000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-28 08:20:00</sys_updated_on>
+        <type>Application Menu</type>
+        <update_guid>ea256c24698b0758cdd2ba77b6d0a338</update_guid>
+        <update_guid_history>ea256c24698b0758cdd2ba77b6d0a338:0,a12edc64eec707584bfdb443276f78a8:0,e4f36c759da6cf10a0f5a3672e4e464e:1024572233</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:25:10</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sys_ui_application">sys_ui_application</sys_db_object>
+        <sys_id>825c9791085448789804213d56608284</sys_id>
+        <sys_metadata>64f36c752da6cf1082c426a7b758120c</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Flash Incident</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sys_ui_application_64f36c752da6cf1082c426a7b758120c</sys_update_name>
+        <sys_update_version display_value="sys_ui_application_64f36c752da6cf1082c426a7b758120c">22256c24358b0758df49cd0e08774039</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:25:10</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

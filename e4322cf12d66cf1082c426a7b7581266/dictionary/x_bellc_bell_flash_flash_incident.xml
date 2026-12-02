@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?><database>
     <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="c10324792d66cf1082c426a7b75812c2" extends="task" label="Flash Incident" max_length="40" name="x_bellc_bell_flash_flash_incident" text_index="true" type="collection">
         <element label="TMNSNOC Preferences" max_length="4000" name="tmnsnoc_preferences" type="string"/>
-        <element choice="1" label="Record Type" name="record_type" type="choice">
+        <element label="Distribution Lists" max_length="1024" name="dist_list" reference="sys_user_group" type="glide_list"/>
+        <element choice="1" label="Record Type" max_length="40" name="record_type" type="choice">
             <choice>
-                <element inactive_on_update="false" label="User" value="user"/>
-                <element inactive_on_update="false" label="Incident" value="incident"/>
+                <element inactive_on_update="false" label="User" sequence="20" value="user"/>
+                <element inactive_on_update="false" label="incident" sequence="10" value="incident"/>
             </choice>
         </element>
+        <element label="Incident Region" max_length="1024" name="inc_region" reference="cmn_location" type="glide_list"/>
         <element label="EDP Preferences" max_length="4000" name="edp_preferences" type="string"/>
         <element label="VSO Preferences" max_length="4000" name="vso_preferences" type="string"/>
-        <element choice="1" label="Email Language" name="language" type="choice">
+        <element choice="1" label="Email Language" max_length="40" name="language" type="choice">
             <choice>
                 <element inactive_on_update="false" label="English" value="English"/>
                 <element inactive_on_update="false" label="French" value="French"/>
             </choice>
         </element>
+        <element label="Flash type" max_length="256" name="flash_type" read_only="true" read_only_option="instance_configured" type="string"/>
+        <element label="Status Update" max_length="4000" name="status_update" type="string"/>
         <element label="SOA Preferences" max_length="4000" name="soa_preferences" type="string"/>
         <element label="Region" max_length="4000" name="region" type="string"/>
         <element label="NNOC Preferences" max_length="4000" name="nnoc_preferences" type="string"/>
-        <element label="Flash User" name="flash_user" reference="sys_user" type="reference"/>
+        <element label="Flash User" max_length="32" name="flash_user" reference="sys_user" type="reference"/>
     </element>
 </database>

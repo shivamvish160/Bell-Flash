@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_embedded_help_role">
+  <sys_embedded_help_role action="DELETE" apply_defaults="true">
+    <sys_id>e0326cf12d66cf1082c426a7b7581270</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_embedded_help_role_e0326cf12d66cf1082c426a7b7581270</sys_update_name>
+    <order>1000</order>
+    <role>6c326cf12d66cf1082c426a7b758126d</role>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+  </sys_embedded_help_role>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sys_embedded_help_role_e0326cf12d66cf1082c426a7b7581270</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_embedded_help_role">
+  <sys_embedded_help_role action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>e0326cf12d66cf1082c426a7b7581270</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_embedded_help_role_e0326cf12d66cf1082c426a7b7581270</sys_update_name>
+    <order>1000</order>
+    <role>6c326cf12d66cf1082c426a7b758126d</role>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+  </sys_embedded_help_role>
+</record_update>]]></payload>
+        <payload_hash>-382763752</payload_hash>
+        <record_name>6c326cf12d66cf1082c426a7b758126d</record_name>
+        <reverted_from/>
+        <source>eef925f98cdfc710ae0ba682b265002e</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-13 20:49:01</sys_created_on>
+        <sys_id>620a6df98cdfc710ae0ba682b2650013</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a09c87cf050000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-13 20:49:01</sys_updated_on>
+        <type>Embedded Help Role Priority</type>
+        <update_guid>2e0a6df9cbdfc710551a3899bdaf1d12</update_guid>
+        <update_guid_history>2e0a6df9cbdfc710551a3899bdaf1d12:0,92252c24b08b0758d3c56fcbc789a6e2:0,9d2e9c64a9c707582c0813d71087c7f4:0,0b8d70b9a6e6c390bb78e9e33eb4d7ca:2015317940</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:24:40</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sys_embedded_help_role">sys_embedded_help_role</sys_db_object>
+        <sys_id>03eb8e2d6d9b4aae80b19c436e223aa4</sys_id>
+        <sys_metadata>e0326cf12d66cf1082c426a7b7581270</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>6c326cf12d66cf1082c426a7b758126d</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sys_embedded_help_role_e0326cf12d66cf1082c426a7b7581270</sys_update_name>
+        <sys_update_version display_value="sys_embedded_help_role_e0326cf12d66cf1082c426a7b7581270">620a6df98cdfc710ae0ba682b2650013</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:24:40</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

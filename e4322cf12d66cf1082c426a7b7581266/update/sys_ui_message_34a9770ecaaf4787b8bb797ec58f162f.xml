@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_message">
+    <sys_ui_message action="INSERT_OR_UPDATE">
+        <application/>
+        <code/>
+        <commented_message/>
+        <key>Critical: Service outage would significantly impact customers, revenue, safety, regulatory obligations, or core network operations.
+High: Significant operational impact with limited workarounds.
+Medium: Moderate business impact; workarounds exist but are</key>
+        <language>fr</language>
+        <message>Critique : Une interruption de service aurait un impact significatif sur les clients, les revenus, la sécurité, les obligations réglementaires ou les opérations du réseau central.
+Élevé : Impact opérationnel important avec des solutions de contournement limitées.
+Moyen : Impact commercial modéré; des solutions de contournement existent mais sont inefficaces.
+Faible : Impact limité sur les opérations commerciales; impact minimal sur les clients.</message>
+        <sys_class_name>sys_ui_message</sys_class_name>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 13:12:54</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>34a9770ecaaf4787b8bb797ec58f162f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Critical: Service outage would significantly impact customers, revenue, safety, regulatory obligations, or core network operations.
+High: Significant operational impact with limited workarounds.
+Medium: Moderate business impact; workarounds exist but are</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_ui_message_34a9770ecaaf4787b8bb797ec58f162f</sys_update_name>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 13:12:54</sys_updated_on>
+    </sys_ui_message>
+</record_update>

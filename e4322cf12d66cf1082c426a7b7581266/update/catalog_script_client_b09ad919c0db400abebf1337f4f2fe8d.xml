@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="catalog_script_client">
+    <catalog_script_client action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <applies_catalog>true</applies_catalog>
+        <applies_extended>false</applies_extended>
+        <applies_req_item>false</applies_req_item>
+        <applies_sc_task>false</applies_sc_task>
+        <applies_target_record>false</applies_target_record>
+        <applies_to>set</applies_to>
+        <cat_item/>
+        <cat_variable/>
+        <condition/>
+        <description/>
+        <field/>
+        <global>false</global>
+        <isolate_script>true</isolate_script>
+        <messages/>
+        <name>Flash - Ticket number read-only</name>
+        <order>75</order>
+        <published_ref/>
+        <script><![CDATA[/* ══════════════════════════════════════════════════════════════
+ * NETS Flash -- keep the ticket number READ-ONLY (onLoad).
+ *
+ * The variable is already declared `readOnly: true`, so in a
+ * perfect world this script would be unnecessary. It exists because
+ * the variable flag alone did NOT hold on the rendered form:
+ * `read_only=1` was confirmed on the item_option_new record, there
+ * was no catalog UI policy action on the variable and nothing
+ * anywhere called setReadOnly(), yet the field still accepted
+ * typing.
+ *
+ * The cause was that the variable was ALSO `mandatory: true`. The
+ * two flags contradict each other -- the renderer will not show a
+ * required field that the submitter has no way of filling in, so it
+ * keeps the field editable and the read-only flag has no visible
+ * effect. The mandatory flag has now been removed from the variable
+ * (the requirement moved to flash-submit-guard.js, which refuses to
+ * submit without a ticket), and this script re-asserts the
+ * read-only state through g_form so the outcome does not depend on
+ * how the renderer resolves variable flags at all.
+ *
+ * g_form.setReadOnly() is authoritative at render time in BOTH the
+ * native catalog form and Service Portal, which is what makes this
+ * the reliable belt to the variable flag's braces. The producer is
+ * `availability: 'both'`, so both renderers matter.
+ *
+ * ── WHY THE FIELD IS LOCKED AT ALL ────────────────────────────
+ * The ticket number becomes `correlation_id` and is the key that
+ * decides whether a submission CREATES a new Flash or UPDATES an
+ * existing one. Free-text editing let it drift out of step with the
+ * Jira-derived fields beside it: look up ticket A, retype the
+ * number as ticket B, submit, and B's number is stored against A's
+ * technology, region, severity and NETS reference. Locking the
+ * field means the number and the detail always come from the same
+ * fetch.
+ *
+ * It stays writable by flash-ticket-popup.js, because
+ * g_form.setValue() works on a read-only variable.
+ * ══════════════════════════════════════════════════════════════ */
+
+function onLoad() {
+    /* The set may be attached to an item that has no ticket field. */
+    if (!g_form.hasField('flash_ticket_number')) return
+
+    g_form.setReadOnly('flash_ticket_number', true)
+
+    /* Defensive: if the mandatory flag is ever put back on the
+     * variable it would silently re-enable the field (see the header
+     * note), so the contradiction is cleared here too. The
+     * requirement itself is enforced by the submit guard, which
+     * refuses to submit without a ticket and says why. */
+    g_form.setMandatory('flash_ticket_number', false)
+}
+]]></script>
+        <sys_class_name>catalog_script_client</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-24 19:23:58</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>b09ad919c0db400abebf1337f4f2fe8d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Flash - Ticket number read-only</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>catalog_script_client_b09ad919c0db400abebf1337f4f2fe8d</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-24 19:23:58</sys_updated_on>
+        <table/>
+        <type>onLoad</type>
+        <ui_type>10</ui_type>
+        <va_supported>true</va_supported>
+        <variable_set display_value="Ticket Information">2851a83bbd314b94811d6eb4e1ca9f47</variable_set>
+        <view/>
+    </catalog_script_client>
+</record_update>

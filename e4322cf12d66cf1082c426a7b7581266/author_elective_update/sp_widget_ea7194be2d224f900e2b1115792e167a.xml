@@ -1,0 +1,646 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+  <sp_widget action="DELETE" apply_defaults="true">
+    <sys_id>ea7194be2d224f900e2b1115792e167a</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sp_widget_ea7194be2d224f900e2b1115792e167a</sys_update_name>
+    <category>custom</category>
+    <client_script><![CDATA[api.controller = function($scope, spModal, $rootScope,$uibModal) {
+    /* widget controller */
+    var c = this;
+    c.generalTicket = function() {
+        $rootScope.$broadcast('bell.flash.general.template', 'General');
+    }
+
+        c.pullTicketDetails = function() {
+            // Data payload to pass into the modal
+            var passedValues = {
+                initialText: "Hello from Parent",
+                recordId: "12345"
+            };
+
+            var modalInstance = $uibModal.open({
+                templateUrl: 'bell_flash_model_net', // References the Template record ID
+                size: 'md',
+                controller: function($scope, $uibModalInstance, modalData) {
+                    // 1. Capture the values passed down from parent
+                    $scope.modalText = 'modalData.initialText';
+                    $scope.id = modalData.recordId;
+
+                    // 2. SUCCESS: Pass data back to parent
+                    $scope.save = function() {
+                        var outputData = {
+                            updatedText: $scope.ticketNumber
+                        };
+                        $uibModalInstance.close(outputData);
+                    };
+
+                    // 3. CANCEL: Dismiss without passing data
+                    $scope.cancel = function() {
+                        $uibModalInstance.dismiss('cancel');
+                    };
+                },
+                // Maps your local variable data into the modal controller context
+                resolve: {
+                    modalData: function() {
+                        return passedValues;
+                    }
+                }
+            });
+
+            // Handle the response returned when modal closes
+            modalInstance.result.then(function(returnedData) {
+                if (returnedData) {
+                    c.data.returnedValue = returnedData.updatedText;
+                    //alert("Data received from $uibModal:", c.data.returnedValue);
+					$rootScope.$broadcast('bell.flash.nets.template', c.data.returnedValue);
+					alert(c.data.returnedValue);
+                }
+            }, function(dismissReason) {
+                //alert("Modal dismissed because of: " + dismissReason);
+            });
+        };
+
+};]]></client_script>
+    <controller_as>c</controller_as>
+    <css><![CDATA[.flash-type-widget{
+    background:#fff;
+    border-radius:24px;
+    padding:24px 32px;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+    margin-bottom:24px;
+}
+
+.flash-type-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    color:#00549F;
+
+    font-size:24px;
+    font-weight:600;
+
+    margin-bottom:20px;
+}
+
+.flash-type-header i{
+    color:#FFD54F;
+    font-size:28px;
+}
+
+.flash-options{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+}
+
+.flash-option{
+    border:none;
+    background:#F4F8FC;
+
+    padding:14px 24px;
+
+    border-radius:16px;
+
+    font-weight:600;
+    color:#003E7E;
+
+    transition:.3s;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.flash-option:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 16px rgba(0,84,159,.15);
+}
+
+.flash-option.active{
+    background:linear-gradient(
+        135deg,
+        #00549F 0%,
+        #003E7E 100%
+    );
+
+    color:#fff;
+}
+
+@media(max-width:768px){
+
+    .flash-options{
+        flex-direction:column;
+    }
+
+    .flash-option{
+        width:100%;
+        justify-content:center;
+    }
+}
+
+
+
+
+.jira-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+    font-family: "Segoe UI", sans-serif;
+}
+
+.jira-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 24px;
+    background: linear-gradient(
+        135deg,
+        #0078d4,
+        #005fb8
+    );
+    color: #fff;
+}
+
+.jira-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.jira-modal-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.jira-modal-header p {
+    margin: 4px 0 0;
+    opacity: 0.85;
+    font-size: 13px;
+}
+
+.jira-modal-body {
+    padding: 24px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #323130;
+    font-weight: 600;
+}
+
+.ticket-input {
+    height: 48px !important;
+    border-radius: 10px !important;
+    border: 1px solid #d1d1d1 !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease;
+}
+
+.ticket-input:focus {
+    border-color: #0078d4 !important;
+    box-shadow: 0 0 0 3px rgba(0,120,212,0.15) !important;
+}
+
+.jira-modal-footer {
+    padding: 16px 24px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-primary {
+    background: #0078d4;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: #106ebe;
+}
+
+.btn-secondary {
+    background: #fff;
+    border: 1px solid #d1d1d1;
+    border-radius: 8px;
+    padding: 10px 22px;
+}
+
+.btn-secondary:hover {
+    background: #f5f5f5;
+}
+
+.modal-content {
+    border: none !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+}
+
+.modal-dialog {
+    margin-top: 10vh;
+}
+
+.modal-backdrop {
+    opacity: 0.4 !important;
+}]]></css>
+    <data_table>sp_instance</data_table>
+    <demo_data/>
+    <description/>
+    <docs/>
+    <field_list/>
+    <has_preview>false</has_preview>
+    <id/>
+    <internal>false</internal>
+    <link><![CDATA[function link(scope, element, attrs, controller) { 
+
+ }]]></link>
+    <name>Bell Flash Nett and General Butt</name>
+    <option_schema/>
+    <public>false</public>
+    <roles/>
+    <script><![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+
+})();]]></script>
+    <servicenow>false</servicenow>
+    <template><![CDATA[<div class="flash-type-widget">
+
+    <div class="flash-type-header">
+        <i class="fa fa-bolt"></i>
+        <span>Create FLASH</span>
+    </div>
+
+    <div class="flash-options">
+
+        <button class="flash-option active" ng-click='c.pullTicketDetails()'>
+            <i class="fa fa-ticket"></i>
+            From Jira Ticket
+        </button>
+
+        <button class="flash-option" ng-click='c.generalTicket()' >
+            <i class="fa fa-file-text-o"></i>
+            General
+        </button>
+
+    </div>
+
+</div>]]></template>
+  </sp_widget>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sp_widget_ea7194be2d224f900e2b1115792e167a</name>
+        <payload>&lt;?xml version="1.0" encoding="UTF-8"?&gt;&lt;record_update table="sp_widget"&gt;
+  &lt;sp_widget action="INSERT_OR_UPDATE" apply_defaults="true"&gt;
+    &lt;sys_id&gt;ea7194be2d224f900e2b1115792e167a&lt;/sys_id&gt;
+    &lt;sys_scope display_value="x_bellc_bell_flash"&gt;e4322cf12d66cf1082c426a7b7581266&lt;/sys_scope&gt;
+    &lt;sys_update_name&gt;sp_widget_ea7194be2d224f900e2b1115792e167a&lt;/sys_update_name&gt;
+    &lt;category&gt;custom&lt;/category&gt;
+    &lt;client_script&gt;&lt;![CDATA[api.controller = function($scope, spModal, $rootScope,$uibModal) {
+    /* widget controller */
+    var c = this;
+    c.generalTicket = function() {
+        $rootScope.$broadcast('bell.flash.general.template', 'General');
+    }
+
+        c.pullTicketDetails = function() {
+            // Data payload to pass into the modal
+            var passedValues = {
+                initialText: "Hello from Parent",
+                recordId: "12345"
+            };
+
+            var modalInstance = $uibModal.open({
+                templateUrl: 'bell_flash_model_net', // References the Template record ID
+                size: 'md',
+                controller: function($scope, $uibModalInstance, modalData) {
+                    // 1. Capture the values passed down from parent
+                    $scope.modalText = 'modalData.initialText';
+                    $scope.id = modalData.recordId;
+
+                    // 2. SUCCESS: Pass data back to parent
+                    $scope.save = function() {
+                        var outputData = {
+                            updatedText: $scope.ticketNumber
+                        };
+                        $uibModalInstance.close(outputData);
+                    };
+
+                    // 3. CANCEL: Dismiss without passing data
+                    $scope.cancel = function() {
+                        $uibModalInstance.dismiss('cancel');
+                    };
+                },
+                // Maps your local variable data into the modal controller context
+                resolve: {
+                    modalData: function() {
+                        return passedValues;
+                    }
+                }
+            });
+
+            // Handle the response returned when modal closes
+            modalInstance.result.then(function(returnedData) {
+                if (returnedData) {
+                    c.data.returnedValue = returnedData.updatedText;
+                    //alert("Data received from $uibModal:", c.data.returnedValue);
+					$rootScope.$broadcast('bell.flash.nets.template', c.data.returnedValue);
+					alert(c.data.returnedValue);
+                }
+            }, function(dismissReason) {
+                //alert("Modal dismissed because of: " + dismissReason);
+            });
+        };
+
+};]]&gt;&lt;/client_script&gt;
+    &lt;controller_as&gt;c&lt;/controller_as&gt;
+    &lt;css&gt;&lt;![CDATA[.flash-type-widget{
+    background:#fff;
+    border-radius:24px;
+    padding:24px 32px;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+    margin-bottom:24px;
+}
+
+.flash-type-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    color:#00549F;
+
+    font-size:24px;
+    font-weight:600;
+
+    margin-bottom:20px;
+}
+
+.flash-type-header i{
+    color:#FFD54F;
+    font-size:28px;
+}
+
+.flash-options{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+}
+
+.flash-option{
+    border:none;
+    background:#F4F8FC;
+
+    padding:14px 24px;
+
+    border-radius:16px;
+
+    font-weight:600;
+    color:#003E7E;
+
+    transition:.3s;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.flash-option:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 16px rgba(0,84,159,.15);
+}
+
+.flash-option.active{
+    background:linear-gradient(
+        135deg,
+        #00549F 0%,
+        #003E7E 100%
+    );
+
+    color:#fff;
+}
+
+@media(max-width:768px){
+
+    .flash-options{
+        flex-direction:column;
+    }
+
+    .flash-option{
+        width:100%;
+        justify-content:center;
+    }
+}
+
+
+
+
+.jira-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+    font-family: "Segoe UI", sans-serif;
+}
+
+.jira-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 24px;
+    background: linear-gradient(
+        135deg,
+        #0078d4,
+        #005fb8
+    );
+    color: #fff;
+}
+
+.jira-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.jira-modal-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.jira-modal-header p {
+    margin: 4px 0 0;
+    opacity: 0.85;
+    font-size: 13px;
+}
+
+.jira-modal-body {
+    padding: 24px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #323130;
+    font-weight: 600;
+}
+
+.ticket-input {
+    height: 48px !important;
+    border-radius: 10px !important;
+    border: 1px solid #d1d1d1 !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease;
+}
+
+.ticket-input:focus {
+    border-color: #0078d4 !important;
+    box-shadow: 0 0 0 3px rgba(0,120,212,0.15) !important;
+}
+
+.jira-modal-footer {
+    padding: 16px 24px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-primary {
+    background: #0078d4;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: #106ebe;
+}
+
+.btn-secondary {
+    background: #fff;
+    border: 1px solid #d1d1d1;
+    border-radius: 8px;
+    padding: 10px 22px;
+}
+
+.btn-secondary:hover {
+    background: #f5f5f5;
+}
+
+.modal-content {
+    border: none !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+}
+
+.modal-dialog {
+    margin-top: 10vh;
+}
+
+.modal-backdrop {
+    opacity: 0.4 !important;
+}]]&gt;&lt;/css&gt;
+    &lt;data_table&gt;sp_instance&lt;/data_table&gt;
+    &lt;demo_data/&gt;
+    &lt;description/&gt;
+    &lt;docs/&gt;
+    &lt;field_list/&gt;
+    &lt;has_preview&gt;false&lt;/has_preview&gt;
+    &lt;id/&gt;
+    &lt;internal&gt;false&lt;/internal&gt;
+    &lt;link&gt;&lt;![CDATA[function link(scope, element, attrs, controller) { 
+
+ }]]&gt;&lt;/link&gt;
+    &lt;name&gt;Bell Flash Nett and General Butt&lt;/name&gt;
+    &lt;option_schema/&gt;
+    &lt;public&gt;false&lt;/public&gt;
+    &lt;roles/&gt;
+    &lt;script&gt;&lt;![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+
+})();]]&gt;&lt;/script&gt;
+    &lt;servicenow&gt;false&lt;/servicenow&gt;
+    &lt;template&gt;&lt;![CDATA[&lt;div class="flash-type-widget"&gt;
+
+    &lt;div class="flash-type-header"&gt;
+        &lt;i class="fa fa-bolt"&gt;&lt;/i&gt;
+        &lt;span&gt;Create FLASH&lt;/span&gt;
+    &lt;/div&gt;
+
+    &lt;div class="flash-options"&gt;
+
+        &lt;button class="flash-option active" ng-click='c.pullTicketDetails()'&gt;
+            &lt;i class="fa fa-ticket"&gt;&lt;/i&gt;
+            From Jira Ticket
+        &lt;/button&gt;
+
+        &lt;button class="flash-option" ng-click='c.generalTicket()' &gt;
+            &lt;i class="fa fa-file-text-o"&gt;&lt;/i&gt;
+            General
+        &lt;/button&gt;
+
+    &lt;/div&gt;
+
+&lt;/div&gt;]]&gt;&lt;/template&gt;
+  &lt;/sp_widget&gt;
+&lt;/record_update&gt;</payload>
+        <payload_hash>574244233</payload_hash>
+        <record_name>Bell Flash Nett and General Butt</record_name>
+        <reverted_from/>
+        <source>eb15e424358b0758df49cd0e087740a7</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-28 08:19:59</sys_created_on>
+        <sys_id>d6252c24358b0758df49cd0e0877409d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a047744b900000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-28 08:19:59</sys_updated_on>
+        <type>Widget</type>
+        <update_guid>92252c24ca8b0758a4266c8655b7fc9d</update_guid>
+        <update_guid_history>92252c24ca8b0758a4266c8655b7fc9d:0,892e9c6496c7075817da269c1e9deb73:0,e2fe9b2b406a47d00bf55f7412394fb9:1999950897,20fcb21bb86a07903059b3a830d37b8b:-1032184075,2aacbe97c16a0790994157cb2f5b50fc:26554693,767c3297286a079023273ef5c8f4ab8e:1849899248,91ebb6174c6a07901302df60b7d76fe8:-1372809085,b1d07a8783aa0b9094d1b9456a9c4e34:621566412,5c70360326aa0b90fc90c3b300c10d13:2138361888,99007e83ff6a0b90caaf4e5347c50c79:-1463213361,da6f628b176a0b90df425e63839e32b6:2138361888,af8ea6435e6a0b90f976718d7efd9b98:1554863259,e42ca24f7c660b907c4301246b86b6e7:-1935361278,6edbe24f94660b905057249f15c1c219:331107493,2c21228723620b907c315de3cf7e383b:-1925225451,0f6d5687a6eec790f0b593fb4751b327:1045426411,1119d207e76ec790bb79f52471ded22c:1111336711,eb789603966ec790c6c3ec04e741511c:-623126086,424564f67eea4f90360ad89c412b89f7:1160578245,ba84e87272ea4f90b1df2c63b9951e61:-2047237094,433420feaeaa4f9049977311e42c4ddc:959636061,ae8194fece224f909e9e038efd14e8c2:-400499634,2a7194be1a224f90484a25be378f907d:372412814</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="Record deleted 2026-09-13 16:14:57">2b32a9b98c5fc710ae0ba682b2650023</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-13 20:14:57</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sp_widget">sp_widget</sys_db_object>
+        <sys_id>1b34685340e44c70852e1fe8f7cdef10</sys_id>
+        <sys_metadata>ea7194be2d224f900e2b1115792e167a</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash Nett and General Butt</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sp_widget_ea7194be2d224f900e2b1115792e167a</sys_update_name>
+        <sys_update_version display_value="sp_widget_ea7194be2d224f900e2b1115792e167a">d6252c24358b0758df49cd0e0877409d</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-13 20:14:57</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="catalog_ui_policy_action">
+    <catalog_ui_policy_action action="INSERT_OR_UPDATE">
+        <catalog_item display_value="Network Security-by-Design">b60a4fd1cabc41f9a48cad59b4e67878</catalog_item>
+        <catalog_variable>IO:b2bd36c340cb4d3696867167befb130e</catalog_variable>
+        <cleared>false</cleared>
+        <disabled>ignore</disabled>
+        <field/>
+        <field_message/>
+        <field_message_type>none</field_message_type>
+        <mandatory>true</mandatory>
+        <order>100</order>
+        <sys_class_name>catalog_ui_policy_action</sys_class_name>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 12:54:01</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>232b995377e3467ea0ae75d554accb5f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ai_use_case</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>catalog_ui_policy_action_232b995377e3467ea0ae75d554accb5f</sys_update_name>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 12:54:01</sys_updated_on>
+        <table/>
+        <ui_policy display_value="NetSec SBD: require AI use case and approved-AI answer when AI = Yes">4ec28ac622fd49c48c644a4e63988f63</ui_policy>
+        <value/>
+        <value_action>ignore</value_action>
+        <variable>ai_use_case</variable>
+        <variable_set/>
+        <visible>ignore</visible>
+    </catalog_ui_policy_action>
+</record_update>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_suggestion_reader_group">
+  <sys_suggestion_reader_group action="DELETE" apply_defaults="true">
+    <sys_id>e825a8b12de6cf1082c426a7b75812bf</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_suggestion_reader_group_e825a8b12de6cf1082c426a7b75812bf</sys_update_name>
+    <click_in_mode>false</click_in_mode>
+    <limit>3</limit>
+    <order>250</order>
+    <section_header>Ask Now Assist</section_header>
+    <suggestion_type>Now Assist Suggested Query Reader Group for Service Portal Default Search Application</suggestion_type>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+  </sys_suggestion_reader_group>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sys_suggestion_reader_group_e825a8b12de6cf1082c426a7b75812bf</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_suggestion_reader_group">
+  <sys_suggestion_reader_group action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>e825a8b12de6cf1082c426a7b75812bf</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_suggestion_reader_group_e825a8b12de6cf1082c426a7b75812bf</sys_update_name>
+    <click_in_mode>false</click_in_mode>
+    <limit>3</limit>
+    <order>250</order>
+    <section_header>Ask Now Assist</section_header>
+    <suggestion_type>Now Assist Suggested Query Reader Group for Service Portal Default Search Application</suggestion_type>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+  </sys_suggestion_reader_group>
+</record_update>]]></payload>
+        <payload_hash>2048432383</payload_hash>
+        <record_name>Now Assist Suggested Query Reader Group for Service Portal Default Search Application</record_name>
+        <reverted_from/>
+        <source>eef925f98cdfc710ae0ba682b265002e</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-13 20:49:02</sys_created_on>
+        <sys_id>220a6df98cdfc710ae0ba682b265008f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a09c87d2950000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-13 20:49:02</sys_updated_on>
+        <type>Suggestion Reader Group</type>
+        <update_guid>ea0a6df909dfc71046337ed7a67ee28e</update_guid>
+        <update_guid_history>ea0a6df909dfc71046337ed7a67ee28e:0,e2256c24b48b0758a4ddce5096e99526:0,612edc6464c7075845d0272845784276:0,ac25a8b1c1e6cf10423af180b73b13c1:-644899221</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:25:10</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sys_suggestion_reader_group">sys_suggestion_reader_group</sys_db_object>
+        <sys_id>0e6bb0216f9643d890f1b85ca973d290</sys_id>
+        <sys_metadata>e825a8b12de6cf1082c426a7b75812bf</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Now Assist Suggested Query Reader Group for Service Portal Default Search Application</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sys_suggestion_reader_group_e825a8b12de6cf1082c426a7b75812bf</sys_update_name>
+        <sys_update_version display_value="sys_suggestion_reader_group_e825a8b12de6cf1082c426a7b75812bf">220a6df98cdfc710ae0ba682b265008f</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:25:10</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

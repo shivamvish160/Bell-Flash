@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+    <question_choice action="INSERT_OR_UPDATE">
+        <inactive>false</inactive>
+        <order>10</order>
+        <published_ref/>
+        <question display_value="EDP category">d1bb92e8d41f457b9927d5ace2ad500e</question>
+        <sys_class_name>question_choice</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:37</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>fe716ba5d0624b6bb4b242760add2aec</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Maintenance - Data Products</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>question_choice_fe716ba5d0624b6bb4b242760add2aec</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:37</sys_updated_on>
+        <text>Maintenance - Data Products</text>
+        <value>Maintenance - Data Products</value>
+    </question_choice>
+    <fx_price action="delete_multiple" query="id=fe716ba5d0624b6bb4b242760add2aec"/>
+</record_update>

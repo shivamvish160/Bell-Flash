@@ -1,0 +1,774 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_bellc_bell_flash.FlashPayload</api_name>
+        <caller_access>1</caller_access>
+        <client_callable>false</client_callable>
+        <description>Reads and writes Bell Flash notification data stored in existing incident fields, including the JSON payload in business_impact. No incident schema changes.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>FlashPayload</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var FlashPayload = Class.create()
+
+FlashPayload.prototype = {
+    initialize: function () {},
+
+    /* ──────────────────────────────────────────────────────────────
+     * Storage contract for Bell Flash notifications on `incident`.
+     *
+     * NO schema changes are made to the incident table. Everything
+     * the Flash forms collect lands in existing OOB fields:
+     *
+     *   correlation_id        NETS / Jira ticket number
+     *   correlation_display   "Bell Flash - General" | "Bell Flash - NETS"
+     *                         | "Bell Flash - Executive" (NAS inbound API)
+     *   short_description     generated title
+     *   description           Description
+     *   work_start            Notification start date
+     *   due_date              ETR date
+     *   cause                 Root Cause
+     *   work_notes            Status Updates (journal -> history) AND
+     *                         the NETS activity log -- one journal
+     *                         entry per NETS worklog entry, each one
+     *                         prefixed with NETS_JOURNAL_PREFIX so
+     *                         the two kinds stay distinguishable
+     *   comments              Comments (journal)
+     *   group_list            Distribution Lists  (OOB glide_list -> sys_user_group)
+     *   impact + urgency      derived from Severity 1-5 (OOB computes priority)
+     *   business_impact       JSON payload -- everything else
+     *
+     * Every reader/writer of the JSON payload must go through this
+     * script include so the blob layout stays changeable in one place.
+     * ────────────────────────────────────────────────────────────── */
+
+    PAYLOAD_FIELD: 'business_impact',
+    PAYLOAD_MAX: 4000,
+    LIST_FIELD: 'group_list',
+
+    TYPE_GENERAL: 'General',
+    TYPE_NETS: 'NETS',
+    DISPLAY_PREFIX: 'Bell Flash - ',
+
+    /* ── the NETS activity-log journal marker ────────────────────
+     * The NETS worklog is several KB, so it CANNOT live in the
+     * payload (PAYLOAD_MAX is 4000 and set() truncates). It is
+     * posted into the append-only `work_notes` journal instead, one
+     * journal entry per worklog entry, each shaped by
+     * NetsTicketSync.worklogJournalEntry() as:
+     *
+     *   [NETS DIARY LOG | 2026-11-18 05:18:54 | NAS_STINGER_LIM-RESET]
+     *   <details text>
+     *
+     * The prefix is the whole point: `work_notes` now holds TWO
+     * kinds of entry, and the "NNOC Flash Notification" mail script
+     * must print the submitter's own Status Update in one row and
+     * the NETS entries in another section. Without a machine-
+     * recognisable marker the newest NETS entry would silently
+     * replace the submitter's Status Update in the email.
+     *
+     * Owned here, not in NetsTicketSync, because this script include
+     * owns the whole storage contract -- the writer (NetsTicketSync,
+     * the NETS pre-insert script) and the reader (the mail script)
+     * both resolve the marker from this one constant. */
+    NETS_JOURNAL_PREFIX: '[NETS',
+
+    /* ── the Executive Flash (NAS inbound API) journal markers ───
+     * FlashInboundApi posts two more kinds of MACHINE entry into
+     * `work_notes`, for the same reason the NETS worklog lives there
+     * (too big for the payload):
+     *
+     *   [FLASH TABLES]          + newline + JSON array of the NAS
+     *                           outage tables [{title, headers,
+     *                           entries}]. The NEWEST such entry is
+     *                           the current set of tables.
+     *   [FLASH API REQUEST]     + newline + the raw request body, as
+     *                           an audit trail of every NAS call.
+     *
+     * Neither is a human Status Update. isSystemJournalEntry() is the
+     * ONE test every reader uses to exclude all machine entries
+     * (NETS + these two) from the Status Update; the NETS Activity
+     * Log keeps using isNetsJournalEntry() so it still shows ONLY
+     * '[NETS' entries. */
+    TABLES_JOURNAL_PREFIX: '[FLASH TABLES]',
+    API_REQUEST_JOURNAL_PREFIX: '[FLASH API REQUEST]',
+
+    TYPE_EXECUTIVE: 'Executive',
+
+    /**
+     * Empty payload skeleton. Any key added here is automatically
+     * present (with a safe default) for every existing record too,
+     * because get() merges stored values over this skeleton.
+     */
+    blank: function () {
+        return {
+            flash_type: '',
+            condition_level: '',
+            severity: '',
+            nets_ticket: '',
+            nets_reference: '',
+            tm_reference: '',
+            technology: '',
+            region_affected: '',
+            regions: [],
+            impacts: {
+                service: '',
+                voice: '',
+                internet: '',
+                circuits: '',
+            },
+            residential: {
+                ftth: '',
+                fttn: '',
+                dsl: '',
+                total: '',
+            },
+
+            /* ── NETS sync bookkeeping (NetsTicketSync) ──────────
+             * Written only by NetsTicketSync, which mirrors a NETS
+             * trouble ticket onto this incident and can be re-run
+             * whenever NETS data changes.
+             *
+             * nets_last_worklog_id is LOAD-BEARING, not
+             * informational: it is the id of the newest NETS worklog
+             * entry already posted into work_notes, and it is what
+             * stops a repeated sync from re-posting the same entry
+             * as a duplicate journal. Clearing it will cause the
+             * next sync to post that worklog again.
+             *
+             * nets_state is the raw NETS lifecycle value
+             * ('Open/Active'). It is kept verbatim and is NOT the
+             * Flash `condition_level` -- the two are different
+             * vocabularies and NETS has no equivalent of
+             * LOSS OF SERVICE / SERVICE RESTORED / etc., so the
+             * condition level stays a human judgement.
+             *
+             * nets_last_update / nets_synced_on show how fresh the
+             * mirrored data is: the former is NETS's own lastUpdate,
+             * the latter is when we last pulled it. */
+            nets_state: '',
+            nets_last_update: '',
+            nets_last_worklog_id: '',
+            nets_synced_on: '',
+
+            /* ── extra NETS detail mirrored from the trouble ticket ──
+             * Verified present on the live payload and genuinely
+             * useful, but with no column of their own on `incident`:
+             *
+             *   nets_problem_type            problemType.caEn, e.g. 'HARDWARE'
+             *   nets_assigned_group          assignedToGroup, e.g. 'BBNOC'
+             *   nets_service_affecting       isServiceAffecting, 'Yes' / 'No'
+             *   nets_service_affecting_start serviceAffectingStartDate
+             *   nets_service_affecting_end   serviceAffectingEndDate
+             *   nets_source                  source, e.g.
+             *                                'SURV/ALARM FROM/SMARTCORE'
+             *   nets_status_board            statusBoard, e.g. 'Black'
+             *
+             * The service-affecting window is NOT the same thing as
+             * work_start / due_date (the incident window): a ticket
+             * can be open while service is already restored, so both
+             * pairs are kept. Written only by NetsTicketSync. */
+            nets_problem_type: '',
+            nets_assigned_group: '',
+            nets_service_affecting: '',
+            nets_service_affecting_start: '',
+            nets_service_affecting_end: '',
+            nets_source: '',
+            nets_status_board: '',
+
+            /* ── NETS managed-object category ────────────────────
+             *   nets_category   managedObject.category.caEn, e.g.
+             *                   'TECHNOLOGY' (bilingual node, English
+             *                   half via NetsTicketSync._en())
+             *
+             * Shown as the "Technology" column on the portal Flash
+             * list. NOT the same as `technology`, which holds the
+             * more specific equipment type ('7750 SR-12'). Written by
+             * NetsTicketSync and the NETS producer pre-insert script;
+             * '' for General Flash notifications. */
+            nets_category: '',
+
+            /* ── form-update stamp ───────────────────────────────
+             *   last_form_update_on  internal datetime of the last
+             *                        WRITE made by
+             *                        NetsTicketSync.applyFormToRecord
+             *                        (NETS resubmission or portal
+             *                        flash_record save)
+             *
+             * LOAD-BEARING: the "NNOC Flash Notification - Updated"
+             * email triggers on business_impact changing. A save that
+             * only adds a Status Update / Comment would otherwise
+             * leave the payload unchanged and send nothing. Never set
+             * on a no-change save (no write happens then). */
+            last_form_update_on: '',
+
+            /* ── portal Save vs Send marker ──────────────────────
+             *   last_save_mode      'save' | 'send' | ''
+             *   last_save_mode_mod  sys_mod_count the record carries
+             *                       AFTER the 'save' write ('' unless
+             *                       last_save_mode is 'save')
+             *
+             * LOAD-BEARING: the advanced condition of "NNOC Flash
+             * Notification - Updated" SUPPRESSES the email ONLY when
+             * last_save_mode === 'save' AND current.sys_mod_count
+             * equals last_save_mode_mod -- i.e. only for the exact
+             * write the portal flash_record "Save" button made.
+             *
+             *   portal Save  -> 'save' + mod  (no notification)
+             *   portal Send  -> 'send'        (notifies, even with no
+             *                                  field changes)
+             *   every other writer (NETS resubmission applyForm, NETS
+             *   sync _update, NAS FlashInboundApi) -> ''  (notifies
+             *   exactly as before)
+             *
+             * The mod-count pairing makes a 'save' marker EXPIRE on
+             * the next write by ANY path, even one that merges the
+             * payload without knowing this key (e.g. the NETS
+             * before-insert merge rule), so a stale 'save' can never
+             * silence a later update. Any doubt -> the email is sent. */
+            last_save_mode: '',
+            last_save_mode_mod: '',
+
+            /* ── Executive Flash (NAS inbound API, FlashInboundApi) ──
+             *   api_severity        the RAW severity string NAS sent,
+             *                       e.g. 'SEV 1 - HIGH'. `severity`
+             *                       still holds the mapped Flash 1-5
+             *                       digit ('EXTREME' -> '1',
+             *                       'SEV 1 - HIGH' -> '2',
+             *                       'SEV 2 - MODERATE' -> '3') so every
+             *                       existing reader keeps working.
+             *   impacted_customers  NAS `impacts`, the impacted-customer
+             *                       count as a string, e.g. '2513'.
+             *
+             * Written only by FlashInboundApi; '' for NETS and General
+             * Flash notifications. The NAS outage TABLES are NOT here
+             * (they would blow PAYLOAD_MAX) -- they live in a
+             * FLASH_TABLES_PREFIX work_notes entry instead. */
+            api_severity: '',
+            impacted_customers: '',
+
+            /* ── API-update stamp ────────────────────────────────
+             *   last_api_update_on  internal datetime of the last
+             *                       UPDATE written by FlashInboundApi
+             *
+             * LOAD-BEARING for the same reason as last_form_update_on:
+             * the "NNOC Flash Notification - Updated" email triggers
+             * on business_impact changing, and a NAS update that only
+             * adds a comment or new tables would otherwise not notify.
+             * Never set on a no-op update (no write happens then). */
+            last_api_update_on: '',
+        }
+    },
+
+    /**
+     * Read the payload off a record.
+     * @param {GlideRecord} gr incident (or staging) record
+     * @return {Object} always a full object, never null
+     */
+    get: function (gr) {
+        var payload = this.blank()
+        if (!gr) return payload
+
+        var raw = gr.getValue(this.PAYLOAD_FIELD)
+        if (!raw) return payload
+
+        var stored = null
+        try {
+            stored = JSON.parse(raw)
+        } catch (e) {
+            gs.warn(
+                '[FlashPayload] unparseable payload on ' +
+                    gr.getTableName() +
+                    ':' +
+                    gr.getUniqueValue() +
+                    ' - ' +
+                    e
+            )
+            return payload
+        }
+
+        if (!stored || typeof stored !== 'object') return payload
+        return this._mergeInto(payload, stored)
+    },
+
+    /**
+     * Replace the whole payload on a record. Does not insert/update.
+     * @param {GlideRecord} gr
+     * @param {Object} obj
+     * @return {Object} the payload that was written
+     */
+    set: function (gr, obj) {
+        var payload = this._mergeInto(this.blank(), obj || {})
+        var raw = JSON.stringify(payload)
+
+        if (raw.length > this.PAYLOAD_MAX) {
+            gs.error(
+                '[FlashPayload] payload is ' +
+                    raw.length +
+                    ' chars, exceeds ' +
+                    this.PAYLOAD_MAX +
+                    ' on ' +
+                    gr.getTableName() +
+                    '. Long free-text belongs in description/cause, not the payload.'
+            )
+            raw = raw.substring(0, this.PAYLOAD_MAX)
+        }
+
+        gr.setValue(this.PAYLOAD_FIELD, raw)
+        return payload
+    },
+
+    /**
+     * Shallow-merge a partial payload into whatever is already stored.
+     * @param {GlideRecord} gr
+     * @param {Object} partial
+     * @return {Object} the merged payload
+     */
+    merge: function (gr, partial) {
+        return this.set(gr, this._mergeInto(this.get(gr), partial || {}))
+    },
+
+    /**
+     * Read a single payload key. Supports one level of nesting with a
+     * dot, e.g. getField(gr, 'impacts.voice').
+     */
+    getField: function (gr, key) {
+        var payload = this.get(gr)
+        if (!key) return ''
+        var parts = String(key).split('.')
+        var value = payload[parts[0]]
+        if (parts.length > 1 && value && typeof value === 'object') {
+            value = value[parts[1]]
+        }
+        return value === undefined || value === null ? '' : value
+    },
+
+    /* ── Severity ────────────────────────────────────────────────── */
+
+    /**
+     * Severity 1-5 -> OOB impact/urgency, which are both mandatory on
+     * incident and which OOB priority is derived from. The Flash
+     * severity itself is kept verbatim in the payload.
+     * @param {string|number} severity
+     * @return {{impact: string, urgency: string}}
+     */
+    severityToImpactUrgency: function (severity) {
+        var map = {
+            '1': { impact: '1', urgency: '1' }, // -> P1 Critical
+            '2': { impact: '1', urgency: '2' }, // -> P2 High
+            '3': { impact: '2', urgency: '2' }, // -> P3 Moderate
+            '4': { impact: '2', urgency: '3' }, // -> P4 Low
+            '5': { impact: '3', urgency: '3' }, // -> P5 Planning
+        }
+        var key = String(severity || '').replace(/[^1-5]/g, '')
+        return map[key] || { impact: '3', urgency: '3' }
+    },
+
+    /* ── Flash type helpers ──────────────────────────────────────── */
+
+    /**
+     * @param {string} flashType 'General' | 'NETS'
+     * @return {string} value for incident.correlation_display
+     */
+    correlationDisplay: function (flashType) {
+        return this.DISPLAY_PREFIX + (flashType || this.TYPE_GENERAL)
+    },
+
+    /** Encoded query selecting every Flash notification on incident. */
+    flashQuery: function () {
+        return 'correlation_displaySTARTSWITH' + this.DISPLAY_PREFIX
+    },
+
+    /** True when the record is a Bell Flash notification. */
+    isFlash: function (gr) {
+        if (!gr) return false
+        var display = gr.getValue('correlation_display') || ''
+        return display.indexOf(this.DISPLAY_PREFIX) === 0
+    },
+
+    /**
+     * True when a `work_notes` journal entry came from the NETS
+     * worklog rather than from a human.
+     *
+     * Leading whitespace is tolerated because a journal value can
+     * come back from different readers (sys_journal_field.value, or
+     * a block parsed out of getJournalEntry(-1)) with the divider's
+     * whitespace still attached.
+     *
+     * @param {string} text one journal entry
+     * @return {boolean}
+     */
+    isNetsJournalEntry: function (text) {
+        var raw = String(text === null || text === undefined ? '' : text)
+        return raw.replace(/^\s+/, '').indexOf(this.NETS_JOURNAL_PREFIX) === 0
+    },
+
+    /**
+     * True when a `work_notes` entry was written by a MACHINE rather
+     * than typed by a human: a NETS worklog entry, an Executive Flash
+     * tables entry or an inbound-API audit entry. Readers that pick
+     * the human Status Update must skip every one of these.
+     *
+     * For NETS / General Flash notifications (which never carry the
+     * two FLASH markers) this is exactly isNetsJournalEntry().
+     *
+     * @param {string} text one journal entry
+     * @return {boolean}
+     */
+    isSystemJournalEntry: function (text) {
+        if (this.isNetsJournalEntry(text)) return true
+        var raw = String(text === null || text === undefined ? '' : text).replace(/^\s+/, '')
+        return (
+            raw.indexOf(this.TABLES_JOURNAL_PREFIX) === 0 ||
+            raw.indexOf(this.API_REQUEST_JOURNAL_PREFIX) === 0
+        )
+    },
+
+    /** True when a `work_notes` entry is an Executive Flash tables entry. */
+    isTablesJournalEntry: function (text) {
+        var raw = String(text === null || text === undefined ? '' : text).replace(/^\s+/, '')
+        return raw.indexOf(this.TABLES_JOURNAL_PREFIX) === 0
+    },
+
+    /**
+     * The journal text for a set of outage tables.
+     * @param {Array} tables validated [{title, headers, entries}]
+     * @return {string}
+     */
+    tablesJournalEntry: function (tables) {
+        return this.TABLES_JOURNAL_PREFIX + '\n' + JSON.stringify(tables || [])
+    },
+
+    /**
+     * Parse a FLASH TABLES journal entry back into its tables.
+     * Defensive: anything unreadable or mis-shaped yields [] rather
+     * than throwing, so a reader (mail script, widget) never dies.
+     * Every cell is coerced to a string.
+     *
+     * @param {string} text one journal entry
+     * @return {Array} [{title, headers: [], entries: [[]]}]
+     */
+    parseTablesEntry: function (text) {
+        if (!this.isTablesJournalEntry(text)) return []
+        var raw = String(text).replace(/^\s+/, '').substring(this.TABLES_JOURNAL_PREFIX.length)
+
+        var parsed = null
+        try {
+            parsed = JSON.parse(raw)
+        } catch (e) {
+            return []
+        }
+        if (!Array.isArray(parsed)) return []
+
+        function str(value) {
+            return value === null || value === undefined ? '' : String(value)
+        }
+
+        var out = []
+        for (var i = 0; i < parsed.length; i++) {
+            var t = parsed[i]
+            if (!t || typeof t !== 'object') continue
+            var headers = []
+            var h = Array.isArray(t.headers) ? t.headers : []
+            for (var j = 0; j < h.length; j++) headers.push(str(h[j]))
+            var entries = []
+            var rows = Array.isArray(t.entries) ? t.entries : []
+            for (var r = 0; r < rows.length; r++) {
+                if (!Array.isArray(rows[r])) continue
+                var cells = []
+                for (var c = 0; c < rows[r].length; c++) cells.push(str(rows[r][c]))
+                entries.push(cells)
+            }
+            out.push({ title: str(t.title), headers: headers, entries: entries })
+        }
+        return out
+    },
+
+    /**
+     * The CURRENT outage tables of a record: the newest FLASH TABLES
+     * work_notes entry. Reads sys_journal_field (this scope already
+     * holds a read privilege on it). [] when there is none.
+     *
+     * @param {string} sysId incident sys_id
+     * @return {Array}
+     */
+    latestTables: function (sysId) {
+        if (!sysId) return []
+        var jf = new GlideRecord('sys_journal_field')
+        jf.addQuery('element_id', sysId)
+        jf.addQuery('element', 'work_notes')
+        jf.addQuery('value', 'STARTSWITH', this.TABLES_JOURNAL_PREFIX)
+        jf.orderByDesc('sys_created_on')
+        jf.setLimit(1)
+        jf.query()
+        return jf.next() ? this.parseTablesEntry(jf.getValue('value')) : []
+    },
+
+    /**
+     * Build the notification title.
+     * @param {Object} opts {ticket, conditionLevel, regionLabel, shortDescription}
+     */
+    buildTitle: function (opts) {
+        opts = opts || {}
+        var parts = []
+        if (opts.ticket) parts.push('[' + opts.ticket + ']')
+        if (opts.conditionLevel) parts.push(opts.conditionLevel)
+        if (opts.regionLabel) parts.push(opts.regionLabel)
+
+        var prefix = parts.join(' ')
+        var tail = opts.shortDescription || ''
+        var title = prefix && tail ? prefix + ' - ' + tail : prefix || tail
+
+        return title.length > 300 ? title.substring(0, 300) : title
+    },
+
+    /* ── Multi-value helpers ─────────────────────────────────────── */
+
+    /**
+     * Normalise an array / CSV string / glide_list value into a CSV
+     * string suitable for writing to a glide_list field.
+     */
+    toList: function (value) {
+        return this.toArray(value).join(',')
+    },
+
+    /** Normalise an array / CSV string into a de-duplicated array. */
+    toArray: function (value) {
+        if (value === null || value === undefined || value === '') return []
+
+        var raw = []
+        if (Array.isArray(value)) {
+            raw = value
+        } else {
+            raw = String(value).split(',')
+        }
+
+        var seen = {}
+        var out = []
+        for (var i = 0; i < raw.length; i++) {
+            var item = String(raw[i]).trim()
+            if (!item || seen[item]) continue
+            seen[item] = true
+            out.push(item)
+        }
+        return out
+    },
+
+    /**
+     * Resolve region sys_ids to display names, for notifications and
+     * titles. Unknown sys_ids are skipped rather than shown raw.
+     * @param {Array|string} regions sys_ids
+     * @return {Array} names
+     */
+    getRegionNames: function (regions) {
+        var ids = this.toArray(regions)
+        if (!ids.length) return []
+
+        var names = []
+        var loc = new GlideRecord('cmn_location')
+        loc.addQuery('sys_id', 'IN', ids.join(','))
+        loc.query()
+        while (loc.next()) {
+            names.push(loc.getValue('name'))
+        }
+        return names
+    },
+
+    /* ── Distribution lists ──────────────────────────────────────── */
+
+    /**
+     * Distribution-list checkbox variable -> sys_user_group name.
+     *
+     * The Distribution Lists card on the Flash producers is a grid of
+     * checkboxes (plus an "All" checkbox) rather than a list
+     * collector, so the submitted answers are booleans and have to be
+     * resolved back to group records at insert time.
+     *
+     * This map is the SINGLE source of truth for that resolution --
+     * the names mirror the 18 groups seeded in records-groups.now.ts.
+     */
+    DIST_LIST_CHECKBOXES: {
+        flash_dist_broadband: 'Broadband',
+        flash_dist_broadcast: 'Broadcast',
+        flash_dist_building: 'Building',
+        flash_dist_cablevision: 'Cablevision',
+        flash_dist_embargo: 'Embargo',
+        flash_dist_emergency_release: 'Emergency Release',
+        flash_dist_enhanced_services: 'Enhanced Services',
+        flash_dist_fibe_tv: 'Fibe TV',
+        flash_dist_ftth_fttn: 'FTTH / FTTN',
+        flash_dist_internet: 'Internet',
+        flash_dist_ip: 'IP',
+        flash_dist_ip_application: 'IP Application',
+        flash_dist_nits: 'NITS',
+        flash_dist_other: 'Other',
+        flash_dist_switching_access_cable: 'Switching & Access Cable',
+        flash_dist_toc: 'TOC',
+        flash_dist_transport: 'Transport',
+        flash_dist_voip_core: 'VOIP / Core',
+    },
+
+    /**
+     * Resolve the ticked distribution-list checkboxes on a record
+     * producer submission into a CSV of sys_user_group sys_ids,
+     * suitable for the dist_list / group_list glide_list fields.
+     *
+     * Resolution is by NAME at insert time rather than by hard-coded
+     * sys_id, so the form survives a group being re-created.
+     * Unmatched names are skipped and logged rather than silently
+     * dropping the whole selection.
+     *
+     * @param {Object} producer the record-producer `producer` object
+     * @return {string} CSV of sys_ids ('' when nothing is ticked)
+     */
+    distListsFromProducer: function (producer) {
+        if (!producer) return ''
+
+        var names = []
+        for (var variable in this.DIST_LIST_CHECKBOXES) {
+            if (!Object.prototype.hasOwnProperty.call(this.DIST_LIST_CHECKBOXES, variable)) {
+                continue
+            }
+            if (this._isTicked(producer[variable])) {
+                names.push(this.DIST_LIST_CHECKBOXES[variable])
+            }
+        }
+        if (!names.length) return ''
+
+        var ids = []
+        var found = {}
+        var gr = new GlideRecord('sys_user_group')
+        gr.addQuery('name', 'IN', names.join(','))
+        gr.addQuery('active', true)
+        gr.query()
+        while (gr.next()) {
+            ids.push(gr.getUniqueValue())
+            found[gr.getValue('name')] = true
+        }
+
+        for (var i = 0; i < names.length; i++) {
+            if (!found[names[i]]) {
+                gs.warn(
+                    '[FlashPayload] distribution list group "' +
+                        names[i] +
+                        '" was selected but no active sys_user_group of that name exists; skipped.'
+                )
+            }
+        }
+
+        return ids.join(',')
+    },
+
+    /**
+     * The REVERSE of distListsFromProducer(): which distribution-list
+     * checkbox is ticked for a stored group_list value.
+     *
+     * Resolved with exactly the same rule (DIST_LIST_CHECKBOXES name
+     * -> ACTIVE sys_user_group), so a value written by
+     * distListsFromProducer() reads back as the same ticks. Used by
+     * the portal record page to pre-tick the checkboxes.
+     *
+     * @param {string} groupList glide_list CSV of sys_user_group sys_ids
+     * @return {Object} {flash_dist_<x>: boolean} for every checkbox
+     */
+    distListsToProducer: function (groupList) {
+        var ticks = {}
+        for (var variable in this.DIST_LIST_CHECKBOXES) {
+            if (Object.prototype.hasOwnProperty.call(this.DIST_LIST_CHECKBOXES, variable)) {
+                ticks[variable] = false
+            }
+        }
+
+        var groups = this.distListGroups()
+        var ids = this.toArray(groupList)
+        for (var i = 0; i < ids.length; i++) {
+            if (groups[ids[i]]) ticks[groups[ids[i]]] = true
+        }
+        return ticks
+    },
+
+    /**
+     * Every ACTIVE sys_user_group a distribution-list checkbox maps
+     * to, as {group sys_id: checkbox variable name}. Same name + active
+     * rule as distListsFromProducer(), so the two stay symmetric.
+     * @return {Object}
+     */
+    distListGroups: function () {
+        var byName = {}
+        var names = []
+        for (var variable in this.DIST_LIST_CHECKBOXES) {
+            if (!Object.prototype.hasOwnProperty.call(this.DIST_LIST_CHECKBOXES, variable)) {
+                continue
+            }
+            byName[this.DIST_LIST_CHECKBOXES[variable]] = variable
+            names.push(this.DIST_LIST_CHECKBOXES[variable])
+        }
+
+        var out = {}
+        var gr = new GlideRecord('sys_user_group')
+        gr.addQuery('name', 'IN', names.join(','))
+        gr.addQuery('active', true)
+        gr.query()
+        while (gr.next()) {
+            out[gr.getUniqueValue()] = byName[gr.getValue('name')]
+        }
+        return out
+    },
+
+    /** Normalise the many truthy forms a checkbox answer can take. */
+    _isTicked: function (value) {
+        var raw = String(value === null || value === undefined ? '' : value).toLowerCase()
+        return raw === 'true' || raw === '1' || raw === 'yes' || raw === 'on'
+    },
+
+    /* ── internals ───────────────────────────────────────────────── */
+
+    /** Merge src over dest, one level deep for plain nested objects. */
+    _mergeInto: function (dest, src) {
+        for (var key in src) {
+            if (!Object.prototype.hasOwnProperty.call(src, key)) continue
+
+            var value = src[key]
+            var existing = dest[key]
+
+            if (
+                existing &&
+                typeof existing === 'object' &&
+                !Array.isArray(existing) &&
+                value &&
+                typeof value === 'object' &&
+                !Array.isArray(value)
+            ) {
+                for (var inner in value) {
+                    if (Object.prototype.hasOwnProperty.call(value, inner)) {
+                        existing[inner] = value[inner]
+                    }
+                }
+                continue
+            }
+
+            if (value === undefined || value === null) continue
+            dest[key] = value
+        }
+        return dest
+    },
+
+    type: 'FlashPayload',
+}
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 15:10:10</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>6915ddf8c9c843ceb1b30081593ba416</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>FlashPayload</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_script_include_6915ddf8c9c843ceb1b30081593ba416</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 15:10:10</sys_updated_on>
+    </sys_script_include>
+</record_update>

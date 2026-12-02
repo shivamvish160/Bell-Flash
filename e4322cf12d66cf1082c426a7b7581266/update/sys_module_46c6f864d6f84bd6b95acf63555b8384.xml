@@ -1,0 +1,2327 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[var NetsTicketSync = Class.create()
+
+/* `global.` IS REQUIRED. Inside a scoped application an unqualified
+ * `AbstractAjaxProcessor` resolves against THIS scope, where it does
+ * not exist, so the class never loads and every GlideAjax call
+ * silently returns nothing.
+ *
+ * This is not theoretical: the predecessor class, JiraTicketLookup,
+ * omitted the prefix (while its own comment claimed it was present)
+ * and failed on the instance with
+ *   "AbstractAjaxProcessor undefined, maybe missing global qualifier"
+ * which is why the NETS ticket lookup has never worked and why no
+ * NETS Flash has ever been submitted. The documented form, per the
+ * `scriptinclude-api` topic's own example, is `global.`-qualified.
+ *
+ * `global` here is the platform's global APPLICATION SCOPE namespace,
+ * NOT the Node.js global object, so the SDK's
+ * `no-unsupported-node-builtins` lint rule is a false positive. That
+ * rule reports every read of the global `global` binding, which is
+ * why `global.AbstractAjaxProcessor` AND the bracket form
+ * `global['AbstractAjaxProcessor']` are both rejected by the build.
+ * Inline ESLint directives are honoured by the SDK linter, so the
+ * rule is suppressed for exactly this one reference rather than
+ * dropping the qualifier and breaking the class at runtime. */
+/* eslint-disable-next-line no-unsupported-node-builtins */
+NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+    /* ──────────────────────────────────────────────────────────────
+     * Bell Flash -- NETS trouble-ticket integration.
+     *
+     * ONE class owns the whole NETS path:
+     *   fetch(id)   retrieve + map a NETS ticket   (no writes)
+     *   upsert(id)  fetch, then CREATE or UPDATE the matching
+     *               incident                        (idempotent)
+     *
+     * ── WHY THE UPSERT IS NOT IN THE RECORD PRODUCER ────────────
+     * NETS data changes, so a refresh must be runnable repeatedly
+     * and must UPDATE an incident that already exists. A record
+     * producer always INSERTS and `current.setAbortAction()` is
+     * forbidden in producer scripts, so an RP physically cannot
+     * update in place. Routing a refresh through one would burn an
+     * incident number per run, merge asynchronously, and briefly
+     * create a row carrying `correlation_display` = 'Bell Flash -
+     * NETS' -- which is exactly what the "NNOC Flash Notification"
+     * triggers on, so every refresh would email the contributor
+     * group.
+     *
+     * Keeping the upsert here means NO transient row is ever
+     * created, so that whole class of problem does not arise. The
+     * NETS producer keeps AUTHORING a Flash; this class keeps the
+     * incident in step with NETS.
+     *
+     * ── THE OWNERSHIP RULE (why a refresh is safe) ──────────────
+     * A refresh must never destroy what a human composed. Fields
+     * are therefore split by owner:
+     *
+     *   NETS OWNS (overwritten every sync)
+     *     description, work_start, due_date, cause,
+     *     impact + urgency (derived from severity),
+     *     payload: nets_ticket, nets_reference, technology,
+     *              region_affected, severity, nets_state,
+     *              nets_last_update, nets_synced_on
+     *
+     *   THE SUBMITTER OWNS (never touched here)
+     *     condition_level, regions, group_list (distribution
+     *     lists), impacts.*, residential.*, comments
+     *
+     * `short_description` is regenerated ONLY once a condition
+     * level exists, because the title is built from condition level
+     * + regions + description; regenerating it before a human has
+     * chosen those would replace a good title with a worse one.
+     *
+     * ── THE ACTIVITY LOG ────────────────────────────────────────
+     * The NETS worklog (the activity log) is the one piece of NETS
+     * data that CANNOT be mirrored into the payload:
+     * FlashPayload.PAYLOAD_MAX is 4000 characters and set()
+     * truncates, while a live ticket's worklog is several KB. It is
+     * therefore posted into the append-only `work_notes` journal,
+     * one journal entry per worklog entry, each prefixed with
+     * FlashPayload.NETS_JOURNAL_PREFIX by worklogJournalEntry() so
+     * the email can tell a NETS entry from the Status Update a
+     * human typed. See postWorklog().
+     *
+     * ── IDEMPOTENCE ─────────────────────────────────────────────
+     * Running twice in a row must not duplicate anything. The id of
+     * the last worklog entry posted as a journal is remembered in
+     * the payload (`nets_last_worklog_id`) and acts as a WATERMARK:
+     * postWorklog() resolves that id back to its creationDate in the
+     * incoming worklog and posts only the entries above it, so a
+     * second sync of an unchanged ticket posts NOTHING.
+     *
+     * ── FAILURE POLICY ─────────────────────────────────────────
+     * Nothing here throws. Every method returns a structured result
+     * with a `success` flag and a human-readable `message`, so a UI
+     * action, a widget and a scheduled job can all report the
+     * outcome instead of dying.
+     * ────────────────────────────────────────────────────────────── */
+
+    /* ── integration configuration ──────────────────────────────
+     * Verified on the instance: the REST message must be
+     * constructed by NAME -- passing its sys_id raises
+     * "Unable to find REST Message Record with Name: <sys_id>".
+     * Endpoint: .../netsms/troubleTicket/${id}, GET, basic auth
+     * inherited from the parent message. */
+    REST_MESSAGE: 'Bell Flash - Nets App Integration',
+    REST_FUNCTION: 'Default GET',
+    ID_PARAMETER: 'id',
+
+    /** Overridable so a test/UAT endpoint can be swapped per env. */
+    MESSAGE_PROPERTY: 'x_bellc_bell_flash.nets.rest.message',
+
+    FLASH_TYPE: 'NETS',
+    TABLE: 'incident',
+
+    /**
+     * Accepted ticket id shapes:
+     *   IN0000033439760   NETS trouble-ticket id (NO hyphen)
+     *   NETS-123456       Jira-style key
+     *
+     * The predecessor's pattern was /^[A-Z][A-Z0-9_]+-\d+$/, which
+     * REQUIRES a hyphen and therefore rejected every real NETS id --
+     * confirmed against both sample tickets. Both shapes are
+     * accepted here so existing Jira-style references keep working.
+     */
+    ID_PATTERN: /^(IN\d{6,}|[A-Z][A-Z0-9_]*-[A-Z0-9_]*\d+)$/,
+
+    MSG_REQUIRED: 'Enter a NETS ticket number, like IN0000033439760',
+    MSG_FORMAT: 'Ticket number must look like IN0000033439760 or NETS-123456',
+
+    /** Longest ticket id accepted from a client. A real NETS id is 15
+     *  characters; anything much longer is a malformed or hostile
+     *  parameter and is rejected before it reaches the REST call. */
+    MAX_TICKET_LENGTH: 40,
+
+    /**
+     * ⚠️ MUST set up the AbstractAjaxProcessor state, or EVERY
+     * GlideAjax entry point on this class dies before it runs.
+     *
+     * The parent's initialize() stores the inbound AJAX request on
+     * `this.request`, and the inherited `getParameter(name)` reads
+     * `this.request.getParameter(name)`. Overriding initialize()
+     * without doing the same left `this.request` undefined, so the
+     * FIRST statement of every client entry point --
+     * `this.getParameter('sysparm_ticket')` -- threw a TypeError.
+     *
+     * That throw happened BEFORE any of the internal try/catch
+     * blocks could catch it (it is evaluated while building the
+     * argument to prefill()), so the exception escaped the
+     * processor and GlideAjax returned an EMPTY response. The
+     * catalog form then hit its `if (!answer)` branch and reported
+     * "NETS lookup did not respond" for every ticket number -- even
+     * though fetch(), prefill() and the REST message were all
+     * verified working when called server-side. The two sibling
+     * client-callable classes (JiraTicketLookup, FlashCatalogAjax)
+     * do NOT override initialize, which is exactly why they
+     * responded and this one did not.
+     *
+     * The three fields are assigned explicitly rather than by
+     * calling `global.AbstractAjaxProcessor.prototype.initialize`
+     * so this stays clear of the SDK's `no-unsupported-node-builtins`
+     * lint rule, which rejects every read of the global `global`
+     * binding. The inherited helpers (getParameter, newItem, ...)
+     * still come from the prototype chain untouched.
+     *
+     * The arguments are accepted and stored verbatim, so a plain
+     * server-side `new NetsTicketSync()` from a business rule,
+     * scheduled job or background script keeps working -- they are
+     * simply recorded as undefined, exactly as the parent would.
+     */
+    initialize: function (request, responseXML, gc) {
+        this.request = request
+        this.responseXML = responseXML
+        this.gc = gc
+        this._flash = new FlashPayload()
+    },
+
+    /* ══════════════════════════════════════════════════════════
+     * CLIENT ENTRY POINTS (GlideAjax)
+     * ══════════════════════════════════════════════════════════ */
+
+    /** Read-only lookup, used by the catalog form to prefill. */
+    lookupFromClient: function () {
+        return JSON.stringify(this.fetch(this.getParameter('sysparm_ticket')))
+    },
+
+    /** Fetch + create/update, used by the sync widget. */
+    syncFromClient: function () {
+        return JSON.stringify(this.upsert(this.getParameter('sysparm_ticket')))
+    },
+
+    /**
+     * THE RESUBMISSION PATH. Apply the SUBMITTER'S FORM ANSWERS to
+     * the incident this NETS ticket already has, then refresh the
+     * NETS data on top of it.
+     *
+     * ── WHY THIS EXISTS (and why syncFromClient was not enough) ──
+     * The NETS producer's onSubmit guard (flash-submit-guard.js)
+     * cancels the submission when a Flash notification already
+     * exists for the ticket, so the before-insert business rule
+     * "Bell Flash - NETS insert or update" -- which DOES merge the
+     * answers correctly -- never runs on that path. The guard used
+     * to call syncFromClient instead, and upsert() only refreshes
+     * NETS-OWNED fields: the submitter's condition level, regions,
+     * distribution lists, severity, impacts, residential counts,
+     * status update and comments were never passed in and never
+     * reached the incident. The submitter saw a success banner and
+     * `changed: []`. This method is the missing half.
+     *
+     * ── PARAMETERS (the client contract) ────────────────────────
+     *   sysparm_ticket   the NETS ticket number, e.g. IN0000033439760
+     *   sysparm_answers  a JSON OBJECT of the submitter's answers,
+     *                    keyed by catalog VARIABLE NAME exactly as
+     *                    they appear in variable-sets-flash.now.ts
+     *                    (flash_condition_level, flash_regions,
+     *                    flash_dist_* , flash_status_update, ...).
+     *                    ONE json parameter rather than ~40
+     *                    sysparm_* ones: the distribution-list set
+     *                    alone is 19 variables.
+     *
+     * ── RESPONSE (JSON string) ──────────────────────────────────
+     *   success  boolean
+     *   action   'updated' | 'none'
+     *   number   incident number, e.g. 'INC0018263'
+     *   sys_id   its sys_id
+     *   ticket   the normalised ticket
+     *   changed  array of what actually changed, so the client can
+     *            tell "it worked" from "nothing needed changing"
+     *   message  human-readable sentence naming the incident
+     *
+     * Nothing throws out of here. An escaping exception makes
+     * GlideAjax return an EMPTY response, which the form can only
+     * report as "did not respond" -- the exact unhelpful symptom the
+     * initialize() bug produced (see the note on initialize()).
+     */
+    updateFromForm: function () {
+        try {
+            return JSON.stringify(
+                this.applyForm(
+                    this.getParameter('sysparm_ticket'),
+                    this.getParameter('sysparm_answers')
+                )
+            )
+        } catch (e) {
+            gs.error('[NetsTicketSync] updateFromForm failed: ' + e)
+            return JSON.stringify({
+                success: false,
+                action: 'none',
+                sys_id: '',
+                number: '',
+                ticket: this._txt(this.getParameter('sysparm_ticket')),
+                changed: [],
+                message:
+                    'The update failed on the server. Nothing was changed; ' +
+                    'an administrator can find the reason in the system log.',
+            })
+        }
+    },
+
+    /**
+     * Read-only lookup for the NETS Flash producer's ticket POPUP.
+     *
+     * Same data as lookupFromClient plus the one thing the popup has
+     * to tell the submitter BEFORE they fill the form in: whether
+     * submitting will CREATE a new incident or UPDATE the Flash
+     * notification that already exists for this ticket. The answer
+     * is computed with exactly the test the before-insert business
+     * rule will apply (correlation_id + the 'Bell Flash - NETS'
+     * marker), so the popup cannot promise something the submit
+     * path will not do.
+     *
+     * Response (the client contract):
+     *   found            boolean -- was the ticket retrieved
+     *   ticket           normalised id, '' when none was supplied
+     *   error            human-readable reason when !found
+     *   fields           map() output, or null when !found
+     *   fields_display   the datetime values in the SESSION's display
+     *                    format, which is what g_form.setValue()
+     *                    needs for a date/time variable
+     *   existing         incident number already holding this ticket
+     *   existing_number  same value, explicitly named
+     *   existing_sys_id  its sys_id
+     *   will_update      true when submitting will UPDATE `existing`
+     *   message          ready-to-show create-vs-update sentence
+     */
+    prefillFromClient: function () {
+        try {
+            return JSON.stringify(this.prefill(this.getParameter('sysparm_ticket')))
+        } catch (e) {
+            /* An escaping throw makes GlideAjax return an EMPTY
+             * response, and an empty response is indistinguishable
+             * from a network failure at the client -- all the form
+             * can say is "did not respond", which is exactly the
+             * unhelpful symptom the initialize() bug produced. A
+             * structured failure instead gives the submitter a real
+             * reason and puts the cause in the system log. */
+            gs.error('[NetsTicketSync] prefillFromClient failed: ' + e)
+            return JSON.stringify({
+                found: false,
+                ticket: '',
+                error: String(e),
+                fields: null,
+                fields_display: {},
+                existing: '',
+                existing_number: '',
+                existing_sys_id: '',
+                will_update: false,
+                message:
+                    'The NETS lookup failed on the server. Enter the ticket detail manually; ' +
+                    'an administrator can find the reason in the system log.',
+            })
+        }
+    },
+
+    /**
+     * @param {string} netsId
+     * @return {Object} see prefillFromClient
+     */
+    prefill: function (netsId) {
+        /* Parameters from a client are never trusted. fetch() already
+         * rejects an empty id and anything that is not a NETS / Jira
+         * id shape; the only extra check needed here is a length cap,
+         * so an absurd parameter is refused before the REST call. */
+        var raw = this._txt(netsId)
+        if (raw.length > this.MAX_TICKET_LENGTH) {
+            return this._prefillResult(
+                this._fail(raw.substring(0, this.MAX_TICKET_LENGTH), this.MSG_FORMAT),
+                null
+            )
+        }
+
+        var fetched = this.fetch(raw)
+
+        /* Re-read the matching incident (same findIncident() the
+         * upsert uses) so the create-vs-update verdict can take the
+         * Flash marker into account -- findIncident() keys on
+         * correlation_id alone, and an incident that carries this
+         * ticket number for a DIFFERENT notification type must not be
+         * reported as "will be updated". */
+        var existing = fetched.found ? this.findIncident(fetched.ticket) : null
+
+        return this._prefillResult(fetched, existing)
+    },
+
+    /** Shape a fetch() result into the popup's contract. */
+    _prefillResult: function (fetched, existing) {
+        var number = existing ? this._txt(existing.getValue('number')) : ''
+        var display = existing ? this._txt(existing.getValue('correlation_display')) : ''
+        var expected = this._flash.correlationDisplay(this.FLASH_TYPE)
+
+        /* A non-empty display that is not ours means the submit path
+         * will refuse to touch that incident, so this submission will
+         * create a new one. */
+        var mine = !!existing && (!display || display === expected)
+
+        var result = {
+            found: !!fetched.found,
+            ticket: this._txt(fetched.ticket),
+            error: this._txt(fetched.error),
+            fields: fetched.fields || null,
+            fields_display: this._displayDates(fetched.fields),
+            existing: number,
+            existing_number: number,
+            existing_sys_id: existing ? existing.getUniqueValue() : '',
+            will_update: !!fetched.found && mine && !!number,
+            message: '',
+        }
+
+        if (!result.found) {
+            result.message = result.error
+            return result
+        }
+
+        if (result.will_update) {
+            result.message =
+                'NETS ticket ' +
+                result.ticket +
+                ' already has the Flash notification ' +
+                number +
+                '. Submitting this form will UPDATE ' +
+                number +
+                ' rather than create a second incident.'
+        } else if (number) {
+            result.message =
+                'Submitting this form will CREATE a new incident. ' +
+                number +
+                ' also carries ticket ' +
+                result.ticket +
+                ', but it is recorded as "' +
+                display +
+                '", not "' +
+                expected +
+                '", so it will not be touched.'
+        } else {
+            result.message =
+                'No Flash notification exists for NETS ticket ' +
+                result.ticket +
+                ' yet, so submitting this form will CREATE a new incident.'
+        }
+
+        return result
+    },
+
+    /**
+     * The mapped datetimes in the session user's DISPLAY format.
+     *
+     * map() returns the platform's internal 'yyyy-MM-dd HH:mm:ss',
+     * which is what GlideRecord.setValue() wants but NOT what
+     * g_form.setValue() wants on a date/time variable -- that needs
+     * the display format, or the value is rejected / mangled.
+     *
+     * @param {Object} fields map() output
+     * @return {Object} always an object, never null
+     */
+    _displayDates: function (fields) {
+        var display = {
+            work_start: '',
+            due_date: '',
+            service_affecting_start: '',
+            service_affecting_end: '',
+        }
+        if (!fields) return display
+
+        display.work_start = this._toDisplay(fields.work_start)
+        display.due_date = this._toDisplay(fields.due_date)
+        display.service_affecting_start = this._toDisplay(fields.service_affecting_start)
+        display.service_affecting_end = this._toDisplay(fields.service_affecting_end)
+        return display
+    },
+
+    /* ══════════════════════════════════════════════════════════
+     * FETCH -- retrieve and map. Makes no database changes.
+     * ══════════════════════════════════════════════════════════ */
+
+    /**
+     * @param {string} netsId e.g. 'IN0000033439760'
+     * @return {Object} {found, ticket, fields, existing, error}
+     *         `existing` names the incident already holding this id,
+     *         so the caller can say "this will update INC00123".
+     */
+    fetch: function (netsId) {
+        var ticket = this.normaliseId(netsId)
+
+        if (!ticket) return this._fail('', this.MSG_REQUIRED)
+        if (!this.ID_PATTERN.test(ticket)) return this._fail(ticket, this.MSG_FORMAT)
+
+        var body
+        try {
+            var request = new sn_ws.RESTMessageV2(
+                gs.getProperty(this.MESSAGE_PROPERTY, this.REST_MESSAGE),
+                this.REST_FUNCTION
+            )
+            request.setStringParameterNoEscape(this.ID_PARAMETER, ticket)
+
+            var response = request.execute()
+            var status = response.getStatusCode()
+
+            if (status == 404) {
+                return this._fail(ticket, 'Ticket ' + ticket + ' was not found in NETS')
+            }
+            if (status < 200 || status >= 300) {
+                return this._fail(ticket, 'NETS lookup failed with HTTP ' + status)
+            }
+
+            body = response.getBody()
+        } catch (e) {
+            gs.error('[NetsTicketSync] fetch of ' + ticket + ' failed: ' + e)
+            return this._fail(ticket, 'NETS lookup failed: ' + e)
+        }
+
+        var data
+        try {
+            data = JSON.parse(body)
+        } catch (e2) {
+            gs.error('[NetsTicketSync] unreadable NETS response for ' + ticket + ': ' + e2)
+            return this._fail(ticket, 'NETS returned an unreadable response')
+        }
+
+        /* A 200 with a body that has no id is not a usable ticket. */
+        if (!data || !this._txt(data.id)) {
+            return this._fail(ticket, 'NETS returned no ticket detail for ' + ticket)
+        }
+
+        var found = this.findIncident(ticket)
+
+        return {
+            found: true,
+            ticket: ticket,
+            fields: this.map(data),
+            existing: found ? found.getValue('number') : '',
+            existing_sys_id: found ? found.getUniqueValue() : '',
+            error: '',
+        }
+    },
+
+    /* ══════════════════════════════════════════════════════════
+     * UPSERT -- create or update, idempotent.
+     * ══════════════════════════════════════════════════════════ */
+
+    /**
+     * @param {string} netsId e.g. 'IN0000033439760'
+     * @return {Object} {success, action, sys_id, number, ticket,
+     *                   changed, message}
+     *         action is 'created' | 'updated' | 'none'
+     */
+    upsert: function (netsId) {
+        var result = {
+            success: false,
+            action: 'none',
+            sys_id: '',
+            number: '',
+            ticket: '',
+            changed: [],
+            message: '',
+        }
+
+        try {
+            var fetched = this.fetch(netsId)
+            result.ticket = fetched.ticket
+
+            if (!fetched.found) {
+                result.message = fetched.error
+                return result
+            }
+
+            var existing = this.findIncident(fetched.ticket)
+
+            return existing
+                ? this._update(existing, fetched.fields, result)
+                : this._create(fetched.fields, result)
+        } catch (e) {
+            gs.error('[NetsTicketSync] upsert of ' + netsId + ' failed: ' + e)
+            result.message = 'Sync failed: ' + e
+            return result
+        }
+    },
+
+    /**
+     * The incident carrying this NETS id, or null.
+     * `correlation_id` is where the Flash producers already store
+     * the NETS / Jira ticket number, so it is the natural key.
+     * Oldest first, so a historic duplicate cannot shadow the
+     * original.
+     * @param {string} ticket
+     * @return {GlideRecord|null} positioned record
+     */
+    findIncident: function (ticket) {
+        var gr = new GlideRecord(this.TABLE)
+        gr.addQuery('correlation_id', ticket)
+        gr.orderBy('sys_created_on')
+        gr.setLimit(1)
+        gr.query()
+        return gr.next() ? gr : null
+    },
+
+    /* ── create ────────────────────────────────────────────────── */
+
+    _create: function (fields, result) {
+        var gr = new GlideRecord(this.TABLE)
+        gr.initialize()
+
+        gr.setValue('correlation_id', fields.nets_ticket)
+        gr.setValue('correlation_display', this._flash.correlationDisplay(this.FLASH_TYPE))
+
+        /* Attribution. MANDATORY, not cosmetic: every active OOB read
+         * ACL on `incident` needs a role, and a non-itil user can
+         * only read rows where they are opened_by / caller_id /
+         * watch_list. Without this the submitter cannot open the
+         * incident they just synced. */
+        gr.setValue('opened_by', gs.getUserID())
+        gr.setValue('caller_id', gs.getUserID())
+
+        gr.setValue('contact_type', 'self-service')
+        gr.setValue('state', 1)
+
+        this._applyNetsFields(gr, fields)
+
+        /* No condition level or regions are known yet (NETS supplies
+         * neither -- see map()), so the title falls back to the
+         * ticket plus the NETS description. map().condition_level is
+         * a FORM-PREFILL heuristic and is deliberately NOT used by
+         * any sync path. */
+        gr.setValue(
+            'short_description',
+            this._flash.buildTitle({
+                ticket: fields.nets_ticket,
+                conditionLevel: '',
+                regionLabel: '',
+                shortDescription: fields.description,
+            })
+        )
+
+        /* First sync: the WHOLE NETS activity log becomes the opening
+         * history, oldest entry first so work_notes reads
+         * chronologically, and the watermark remembers the newest id
+         * posted so a later sync repeats none of it. Nothing is
+         * posted here if the ticket has no worklog. */
+        var payload = this._netsPayload(fields, this._flash.blank())
+        var posted = this.postWorklog(gr, fields.worklog, '')
+        if (posted.newest_id) payload.nets_last_worklog_id = posted.newest_id
+
+        this._flash.set(gr, payload)
+
+        var sysId = gr.insert()
+        if (!sysId) {
+            result.message =
+                'Could not create an incident for ' +
+                fields.nets_ticket +
+                '. Check that you have create access to incident.'
+            gs.error('[NetsTicketSync] insert refused for ' + fields.nets_ticket)
+            return result
+        }
+
+        result.success = true
+        result.action = 'created'
+        result.sys_id = sysId
+        result.number = gr.getValue('number')
+        result.changed = ['created']
+        result.message = 'Created ' + result.number + ' from NETS ticket ' + fields.nets_ticket
+        return result
+    },
+
+    /* ── update ────────────────────────────────────────────────── */
+
+    _update: function (gr, fields, result) {
+        var number = gr.getValue('number')
+
+        /* GUARD: never convert someone else's record. An incident
+         * that is a General Flash, or not a Flash at all, happens to
+         * share this correlation_id -- refuse rather than overwrite
+         * a notification a human authored for a different purpose.
+         * The test itself lives in _foreignNotification() so the
+         * form-driven path (applyForm) applies the IDENTICAL rule. */
+        var display = this._txt(gr.getValue('correlation_display'))
+        var expected = this._flash.correlationDisplay(this.FLASH_TYPE)
+
+        var refusal = this._foreignNotification(gr, fields.nets_ticket)
+        if (refusal) {
+            result.message = refusal
+            gs.warn('[NetsTicketSync] ' + result.message)
+            return result
+        }
+
+        var payload = this._flash.get(gr)
+        var changed = []
+
+        /* Only NETS-owned columns. Everything the submitter composed
+         * -- condition level, regions, distribution lists, impacts,
+         * residential counts, comments -- is deliberately untouched. */
+        changed = changed.concat(this._applyNetsFields(gr, fields))
+
+        /* Stamp the marker if it was blank (an incident created
+         * before the marker existed). */
+        if (!display) {
+            gr.setValue('correlation_display', expected)
+            changed.push('correlation_display')
+        }
+
+        /* Regenerate the title ONLY when a human has supplied a
+         * condition level; otherwise the generated title would be
+         * strictly worse than whatever is there. */
+        if (this._txt(payload.condition_level)) {
+            var regions = payload.regions && payload.regions.length ? payload.regions : []
+            var title = this._flash.buildTitle({
+                ticket: fields.nets_ticket,
+                conditionLevel: payload.condition_level,
+                regionLabel: regions.join(', '),
+                shortDescription: fields.description,
+            })
+            if (title && title !== gr.getValue('short_description')) {
+                gr.setValue('short_description', title)
+                changed.push('short_description')
+            }
+        }
+
+        /* Append only the NETS worklog entries ABOVE the watermark --
+         * this is what keeps repeated syncs from duplicating journal
+         * entries. On an unchanged ticket nothing is posted and the
+         * watermark does not move. */
+        var posted = this.postWorklog(gr, fields.worklog, payload.nets_last_worklog_id)
+        if (posted.posted) {
+            changed.push('work_notes (' + posted.posted + ' NETS worklog)')
+        }
+
+        var netsPayload = this._netsPayload(fields, payload)
+        /* The watermark is owned by postWorklog(), never by the field
+         * mapping: it must record what was actually POSTED, not what
+         * NETS happens to be showing. */
+        if (posted.newest_id) netsPayload.nets_last_worklog_id = posted.newest_id
+
+        /* Save vs Send marker (FlashPayload.blank): a NETS sync is NOT
+         * a portal Save, so it clears any 'save' left by the portal and
+         * the "Updated" notification behaves exactly as before. */
+        netsPayload.last_save_mode = ''
+
+        this._flash.set(gr, netsPayload)
+
+        if (!gr.update()) {
+            result.message =
+                'Could not update ' + number + '. Check that you have write access to it.'
+            gs.error('[NetsTicketSync] update refused for ' + number)
+            return result
+        }
+
+        result.success = true
+        result.action = 'updated'
+        result.sys_id = gr.getUniqueValue()
+        result.number = number
+        result.changed = changed
+        result.message = changed.length
+            ? 'Updated ' + number + ' from NETS (' + changed.join(', ') + ')'
+            : 'Updated ' + number + ' from NETS (no field values changed)'
+        return result
+    },
+
+    /* ══════════════════════════════════════════════════════════
+     * APPLY FORM -- a resubmission of the NETS producer.
+     *
+     * ── OWNERSHIP ON THIS PATH ──────────────────────────────────
+     * Unlike a background sync (upsert), the submitter has JUST
+     * answered every question, so their answers WIN over NETS for
+     * the fields they own. NETS is still refreshed, but it is
+     * applied FIRST and the answers are written over the top, so a
+     * stale NETS description can never beat what the human typed.
+     *
+     * The semantics are deliberately the same as the before-insert
+     * business rule src/server/business-rules/flash-nets-upsert.js,
+     * which is the reference implementation for a resubmission:
+     *   - an EMPTY incoming value NEVER clears a populated field
+     *     (both NETS and the form legitimately send blanks)
+     *   - the payload is merged KEY BY KEY through FlashPayload, so
+     *     the NETS bookkeeping keys (nets_last_worklog_id,
+     *     nets_synced_on, nets_state, nets_last_update, ...) survive
+     *     a form-driven update
+     *   - `regions` replaces wholesale when any were chosen
+     *   - `impacts` / `residential` merge per leaf
+     *   - `opened_by` / `caller_id` are NOT merged (the original
+     *     submitter keeps ownership, and a non-itil author would
+     *     lose read access to their own record), and `state` is NOT
+     *     merged (reopening is a human decision)
+     * ══════════════════════════════════════════════════════════ */
+
+    /**
+     * @param {string} netsId          sysparm_ticket
+     * @param {string} answersJson     sysparm_answers (JSON object)
+     * @return {Object} see updateFromForm
+     */
+    applyForm: function (netsId, answersJson) {
+        var result = {
+            success: false,
+            action: 'none',
+            sys_id: '',
+            number: '',
+            ticket: '',
+            changed: [],
+            message: '',
+        }
+
+        /* Client parameters are never trusted: same normalisation,
+         * length cap and shape test the rest of the class uses. */
+        var ticket = this.normaliseId(netsId)
+        result.ticket = ticket
+
+        if (!ticket) {
+            result.message = this.MSG_REQUIRED
+            return result
+        }
+        if (ticket.length > this.MAX_TICKET_LENGTH || !this.ID_PATTERN.test(ticket)) {
+            result.message = this.MSG_FORMAT
+            return result
+        }
+
+        var answers = this._parseAnswers(answersJson)
+
+        /* The SAME key the whole app uses: correlation_id plus the
+         * 'Bell Flash - NETS' marker (checked just below), so what
+         * the popup promised and what happens here cannot drift. */
+        var gr = this.findIncident(ticket)
+        if (!gr) {
+            /* NOTHING IS CREATED HERE. The client only calls this on
+             * the update path; if the incident has gone, say so
+             * rather than quietly minting a second notification. */
+            result.message =
+                'No Flash notification was found for NETS ticket ' +
+                ticket +
+                ', so nothing was updated. Submit the form again to create one.'
+            gs.warn('[NetsTicketSync] applyForm found no incident for ' + ticket)
+            return result
+        }
+
+        result.number = this._txt(gr.getValue('number'))
+        result.sys_id = gr.getUniqueValue()
+
+        var refusal = this._foreignNotification(gr, ticket)
+        if (refusal) {
+            result.message = refusal
+            gs.warn('[NetsTicketSync] ' + refusal)
+            return result
+        }
+
+        var payload = this._flash.get(gr)
+
+        /* Read the journal watermark BEFORE anything touches the
+         * payload: postWorklog() owns it and only it may advance it. */
+        var watermark = this._txt(payload.nets_last_worklog_id)
+        var changed = []
+
+        /* ── NETS first ─────────────────────────────────────────
+         * A NETS outage must NOT lose the submitter's answers, so a
+         * failed fetch is logged and the update proceeds with the
+         * form answers alone. */
+        var fetched = this.fetch(ticket)
+        var fields = fetched.found ? fetched.fields : null
+
+        if (fields) {
+            changed = changed.concat(this._applyNetsFields(gr, fields))
+            payload = this._netsPayload(fields, payload)
+        } else {
+            gs.warn(
+                '[NetsTicketSync] updating ' +
+                    result.number +
+                    ' from the form answers only; NETS was not readable: ' +
+                    fetched.error
+            )
+        }
+
+        /* ── then the submitter, who wins ────────────────────────
+         * The merge itself (form columns, form payload, marker stamp,
+         * title, journals, the single write) lives in
+         * applyFormToRecord(), which the portal record page uses too,
+         * so there is ONE merge implementation. This path calls it in
+         * its DEFAULT mode: empty-never-clears, flash_type stamped
+         * 'NETS', the 'Bell Flash - NETS' marker stamped when blank,
+         * and update() always called -- exactly the behaviour this
+         * method had inline.
+         *
+         * ── journals, in this ORDER on purpose ────────────────
+         * The NETS worklog goes in first (oldest first, only above
+         * the watermark, so a repeat submission posts nothing
+         * twice), then the submitter's Status Update, so it stays
+         * the newest NON-NETS work_notes entry -- which is what the
+         * "NNOC Flash Notification" mail script prints in its
+         * Status Update row. The beforeJournals hook runs at exactly
+         * the point the worklog used to be posted (after the title,
+         * before _postFormJournals). */
+        var self = this
+        var merged = this.applyFormToRecord(gr, answers, {
+            ticket: ticket,
+            payload: payload,
+            changed: changed,
+            stampDisplay: this._flash.correlationDisplay(this.FLASH_TYPE),
+            beforeJournals: function (record, mergedPayload) {
+                var out = []
+                if (!fields) return out
+                var posted = self.postWorklog(record, fields.worklog, watermark)
+                if (posted.posted) {
+                    out.push('work_notes (' + posted.posted + ' NETS worklog)')
+                }
+                if (posted.newest_id) mergedPayload.nets_last_worklog_id = posted.newest_id
+                return out
+            },
+        })
+
+        merged.ticket = ticket
+        if (!merged.success) return merged
+
+        result = merged
+        result.message = result.changed.length
+            ? 'Updated ' +
+              result.number +
+              ' from your form answers and NETS (' +
+              result.changed.join(', ') +
+              ')'
+            : 'Updated ' +
+              result.number +
+              ': it already matched your answers and NETS, so no field values changed'
+
+        gs.info(
+            '[NetsTicketSync] ticket ' +
+                ticket +
+                ' form answers merged into ' +
+                result.number +
+                (result.changed.length ? ' (' + result.changed.join(', ') + ')' : ' (no changes)')
+        )
+
+        return result
+    },
+
+    /**
+     * THE ONE MERGE IMPLEMENTATION. Apply a set of record-producer
+     * answers to an ALREADY-LOADED incident and write it.
+     *
+     * Used by:
+     *   applyForm()            the NETS resubmission (default mode)
+     *   the portal record page bell_flash_record_detail (portal mode)
+     *
+     * Steps, in this order (the order applyForm always had):
+     *   1. _applyFormFields     columns
+     *   2. _applyFormPayload    payload keys
+     *   3. marker stamp         only when opts.stampDisplay is set
+     *   4. title rebuild        only when a title input changed
+     *   5. opts.beforeJournals  hook (applyForm posts the NETS worklog)
+     *   6. _postFormJournals    Status Update + Comments
+     *   7. FlashPayload.set + update()
+     *
+     * ── MODES ───────────────────────────────────────────────────
+     * DEFAULT (no flags -- the resubmission path): an EMPTY incoming
+     * value NEVER clears a populated field, flash_type is stamped
+     * 'NETS', update() is always called. Unchanged from before.
+     *
+     * PORTAL (opts.allowClear = true): the user is editing the
+     * record itself, so an answer key that is PRESENT and EMPTY
+     * deliberately CLEARS a submitter-owned field (description,
+     * cause, work_start, due_date, impacts.*, residential.*, the
+     * distribution lists). A key that is ABSENT is never touched, and
+     * NETS-derived / read-only keys are never cleared in either mode.
+     * Combine with:
+     *   keepFlashType   leave payload.flash_type alone (a General
+     *                   Flash must not be re-typed 'NETS')
+     *   requireMandatory  refuse when condition level, severity,
+     *                   regions or notification start would be empty
+     *                   or an answer is unreadable (validateFormAnswers)
+     *   skipIfUnchanged   no write when nothing changed
+     *   saveMode        'save' | 'send' (portal flash_record buttons)
+     *                   'save' -> payload.last_save_mode = 'save' (+ the
+     *                     post-write sys_mod_count), so the "Updated"
+     *                     notification's advanced condition SUPPRESSES
+     *                     the email for this write.
+     *                   'send' -> last_save_mode = 'send' and
+     *                     skipIfUnchanged is IGNORED: the user asked to
+     *                     send, so the write (payload stamp) happens even
+     *                     when no field changed, and the email goes out.
+     *                   absent (applyForm / NETS resubmission) ->
+     *                     last_save_mode = '' so it notifies as before.
+     *
+     * The caller owns authorisation: pass a GlideRecordSecure when the
+     * write must be decided by the platform ACLs (the portal does).
+     *
+     * @param {GlideRecord} gr incident, positioned on the record
+     * @param {Object|string} answers keyed by RP variable name (object
+     *        or JSON string)
+     * @param {Object} [opts] {allowClear, keepFlashType,
+     *        requireMandatory, skipIfUnchanged, ticket, payload,
+     *        changed, stampDisplay, beforeJournals}
+     * @return {Object} {success, action, sys_id, number, ticket,
+     *         changed, message} (+ errors when validation refused)
+     */
+    applyFormToRecord: function (gr, answers, opts) {
+        opts = opts || {}
+        var mode = {
+            allowClear: opts.allowClear === true,
+            keepFlashType: opts.keepFlashType === true,
+        }
+        /* Portal Save vs Send; '' for every other caller. */
+        var saveMode = opts.saveMode === 'save' || opts.saveMode === 'send' ? opts.saveMode : ''
+
+        var result = {
+            success: false,
+            action: 'none',
+            sys_id: '',
+            number: '',
+            ticket: this._txt(opts.ticket),
+            changed: [],
+            message: '',
+        }
+
+        if (!gr || !gr.isValidRecord()) {
+            result.message = 'No Flash notification was supplied, so nothing was updated.'
+            return result
+        }
+
+        result.number = this._txt(gr.getValue('number'))
+        result.sys_id = gr.getUniqueValue()
+
+        var parsed =
+            typeof answers === 'string' ? this._parseAnswers(answers) : this._flattenAnswers(answers)
+
+        if (opts.requireMandatory) {
+            var invalid = this.validateFormAnswers(parsed)
+            if (invalid.length) {
+                result.errors = invalid
+                result.message = invalid.join(' ')
+                return result
+            }
+        }
+
+        var payload = opts.payload || this._flash.get(gr)
+        var changed = (opts.changed || []).slice()
+
+        changed = changed.concat(this._applyFormFields(gr, parsed, mode))
+        changed = changed.concat(this._applyFormPayload(payload, parsed, mode))
+
+        /* Stamp the marker if it was blank (an incident created
+         * before the marker existed). Only the NETS path asks. */
+        if (opts.stampDisplay && !this._txt(gr.getValue('correlation_display'))) {
+            gr.setValue('correlation_display', opts.stampDisplay)
+            changed.push('correlation_display')
+        }
+
+        /* The merged record must still satisfy the producer's
+         * mandatory fields -- e.g. a NETS-synced record that never had
+         * a condition level cannot be saved from the portal without
+         * one. Nothing has been written yet, so refusing is safe. */
+        if (opts.requireMandatory) {
+            var missing = this._missingMandatory(gr, payload)
+            if (missing.length) {
+                result.errors = missing
+                result.message = missing.join(' ')
+                return result
+            }
+        }
+
+        /* ── the generated title ───────────────────────────────
+         * Rebuilt ONLY when one of its inputs actually changed, and
+         * from exactly the pieces the producer and the business rule
+         * use: [ticket] + condition level + regions - description. */
+        if (this._titleAffected(changed)) {
+            var regions =
+                payload.regions && payload.regions.length ? payload.regions.join(', ') : ''
+            var title = this._flash.buildTitle({
+                ticket: result.ticket,
+                conditionLevel: payload.condition_level,
+                regionLabel: regions,
+                shortDescription: this._txt(gr.getValue('description')),
+            })
+            if (title && title !== this._txt(gr.getValue('short_description'))) {
+                gr.setValue('short_description', title)
+                changed.push('short_description')
+            }
+        }
+
+        if (typeof opts.beforeJournals === 'function') {
+            changed = changed.concat(opts.beforeJournals(gr, payload) || [])
+        }
+
+        changed = changed.concat(this._postFormJournals(gr, parsed))
+
+        var unique = this._unique(changed)
+        /* Send is a deliberate "notify now": it never skips, so the
+         * stamp below still changes business_impact and the email goes. */
+        if (opts.skipIfUnchanged && saveMode !== 'send' && !unique.length) {
+            result.success = true
+            result.action = 'none'
+            result.message = 'No changes to save on ' + result.number + '.'
+            return result
+        }
+
+        /* ── the form-update stamp ──────────────────────────────
+         * "NNOC Flash Notification - Updated" fires on
+         * business_impactVALCHANGES (or group_listVALCHANGES). A save
+         * that only posts a Status Update / Comment, or only changes
+         * columns, leaves the payload byte-identical -- and the
+         * notification would stay silent. Stamping here, ONLY on a
+         * path that is about to write (a no-change portal save has
+         * already returned above), guarantees every form write
+         * changes business_impact and therefore notifies. */
+        payload.last_form_update_on = new GlideDateTime().getValue()
+
+        /* ── Save vs Send marker (FlashPayload.blank) ────────────
+         * 'save' is paired with the sys_mod_count this record will
+         * carry AFTER this update, so the notification suppresses ONLY
+         * this exact write; the next write by any path expires it.
+         * No saveMode (resubmission) clears it -> notifies as before. */
+        payload.last_save_mode = saveMode
+        payload.last_save_mode_mod = saveMode === 'save' ? this._nextModCount(gr) : ''
+
+        /* Written ONCE, through FlashPayload, after every merge --
+         * business_impact is never touched directly. */
+        this._flash.set(gr, payload)
+
+        if (!gr.update()) {
+            result.message =
+                'Could not update ' + result.number + '. Check that you have write access to it.'
+            gs.error('[NetsTicketSync] form update refused for ' + result.number)
+            return result
+        }
+
+        result.success = true
+        result.action = 'updated'
+        result.changed = unique
+        result.message = unique.length
+            ? 'Saved ' + result.number + ' (' + unique.join(', ') + ').'
+            : 'Saved ' + result.number + '; no field values changed.'
+        if (saveMode === 'save') {
+            result.message =
+                'Saved ' +
+                result.number +
+                (unique.length ? ' (' + unique.join(', ') + ')' : '') +
+                ' (no notification sent).'
+        } else if (saveMode === 'send') {
+            result.message =
+                'Saved ' +
+                result.number +
+                (unique.length ? ' (' + unique.join(', ') + ')' : '') +
+                ' and sent the update notification.'
+        }
+        result.save_mode = saveMode
+        return result
+    },
+
+    /** sys_mod_count the record will carry after its next update(),
+     *  as a string; '' when unreadable (the notification then sends). */
+    _nextModCount: function (gr) {
+        var count = parseInt(this._txt(gr.getValue('sys_mod_count')), 10)
+        return isNaN(count) ? '' : String(count + 1)
+    },
+
+    /**
+     * Shape / mandatory checks on the answers that are PRESENT.
+     * An absent key is not checked here (it is left untouched by the
+     * merge); _missingMandatory() checks the merged result instead.
+     *
+     * @param {Object} answers flattened answers
+     * @return {Array} human-readable problems ([] when valid)
+     */
+    validateFormAnswers: function (answers) {
+        var errors = []
+        if (!answers) return errors
+        var self = this
+
+        function has(key) {
+            return Object.prototype.hasOwnProperty.call(answers, key)
+        }
+        function val(key) {
+            return self._txt(answers[key])
+        }
+
+        if (has('flash_condition_level')) {
+            var level = val('flash_condition_level')
+            if (!level) errors.push('Condition level is required.')
+            else if (!/^\d+$/.test(level) || !this._conditionLabel(level)) {
+                errors.push('Condition level is not a valid choice.')
+            }
+        }
+
+        if (has('flash_severity')) {
+            var severity = val('flash_severity')
+            if (!severity) errors.push('Severity is required.')
+            else if (!/^[1-5]$/.test(severity)) errors.push('Severity must be 1 to 5.')
+        }
+
+        if (has('flash_regions') && !this._flash.toArray(answers.flash_regions).length) {
+            errors.push('Select at least one region.')
+        }
+
+        if (has('flash_notification_start')) {
+            var start = val('flash_notification_start')
+            if (!start) errors.push('Notification start date is required.')
+            else if (!this._formDateTime(start)) {
+                errors.push('Notification start date "' + start + '" is not a valid date/time.')
+            }
+        }
+
+        var etr = val('flash_etr')
+        if (etr && !this._formDateTime(etr)) {
+            errors.push('ETR date "' + etr + '" is not a valid date/time.')
+        }
+
+        return errors
+    },
+
+    /** Producer-mandatory values missing from the MERGED record. */
+    _missingMandatory: function (gr, payload) {
+        var missing = []
+        if (!this._txt(payload.condition_level)) missing.push('Condition level is required.')
+        if (!this._txt(payload.severity)) missing.push('Severity is required.')
+        if (!this._flash.toArray(payload.regions).length) missing.push('Select at least one region.')
+        if (!this._txt(gr.getValue('work_start'))) {
+            missing.push('Notification start date is required.')
+        }
+        /* The Flash notifications are addressed to the groups in
+         * group_list, so a Flash with none would email nobody. Checked
+         * on the MERGED record (validateFormAnswers only sees changed
+         * answers). Only reached with opts.requireMandatory, i.e. the
+         * portal record page -- resubmission semantics are unchanged. */
+        if (!this._flash.toArray(gr.getValue(this._flash.LIST_FIELD)).length) {
+            missing.push('Select at least one distribution list.')
+        }
+        return missing
+    },
+
+    /**
+     * PORTAL MODE ONLY: distribution-list checkboxes -> group_list,
+     * where UNTICKING removes a list.
+     *
+     * Only runs when at least one flash_dist_* answer is present.
+     * Groups on the record that no checkbox represents (added by an
+     * agent, or an inactive group) are PRESERVED, so the portal can
+     * never silently drop an audience it does not display.
+     */
+    _applyPortalDistLists: function (gr, answers) {
+        var present = false
+        for (var variable in this._flash.DIST_LIST_CHECKBOXES) {
+            if (
+                Object.prototype.hasOwnProperty.call(this._flash.DIST_LIST_CHECKBOXES, variable) &&
+                Object.prototype.hasOwnProperty.call(answers, variable)
+            ) {
+                present = true
+                break
+            }
+        }
+        if (!present) return []
+
+        var mapped = this._flash.distListGroups()
+        var current = this._flash.toArray(gr.getValue(this._flash.LIST_FIELD))
+        var next = []
+        for (var i = 0; i < current.length; i++) {
+            if (!mapped[current[i]]) next.push(current[i])
+        }
+        next = this._flash.toArray(
+            next.concat(this._flash.toArray(this._flash.distListsFromProducer(answers)))
+        )
+
+        if (this._sameSet(current, next)) return []
+        gr.setValue(this._flash.LIST_FIELD, next.join(','))
+        return [this._flash.LIST_FIELD]
+    },
+
+    /** Order-insensitive equality of two lists / CSVs. */
+    _sameSet: function (a, b) {
+        var left = this._flash.toArray(a).slice().sort()
+        var right = this._flash.toArray(b).slice().sort()
+        return left.join(',') === right.join(',')
+    },
+
+    /**
+     * The `sysparm_answers` JSON, flattened to trimmed strings.
+     *
+     * Parsed DEFENSIVELY: a malformed parameter must degrade to "no
+     * answers supplied" (so the NETS refresh still happens) rather
+     * than throw, because a throw out of a client-callable method
+     * makes GlideAjax return an empty response.
+     *
+     * Every catalog answer is a string, so nested objects / arrays
+     * are dropped: they could only confuse the empty-never-clears
+     * tests, and `flash_regions` already arrives as the glide_list
+     * CSV that FlashPayload.toArray() expects.
+     *
+     * @param {string} raw
+     * @return {Object} always an object, never null
+     */
+    _parseAnswers: function (raw) {
+        var answers = {}
+
+        var text = this._txt(raw)
+        if (!text) {
+            gs.warn('[NetsTicketSync] no sysparm_answers supplied; NETS refresh only.')
+            return answers
+        }
+
+        var parsed = null
+        try {
+            parsed = JSON.parse(text)
+        } catch (e) {
+            gs.warn('[NetsTicketSync] unreadable sysparm_answers, ignoring it: ' + e)
+            return answers
+        }
+
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return answers
+
+        return this._flattenAnswers(parsed)
+    },
+
+    /**
+     * An already-parsed answers OBJECT, flattened to trimmed strings
+     * with exactly the rules _parseAnswers() applies (null/undefined
+     * and nested objects/arrays dropped). Shared so the portal record
+     * page, which hands over an object rather than a JSON string,
+     * gets the identical normalisation.
+     *
+     * @param {Object} parsed
+     * @return {Object} always an object, never null
+     */
+    _flattenAnswers: function (parsed) {
+        var answers = {}
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return answers
+
+        for (var key in parsed) {
+            if (!Object.prototype.hasOwnProperty.call(parsed, key)) continue
+            var value = parsed[key]
+            if (value === null || value === undefined) continue
+            if (typeof value === 'object') continue
+            answers[key] = this._txt(value)
+        }
+
+        return answers
+    },
+
+    /**
+     * Write the submitter-answered COLUMNS. Returns what changed.
+     *
+     * EMPTY NEVER CLEARS: an unanswered variable arrives as '' and a
+     * resubmission must not wipe a value an earlier submission (or
+     * NETS) already supplied. Same put() shape as _applyNetsFields
+     * and as the business rule's put().
+     *
+     * @param {GlideRecord} gr incident
+     * @param {Object} answers _parseAnswers output
+     * @return {Array} changed column names
+     */
+    _applyFormFields: function (gr, answers, mode) {
+        var changed = []
+        var self = this
+
+        /* PORTAL MODE ONLY (mode.allowClear): the answer key is PRESENT
+         * and EMPTY, i.e. the user deliberately emptied the field. In
+         * the default (resubmission) mode this is always false, so
+         * empty-never-clears holds exactly as before. The test is on
+         * the RAW answer, so an unreadable date (converted to '') is
+         * never mistaken for a deliberate clear. */
+        function cleared(key) {
+            return (
+                !!(mode && mode.allowClear) &&
+                !!key &&
+                Object.prototype.hasOwnProperty.call(answers, key) &&
+                !self._txt(answers[key])
+            )
+        }
+
+        function put(column, value, key) {
+            var incoming = self._txt(value)
+            if (!incoming) {
+                if (!cleared(key)) return // empty never clears
+                if (!self._txt(gr.getValue(column))) return
+                gr.setValue(column, '')
+                changed.push(column)
+                return
+            }
+            if (self._txt(gr.getValue(column)) === incoming) return
+            gr.setValue(column, incoming)
+            changed.push(column)
+        }
+
+        put('description', answers.flash_description, 'flash_description')
+        put('cause', answers.flash_root_cause, 'flash_root_cause')
+
+        /* ── DATE/TIME CONVERSION HAPPENS HERE, ON THE SERVER ──────
+         * A date/time variable on the form holds its value in the
+         * SESSION USER'S DISPLAY format, while GlideRecord.setValue()
+         * requires the internal 'yyyy-MM-dd HH:mm:ss'. The client
+         * deliberately sends the raw display string and does NOT
+         * convert: only the server can apply the session's date
+         * format and timezone reliably (_formDateTime ->
+         * GlideDateTime.setDisplayValue), and a second, divergent
+         * implementation in the browser is how timezone bugs start.
+         * _toDisplay() is the same conversion in reverse, used by the
+         * lookup popup to fill these variables. */
+        put(
+            'work_start',
+            this._formDateTime(answers.flash_notification_start),
+            'flash_notification_start'
+        )
+        put('due_date', this._formDateTime(answers.flash_etr), 'flash_etr')
+
+        /* Flash severity 1-5 -> the mandatory impact + urgency pair.
+         * `priority` is derived by the platform and never set, and
+         * the OOB `severity` FIELD is never touched (it allows 1-3
+         * while Flash severity is 1-5). */
+        var severity = this._txt(answers.flash_severity)
+        if (severity) {
+            var sev = this._flash.severityToImpactUrgency(severity)
+            put('impact', sev.impact)
+            put('urgency', sev.urgency)
+        }
+
+        /* Distribution lists -> group_list. The answers object is
+         * keyed by variable name, which is exactly what
+         * FlashPayload.distListsFromProducer() reads, so the
+         * producer's checkbox -> group-name -> sys_id resolution is
+         * REUSED rather than re-implemented. Nothing ticked -> '' ->
+         * put() keeps the existing audience.
+         *
+         * PORTAL MODE replaces that with _applyPortalDistLists(), where
+         * unticking a list REMOVES it (and groups no checkbox
+         * represents are preserved). */
+        if (mode && mode.allowClear) {
+            var dist = this._applyPortalDistLists(gr, answers)
+            for (var d = 0; d < dist.length; d++) changed.push(dist[d])
+        } else {
+            put(this._flash.LIST_FIELD, this._flash.distListsFromProducer(answers))
+        }
+
+        return changed
+    },
+
+    /**
+     * Merge the submitter's answers into the PAYLOAD, key by key.
+     *
+     * Key by key, never wholesale, so the NETS bookkeeping keys the
+     * form knows nothing about (nets_last_worklog_id, nets_synced_on,
+     * nets_state, nets_last_update, nets_source, ...) survive.
+     * Mutates `payload`; the caller writes it with FlashPayload.set.
+     *
+     * @param {Object} payload the current payload
+     * @param {Object} answers _parseAnswers output
+     * @return {Array} changed payload keys
+     */
+    _applyFormPayload: function (payload, answers, mode) {
+        var changed = []
+        var self = this
+        var allowClear = !!(mode && mode.allowClear)
+
+        /* The resubmission path is NETS-only, so it stamps the type.
+         * The portal edits General Flashes too and leaves it alone. */
+        if (!(mode && mode.keepFlashType)) payload.flash_type = this.FLASH_TYPE
+
+        function put(key, value) {
+            var incoming = self._txt(value)
+            if (!incoming) return // empty never clears
+            if (self._txt(payload[key]) === incoming) return
+            payload[key] = incoming
+            changed.push(key)
+        }
+
+        /* The condition-level LABEL is stored, not the 1000-1007
+         * choice value -- same as the producer. */
+        put('condition_level', this._conditionLabel(answers.flash_condition_level))
+        put('severity', answers.flash_severity)
+
+        /* The read-only Jira-derived answers. The form is the only
+         * source of tm_reference (NETS has no equivalent). */
+        put('nets_reference', answers.flash_nets_reference)
+        put('tm_reference', answers.flash_tm_reference)
+        put('technology', answers.flash_technology)
+        put('region_affected', answers.flash_region_affected)
+
+        /* REGIONS REPLACE WHOLESALE when any were chosen -- a partial
+         * merge of two region lists would be meaningless -- and the
+         * existing list is kept when none were. Resolved NAMES are
+         * stored (what the mail script prints), falling back to the
+         * raw sys_ids when a location cannot be resolved, exactly as
+         * the producer does. */
+        var ids = this._flash.toArray(answers.flash_regions)
+        if (ids.length) {
+            var names = this._flash.getRegionNames(ids)
+            var regions = names.length ? names : ids
+            /* Portal mode compares as a SET: getRegionNames() returns
+             * database order, and re-saving the same regions in a
+             * different order must not count as a change. */
+            var same = allowClear
+                ? this._sameSet(regions, payload.regions)
+                : regions.join(', ') === this._flash.toArray(payload.regions).join(', ')
+            if (!same) {
+                payload.regions = regions
+                changed.push('regions')
+            }
+        }
+
+        /* Nested groups -- same empty-never-clears rule PER LEAF, so
+         * one answered impact cannot blank the other three. */
+        var GROUPS = {
+            impacts: {
+                service: 'flash_service_impact',
+                voice: 'flash_voice_impact',
+                internet: 'flash_internet_impact',
+                circuits: 'flash_circuits_impact',
+            },
+            residential: {
+                ftth: 'flash_res_ftth',
+                fttn: 'flash_res_fttn',
+                dsl: 'flash_res_dsl',
+                total: 'flash_res_total',
+            },
+        }
+
+        for (var group in GROUPS) {
+            if (!Object.prototype.hasOwnProperty.call(GROUPS, group)) continue
+
+            payload[group] = payload[group] || {}
+            var leaves = GROUPS[group]
+
+            for (var leaf in leaves) {
+                if (!Object.prototype.hasOwnProperty.call(leaves, leaf)) continue
+
+                var value = this._txt(answers[leaves[leaf]])
+                if (!value) {
+                    /* Portal mode: a PRESENT, empty leaf clears just
+                     * that leaf. Resubmission: skip, as before. */
+                    if (!allowClear) continue
+                    if (!Object.prototype.hasOwnProperty.call(answers, leaves[leaf])) continue
+                    if (!this._txt(payload[group][leaf])) continue
+                    payload[group][leaf] = ''
+                    changed.push(group + '.' + leaf)
+                    continue
+                }
+                if (value === this._txt(payload[group][leaf])) continue
+
+                payload[group][leaf] = value
+                changed.push(group + '.' + leaf)
+            }
+        }
+
+        return changed
+    },
+
+    /**
+     * Post the submitter's Status Update and Comments as journal
+     * entries, ONLY when they typed something (otherwise every
+     * resubmission would post an empty note).
+     *
+     * ⚠️ THESE ARE UNMARKED ON PURPOSE. The NETS worklog entries
+     * carry FlashPayload.NETS_JOURNAL_PREFIX ('[NETS') so the
+     * "NNOC Flash Notification" mail script can tell them apart; the
+     * submitter's own Status Update must NOT carry it, because the
+     * mail script prints the newest NON-NETS work_notes entry in its
+     * "Status Update" row (FlashPayload.isNetsJournalEntry()). This
+     * is exactly what was missing: work_notes on INC0018263 held 9
+     * marked NETS entries and ZERO human ones.
+     *
+     * Called AFTER postWorklog(), so the Status Update is the newest
+     * non-NETS entry. Journal fields are append-only, so assigning
+     * adds an entry; the caller owns the update().
+     *
+     * @param {GlideRecord} gr incident
+     * @param {Object} answers _parseAnswers output
+     * @return {Array} changed journal names
+     */
+    _postFormJournals: function (gr, answers) {
+        var changed = []
+
+        var statusUpdate = this._txt(answers.flash_status_update)
+        if (statusUpdate) {
+            gr.work_notes = statusUpdate
+            changed.push('work_notes (status update)')
+        }
+
+        var comments = this._txt(answers.flash_comments)
+        if (comments) {
+            gr.comments = comments
+            changed.push('comments')
+        }
+
+        return changed
+    },
+
+    /**
+     * The refusal message when this incident belongs to a DIFFERENT
+     * notification type, or '' when it is safe to write.
+     *
+     * Extracted from _update() so the form-driven path cannot drift
+     * from the sync path: a blank correlation_display is accepted
+     * (and stamped by the caller), ours is accepted, anything else
+     * is refused rather than hijacked.
+     *
+     * @param {GlideRecord} gr incident
+     * @param {string} ticket
+     * @return {string} '' when the record may be written
+     */
+    _foreignNotification: function (gr, ticket) {
+        var display = this._txt(gr.getValue('correlation_display'))
+        var expected = this._flash.correlationDisplay(this.FLASH_TYPE)
+        if (!display || display === expected) return ''
+
+        return (
+            'Refusing to sync ' +
+            this._txt(gr.getValue('number')) +
+            ': its correlation_display is "' +
+            display +
+            '", not "' +
+            expected +
+            '". NETS ticket ' +
+            ticket +
+            ' appears to belong to a different notification.'
+        )
+    },
+
+    /** True when a title input (condition level / regions /
+     *  description) is among the names that changed. */
+    _titleAffected: function (changed) {
+        var TRIGGERS = ['condition_level', 'regions', 'description']
+        for (var i = 0; i < changed.length; i++) {
+            for (var t = 0; t < TRIGGERS.length; t++) {
+                if (changed[i] === TRIGGERS[t]) return true
+            }
+        }
+        return false
+    },
+
+    /**
+     * Condition-level choice value -> its LABEL, which is what the
+     * payload stores (the producer does the same, reading the
+     * variable's own question_choice list because the choice set
+     * that backed the retired staging table is not the source of
+     * truth any more).
+     *
+     * An unresolvable BARE NUMBER is reported as '' rather than
+     * stored verbatim, so empty-never-clears keeps the good label
+     * already on the record instead of replacing 'LOSS OF SERVICE'
+     * with '1000'.
+     */
+    _conditionLabel: function (value) {
+        var raw = this._txt(value)
+        if (!raw) return ''
+
+        try {
+            var choice = new GlideRecord('question_choice')
+            choice.addQuery('question.name', 'flash_condition_level')
+            choice.addQuery('value', raw)
+            choice.addQuery('inactive', false)
+            choice.setLimit(1)
+            choice.query()
+            if (choice.next()) return this._txt(choice.getValue('text'))
+        } catch (e) {
+            gs.warn('[NetsTicketSync] condition level lookup failed for "' + raw + '": ' + e)
+        }
+
+        return /^\d+$/.test(raw) ? '' : raw
+    },
+
+    /**
+     * A date/time answer from the FORM -> the platform's internal
+     * datetime string.
+     *
+     * g_form hands a date/time variable over in the SESSION user's
+     * DISPLAY format, so setDisplayValue() (which honours that
+     * user's format and timezone) is the correct conversion -- NOT
+     * _toDateTime(), which parses NETS's ISO-8601 as UTC. Both
+     * shapes are accepted anyway, because the popup prefills these
+     * variables from NETS data and a value can arrive already
+     * internal.
+     *
+     * @return {string} '' when absent or unreadable, so
+     *         empty-never-clears leaves the stored date alone
+     */
+    _formDateTime: function (value) {
+        var raw = this._txt(value)
+        if (!raw) return ''
+
+        /* Already internal 'yyyy-MM-dd HH:mm[:ss]'. */
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(raw)) return raw
+
+        /* ISO-8601 UTC, i.e. straight from NETS. */
+        if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw)) return this._toDateTime(raw)
+
+        try {
+            var gdt = new GlideDateTime()
+            gdt.setDisplayValue(raw)
+            if (gdt.isValid && !gdt.isValid()) {
+                gs.warn('[NetsTicketSync] unreadable form date "' + raw + '"; ignoring it.')
+                return ''
+            }
+            return this._txt(gdt.getValue())
+        } catch (e) {
+            gs.warn('[NetsTicketSync] could not convert form date "' + raw + '": ' + e)
+            return ''
+        }
+    },
+
+    /** De-duplicated, blank-free copy of a changed-names list. NETS
+     *  and the submitter can both touch the same column, and the
+     *  report should name it once. */
+    _unique: function (list) {
+        var seen = {}
+        var out = []
+        for (var i = 0; i < list.length; i++) {
+            var item = this._txt(list[i])
+            if (!item || seen[item]) continue
+            seen[item] = true
+            out.push(item)
+        }
+        return out
+    },
+
+    /* ── field application ─────────────────────────────────────── */
+
+    /**
+     * Write the NETS-owned COLUMNS. Returns the names that actually
+     * changed, so the caller can report precisely what a sync did.
+     *
+     * An empty incoming value never clears an existing one: NETS
+     * sends null for plenty of fields (every sample has
+     * expectedResolutionDate and rootCauseDescription null), and a
+     * refresh must not wipe a date or cause someone filled in.
+     *
+     * @param {GlideRecord} gr incident
+     * @param {Object} fields mapped NETS values
+     * @return {Array} changed column names
+     */
+    _applyNetsFields: function (gr, fields) {
+        var changed = []
+        var self = this
+
+        function put(column, value) {
+            var incoming = self._txt(value)
+            if (!incoming) return // never clear from an empty NETS value
+            if (self._txt(gr.getValue(column)) === incoming) return
+            gr.setValue(column, incoming)
+            changed.push(column)
+        }
+
+        put('description', fields.description)
+        put('work_start', fields.work_start)
+        put('due_date', fields.due_date)
+        put('cause', fields.cause)
+
+        /* Flash severity 1-5 -> the mandatory impact + urgency pair.
+         * `priority` is derived by the platform and is NEVER set, and
+         * the OOB `severity` FIELD is never touched (it allows 1-3
+         * only, while Flash severity is 1-5 -- the Flash value lives
+         * in the payload instead). */
+        if (fields.severity) {
+            var sev = this._flash.severityToImpactUrgency(fields.severity)
+            put('impact', sev.impact)
+            put('urgency', sev.urgency)
+        }
+
+        return changed
+    },
+
+    /**
+     * Merge the NETS-owned payload keys over an existing payload,
+     * leaving every submitter-owned key exactly as it was.
+     * @param {Object} fields mapped NETS values
+     * @param {Object} payload the current (or blank) payload
+     * @return {Object} payload to store
+     */
+    _netsPayload: function (fields, payload) {
+        /* fields.condition_level / condition_level_label are
+         * DELIBERATELY NOT read here (nor in _applyNetsFields): they
+         * are a form-prefill heuristic, and payload.condition_level is
+         * SUBMITTER-OWNED, so a NETS sync must never overwrite it. */
+        payload.flash_type = this.FLASH_TYPE
+        payload.nets_ticket = fields.nets_ticket
+        payload.severity = fields.severity || payload.severity
+
+        /* Only overwrite when NETS actually supplied something. */
+        if (fields.nets_reference) payload.nets_reference = fields.nets_reference
+        if (fields.technology) payload.technology = fields.technology
+        if (fields.region_affected) payload.region_affected = fields.region_affected
+
+        /* Sync bookkeeping. nets_last_worklog_id is DELIBERATELY not
+         * written here: it is the journal watermark and it must only
+         * ever advance to an id that was actually posted, so
+         * postWorklog() owns it and the callers (_create / _update)
+         * copy its result over this payload afterwards. Writing the
+         * newest NETS id here would claim entries had been posted
+         * when they had not, and they would then never appear. */
+        if (fields.nets_state) payload.nets_state = fields.nets_state
+        if (fields.nets_last_update) payload.nets_last_update = fields.nets_last_update
+        payload.nets_synced_on = new GlideDateTime().getValue()
+
+        /* Extra NETS detail with no column of its own. Same rule: only
+         * overwrite when NETS actually supplied a value, so a refresh
+         * never blanks what an earlier, fuller response recorded. */
+        if (fields.problem_type) payload.nets_problem_type = fields.problem_type
+        if (fields.assigned_group) payload.nets_assigned_group = fields.assigned_group
+        if (fields.service_affecting) payload.nets_service_affecting = fields.service_affecting
+        if (fields.service_affecting_start) {
+            payload.nets_service_affecting_start = fields.service_affecting_start
+        }
+        if (fields.service_affecting_end) {
+            payload.nets_service_affecting_end = fields.service_affecting_end
+        }
+        if (fields.source) payload.nets_source = fields.source
+        if (fields.status_board) payload.nets_status_board = fields.status_board
+        if (fields.category) payload.nets_category = fields.category
+
+        return payload
+    },
+
+    /* ══════════════════════════════════════════════════════════
+     * THE ACTIVITY LOG -- NETS worklog -> work_notes journal
+     * ══════════════════════════════════════════════════════════ */
+
+    /**
+     * One worklog entry -> the text of ONE work_notes journal entry.
+     *
+     *   [NETS DIARY LOG | 2026-11-18 05:18:54 | NAS_STINGER_LIM-RESET]
+     *   <details text>
+     *
+     * The `[NETS` prefix (FlashPayload.NETS_JOURNAL_PREFIX) is
+     * load-bearing, not decoration: work_notes now carries both the
+     * submitter's Status Updates and the NETS activity log, and the
+     * "NNOC Flash Notification" mail script uses the marker to print
+     * the newest NON-NETS entry as the Status Update and the marked
+     * ones as the activity log. Without it the newest NETS entry
+     * would silently replace the submitter's own update in the email.
+     *
+     * The timestamp is rendered in UTC (via _toDateTime, which parses
+     * the NETS ISO value as UTC), so the journal line always matches
+     * what NETS itself shows regardless of who reads it.
+     *
+     * @param {Object} entry one element of map().worklog
+     * @return {string} '' when there is nothing to post
+     */
+    worklogJournalEntry: function (entry) {
+        if (!entry) return ''
+
+        var details = this._txt(entry.details)
+        var id = this._txt(entry.id)
+        if (!details && !id) return ''
+
+        var header = [this._txt(entry.type) || 'WORKLOG']
+        var when = this._toDateTime(entry.created)
+        if (when) header.push(when)
+        var by = this._txt(entry.by)
+        if (by) header.push(by)
+
+        return (
+            this._flash.NETS_JOURNAL_PREFIX +
+            ' ' +
+            header.join(' | ') +
+            ']' +
+            (details ? '\n' + details : '')
+        )
+    },
+
+    /**
+     * Post NETS worklog entries into a record's work_notes journal,
+     * OLDEST FIRST so the journal reads chronologically.
+     *
+     * Assigns `gr.work_notes` (which APPENDS a journal entry) and
+     * does NOT call insert()/update(): the caller owns the write.
+     * That is what makes this usable from the NETS record producer's
+     * pre-insert script, where current.update() / current.insert() /
+     * current.setAbortAction() are all forbidden.
+     *
+     * ── IDEMPOTENCE ─────────────────────────────────────────────
+     * `lastPostedId` is the payload watermark (nets_last_worklog_id).
+     * NETS ids are NOT guaranteed to sort, so the watermark id is
+     * first resolved back to its entry in the incoming worklog and
+     * the comparison is then done on creationDate, with the id as a
+     * tie-break for entries sharing a timestamp (_compareWorklog).
+     * Only entries strictly above the watermark are posted, so a
+     * second sync of an unchanged ticket posts NOTHING.
+     *
+     * If the watermark cannot be resolved (NETS has purged that
+     * entry), posting is SKIPPED and the watermark is re-pointed at
+     * the newest entry. Re-posting a worklog a human has already
+     * read is worse than missing one line, and the next sync works
+     * normally from the new, resolvable watermark.
+     *
+     * @param {GlideRecord} gr incident -- saved, or not yet inserted
+     * @param {Array} worklog map().worklog (newest first)
+     * @param {string} lastPostedId payload.nets_last_worklog_id
+     * @return {Object} {posted, newest_id, entries}
+     *         posted    how many journal entries were appended
+     *         newest_id the id the watermark should now hold
+     *         entries   the journal texts that were appended
+     */
+    postWorklog: function (gr, worklog, lastPostedId) {
+        var watermark = this._txt(lastPostedId)
+        var result = { posted: 0, newest_id: watermark, entries: [] }
+
+        var list = this._chronological(worklog)
+        if (!gr || !list.length) return result
+
+        var cutoff = null
+        if (watermark) {
+            cutoff = this._findWorklogEntry(list, watermark)
+            if (!cutoff) {
+                result.newest_id = this._txt(list[list.length - 1].id) || watermark
+                gs.warn(
+                    '[NetsTicketSync] worklog watermark ' +
+                        watermark +
+                        ' is no longer in the NETS response; skipping this post rather than ' +
+                        'risking duplicate journal entries. Watermark moved to ' +
+                        result.newest_id +
+                        '.'
+                )
+                return result
+            }
+        }
+
+        for (var i = 0; i < list.length; i++) {
+            var entry = list[i]
+            if (cutoff && this._compareWorklog(entry, cutoff) <= 0) continue
+
+            var text = this.worklogJournalEntry(entry)
+            if (!text) continue
+
+            /* Journal fields are append-only, so each assignment adds
+             * another entry rather than replacing the previous one. */
+            gr.work_notes = text
+
+            result.entries.push(text)
+            result.posted++
+            if (this._txt(entry.id)) result.newest_id = this._txt(entry.id)
+        }
+
+        return result
+    },
+
+    /** A copy of the worklog sorted OLDEST first. */
+    _chronological: function (worklog) {
+        if (!worklog || !worklog.length) return []
+
+        var self = this
+        var list = []
+        for (var i = 0; i < worklog.length; i++) {
+            if (worklog[i]) list.push(worklog[i])
+        }
+        list.sort(function (a, b) {
+            return self._compareWorklog(a, b)
+        })
+        return list
+    },
+
+    /**
+     * Total order over worklog entries: creationDate first, id only
+     * as a tie-break.
+     *
+     * creationDate is an ISO-8601 UTC string of fixed shape
+     * ('2026-11-18T05:18:55Z'), so a plain string comparison is a
+     * correct chronological comparison. The id is used ONLY to break
+     * a tie between entries stamped at the same second -- it gives
+     * the watermark an exact position even then, which a date-only
+     * comparison could not.
+     */
+    _compareWorklog: function (a, b) {
+        var left = this._txt(a && a.created)
+        var right = this._txt(b && b.created)
+        if (left !== right) return left < right ? -1 : 1
+
+        var leftId = this._txt(a && a.id)
+        var rightId = this._txt(b && b.id)
+        if (leftId === rightId) return 0
+        return leftId < rightId ? -1 : 1
+    },
+
+    /** The entry carrying this id, or null. */
+    _findWorklogEntry: function (list, id) {
+        var wanted = this._txt(id)
+        if (!wanted) return null
+        for (var i = 0; i < list.length; i++) {
+            if (this._txt(list[i].id) === wanted) return list[i]
+        }
+        return null
+    },
+
+    /* ══════════════════════════════════════════════════════════
+     * MAPPING -- NETS JSON -> Flash field shape.
+     * ══════════════════════════════════════════════════════════ */
+
+    /**
+     * Reduce a NETS trouble ticket to the values Bell Flash stores.
+     *
+     * Validated against both live sample tickets. Deliberately
+     * DROPS the overwhelming majority of the payload -- tasks,
+     * audit logs, ticketRelationship, incidentContact, the 17
+     * MISC_INFO_* nulls, every `@type` / `@baseType` marker and the
+     * French half of every bilingual node -- because only the NETS
+     * front-end fields and the values General already persists are
+     * wanted. An 11.6KB response reduces to a handful of strings
+     * plus the `worklog` array (the activity log), which is the one
+     * list that IS kept in full because the Flash email renders it.
+     *
+     * CONDITION LEVEL IS DERIVED, NOT MAPPED (user decision). NETS
+     * has no condition-level field, so `condition_level` /
+     * `condition_level_label` are a HEURISTIC over the NETS ticket
+     * `state` -- see _conditionFromState(). They exist ONLY for the
+     * catalog-form PREFILL (prefillFromClient -> the popup). The
+     * background sync paths (_create / _update / applyForm, via
+     * _applyNetsFields and _netsPayload) never read them, so a NETS
+     * sync can never overwrite a condition level a human chose.
+     *
+     * TWO FIELDS ARE DELIBERATELY NOT MAPPED, because no honest
+     * mapping exists:
+     *   regions          the 8 Bell regions cannot be derived:
+     *                    locationCity and locationProvince are null
+     *                    in both samples, leaving only CLLI codes.
+     *   tm_reference     no corresponding field exists in the
+     *                    response (bnsmID is null in both samples).
+     *
+     * @param {Object} d parsed NETS response
+     * @return {Object} mapped values
+     */
+    map: function (d) {
+        var mo = d.managedObject || {}
+        var loc = d.resourceLocation || {}
+
+        /* NEWEST FIRST -- see _worklogList. The newest entry is
+         * therefore worklog[0], which is what the load-bearing
+         * last_worklog_* keys below report. */
+        var worklog = this._worklogList(d.worklog)
+        var newest = worklog.length ? worklog[0] : null
+
+        /* FORM PREFILL ONLY -- derived from the NETS state, see
+         * _conditionFromState(). Never consumed by the sync paths. */
+        var condition = this._conditionFromState(d.state)
+
+        return {
+            nets_ticket: this._txt(d.id),
+
+            /* Choice VALUE of variable flash_condition_level
+             * (1000-1007) and its label. HEURISTIC, not a NETS field. */
+            condition_level: condition.value,
+            condition_level_label: condition.label,
+
+            /* externalId is the NETS-side correlation of the
+             * originating alarm, e.g.
+             * 'STINGER_LIM-RESET_D_CR_F916655F_1'. */
+            nets_reference: this._txt(d.externalId),
+            tm_reference: '',
+
+            /* 'SEV 3 - LOW' -> '3'. Taken from `severity`, NOT from
+             * `priority`: severity is the explicit SEV banding Flash
+             * uses, and the two disagree in the samples (both are
+             * SEV 3 while priority is Medium on one and High on the
+             * other). */
+            severity: this._severityDigit(d.severity),
+
+            /* Equipment type is the most specific technology signal
+             * ('7750 SR-12', 'ROBOT'); the managed-object category
+             * ('TECHNOLOGY', 'NGCE') is the fallback. */
+            technology: this._en(mo.equipmentType) || this._en(mo.category),
+
+            /* The managed-object category on its own, e.g.
+             * {caEn: 'TECHNOLOGY', caFr: 'TECHNOLOGIE'} -> 'TECHNOLOGY'.
+             * Bilingual node, so the English half via _en(). Kept
+             * separately from `technology` (equipment type) because
+             * the portal Flash list shows both. */
+            category: this._en(mo.category),
+
+            /* Only CLLI codes are populated, so the affected region
+             * is reported as the location CLLI. */
+            region_affected: this._txt(loc.locationClli) || this._txt(mo.equipmentClli),
+
+            /* `description` is the short alarm text; longDescription
+             * repeats it or adds detail. Prefer the short one and
+             * fall back. */
+            description: this._txt(d.description) || this._txt(d.longDescription),
+            cause: this._txt(d.rootCauseDescription),
+
+            /* When the fault began -- the Flash "notification start".
+             * Falls back to ticket creation if NETS omits it. */
+            work_start: this._toDateTime(d.incidentStartDate || d.creationDate),
+            due_date: this._toDateTime(d.expectedResolutionDate),
+
+            nets_state: this._txt(d.state),
+            nets_last_update: this._toDateTime(d.lastUpdate),
+
+            /* ── extra NETS detail, mirrored into the payload ───────
+             * Added because they are the only remaining top-level
+             * values that are both POPULATED on the live ticket and
+             * meaningful to a Flash reader. Everything else left
+             * unmapped is either null on every sample, a '@type'
+             * marker, or the French half of a bilingual node.
+             *
+             * 'Yes' / 'No' verbatim -- NOT coerced to a boolean,
+             * because NETS also uses '' for "not stated" and
+             * flattening that to false would assert something the
+             * source never said. */
+            service_affecting: this._txt(d.isServiceAffecting),
+
+            /* Bilingual node, so the English half via _en(), e.g.
+             * {caEn: 'HARDWARE', caFr: 'QUINCAILLERIE'} -> 'HARDWARE'. */
+            problem_type: this._en(d.problemType),
+
+            /* A NETS group NAME ('BBNOC'), not a sys_user_group, so it
+             * is reference data in the payload and is deliberately
+             * NOT written to incident.assignment_group -- resolving a
+             * NETS group name to a ServiceNow group would be a guess. */
+            assigned_group: this._txt(d.assignedToGroup),
+
+            /* The service-affecting window, which is NOT the incident
+             * window already carried by work_start / due_date: service
+             * can be restored while the ticket stays open. */
+            service_affecting_start: this._toDateTime(d.serviceAffectingStartDate),
+            service_affecting_end: this._toDateTime(d.serviceAffectingEndDate),
+
+            /* Where the ticket came from and which status board it
+             * sits on, e.g. 'SURV/ALARM FROM/SMARTCORE' and 'Black'.
+             * Both are small strings, both are populated on the live
+             * ticket, and neither has a column on `incident`, so they
+             * are mirrored into the payload.
+             *
+             * ⚠️ `source` IS A BILINGUAL {caEn, caFr} NODE, like
+             * problemType and worklogType, so it MUST go through
+             * _en(). It was mapped with _txt(), which stringifies the
+             * object -- which is why FlashPayload.get() on INC0018263
+             * reported `nets_source = [object Object]` instead of
+             * 'SURV/ALARM FROM/SMARTCORE'.
+             *
+             * `statusBoard`, verified against the live ticket, is a
+             * PLAIN STRING ('Black'), so _txt() is correct for it and
+             * it is deliberately left alone. (_en() would also work,
+             * since it falls through to _txt() for non-objects, but
+             * _txt() states the shape honestly.) */
+            source: this._en(d.source),
+            status_board: this._txt(d.statusBoard),
+
+            /* ── the activity log ──────────────────────────────────
+             * The FULL worklog, NEWEST FIRST, as
+             *   [{id, type, created, by, details}, ...]
+             * It is deliberately NOT written to the payload (several
+             * KB vs FlashPayload.PAYLOAD_MAX = 4000, which set()
+             * truncates); postWorklog() puts it in the work_notes
+             * journal instead. */
+            worklog: worklog,
+
+            /* The newest entry, kept as its own keys because they are
+             * load-bearing: last_worklog_id is the value the journal
+             * watermark (payload.nets_last_worklog_id) is compared
+             * against, and the sync widget / popup report the type. */
+            last_worklog_id: newest ? newest.id : '',
+            last_worklog_type: newest ? newest.type : '',
+            last_worklog: newest ? newest.details : '',
+        }
+    },
+
+    /* ══════════════════════════════════════════════════════════
+     * HELPERS
+     * ══════════════════════════════════════════════════════════ */
+
+    /** Trim, and treat the literal strings 'null'/'undefined' as empty. */
+    _txt: function (value) {
+        if (value === null || value === undefined) return ''
+        var raw = String(value).trim()
+        return raw === 'null' || raw === 'undefined' ? '' : raw
+    },
+
+    /**
+     * English half of a bilingual {caEn, caFr} node. Bell Flash
+     * notifications are composed per-language from the Flash record
+     * itself, so only the English source value is mirrored.
+     */
+    _en: function (node) {
+        if (!node) return ''
+        if (typeof node === 'object') return this._txt(node.caEn)
+        return this._txt(node)
+    },
+
+    /* Words in the NETS ticket state that mean the service is back. */
+    CONDITION_RESTORED_WORDS: ['resolved', 'closed', 'cleared', 'restored', 'cancel'],
+    CONDITION_RESTORED_LABEL: 'SERVICE RESTORED',
+    CONDITION_LOSS_LABEL: 'LOSS OF SERVICE',
+
+    /** Source-defined choice values (variable-sets-flash.now.ts),
+     *  used only when the question_choice lookup cannot run. */
+    CONDITION_FALLBACK_VALUES: { 'LOSS OF SERVICE': '1000', 'SERVICE RESTORED': '1001' },
+
+    /**
+     * HEURISTIC: NETS ticket state -> Flash condition level.
+     *
+     * NETS has NO condition-level field, so this is a derivation, not
+     * a mapping. `state` may be a bilingual {caEn, caFr} node or a
+     * plain string (live sample: 'Open/Active'); the English half is
+     * used. Rule, case-insensitive:
+     *   contains resolved / closed / cleared / restored / cancel
+     *       -> SERVICE RESTORED
+     *   anything else (open, active, new, in progress, assigned,
+     *   pending, unknown, empty)
+     *       -> LOSS OF SERVICE
+     *
+     * The VALUE is read from the variable's own question_choice list
+     * by label (the same source _conditionLabel() uses), falling back
+     * to the source-defined value if the lookup fails.
+     *
+     * Used ONLY for the catalog-form prefill. The sync paths never
+     * read map().condition_level, so a human-chosen condition level
+     * on an existing incident is never overwritten.
+     *
+     * @param {Object|string} state d.state
+     * @return {Object} {value, label}
+     */
+    _conditionFromState: function (state) {
+        var text = this._en(state).toLowerCase()
+        var label = this.CONDITION_LOSS_LABEL
+        for (var i = 0; i < this.CONDITION_RESTORED_WORDS.length; i++) {
+            if (text.indexOf(this.CONDITION_RESTORED_WORDS[i]) >= 0) {
+                label = this.CONDITION_RESTORED_LABEL
+                break
+            }
+        }
+
+        var value = ''
+        try {
+            var choice = new GlideRecord('question_choice')
+            choice.addQuery('question.name', 'flash_condition_level')
+            choice.addQuery('text', label)
+            choice.addQuery('inactive', false)
+            choice.setLimit(1)
+            choice.query()
+            if (choice.next()) value = this._txt(choice.getValue('value'))
+        } catch (e) {
+            gs.warn('[NetsTicketSync] condition level value lookup failed for "' + label + '": ' + e)
+        }
+
+        return { value: value || this.CONDITION_FALLBACK_VALUES[label] || '', label: label }
+    },
+
+    /** 'SEV 3 - LOW' -> '3'; '' when no 1-5 banding is present. */
+    _severityDigit: function (node) {
+        var match = /([1-5])/.exec(this._en(node))
+        return match ? match[1] : ''
+    },
+
+    /**
+     * ISO-8601 UTC -> the platform's internal datetime string.
+     * NETS sends '2026-11-18T05:00:36Z'; GlideDateTime needs
+     * 'yyyy-MM-dd HH:mm:ss'. Parsed as UTC explicitly so the value
+     * is not shifted by the running user's timezone.
+     * @return {string} '' when absent or unparseable
+     */
+    _toDateTime: function (iso) {
+        var raw = this._txt(iso)
+        if (!raw) return ''
+
+        var match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/.exec(raw)
+        if (!match) {
+            gs.warn('[NetsTicketSync] unrecognised NETS date "' + raw + '"; ignoring it.')
+            return ''
+        }
+
+        try {
+            var gdt = new GlideDateTime()
+            gdt.setValueUTC(match[1] + ' ' + match[2], 'yyyy-MM-dd HH:mm:ss')
+            return gdt.getValue()
+        } catch (e) {
+            gs.warn('[NetsTicketSync] could not convert NETS date "' + raw + '": ' + e)
+            return ''
+        }
+    },
+
+    /**
+     * Internal datetime -> the SESSION user's display format.
+     *
+     * Only needed on the client path: g_form.setValue() on a
+     * date/time variable expects the display format, while
+     * GlideRecord.setValue() expects the internal one, so map()
+     * keeps the internal value and this converts a copy for the
+     * popup.
+     * @return {string} '' when absent or unconvertible
+     */
+    _toDisplay: function (internal) {
+        var raw = this._txt(internal)
+        if (!raw) return ''
+
+        try {
+            var gdt = new GlideDateTime()
+            gdt.setValue(raw)
+            return this._txt(gdt.getDisplayValue())
+        } catch (e) {
+            gs.warn('[NetsTicketSync] could not display-format "' + raw + '": ' + e)
+            return ''
+        }
+    },
+
+    /**
+     * The whole NETS worklog, normalised and sorted NEWEST FIRST.
+     *
+     * Replaces the old _latestWorklog(), which kept only the newest
+     * entry: the Flash email now renders the activity log, so the
+     * full list is needed and the newest entry is simply [0].
+     *
+     * NETS returns the entries newest-first in every sample, but that
+     * is NOT guaranteed, so the order is established here rather than
+     * trusted -- by creationDate (an ISO-8601 UTC string, which sorts
+     * correctly as a string) with the id as a tie-break, which is the
+     * same total order the journal watermark uses (_compareWorklog).
+     *
+     * Only the five keys Bell Flash uses are kept. `details` holds
+     * the text on every live entry and `description` is null on all
+     * of them, so description is the fallback rather than the source.
+     * `worklogType` is a bilingual {caEn, caFr} node, so _en() takes
+     * the English half ('DIARY LOG', 'AUDIT').
+     *
+     * @param {Array} list d.worklog
+     * @return {Array} [{id, type, created, by, details}, ...]
+     */
+    _worklogList: function (list) {
+        if (!list || !list.length) return []
+
+        var entries = []
+        for (var i = 0; i < list.length; i++) {
+            var raw = list[i]
+            if (!raw) continue
+
+            entries.push({
+                id: this._txt(raw.id),
+                type: this._en(raw.worklogType),
+
+                /* The raw ISO-8601 value is kept, NOT a platform
+                 * datetime: it is what the watermark comparison and
+                 * the sort are done on, and it must stay directly
+                 * comparable with what NETS sends. */
+                created: this._txt(raw.creationDate),
+                by: this._txt(raw.creatorId),
+                details: this._txt(raw.details) || this._txt(raw.description),
+            })
+        }
+
+        var self = this
+        entries.sort(function (a, b) {
+            return self._compareWorklog(b, a) // newest first
+        })
+        return entries
+    },
+
+    /** Upper-case and trim; NETS ids are case-insensitive. */
+    normaliseId: function (netsId) {
+        return this._txt(netsId).toUpperCase()
+    },
+
+    _fail: function (ticket, error) {
+        return {
+            found: false,
+            ticket: ticket,
+            fields: null,
+            existing: '',
+            existing_sys_id: '',
+            error: error,
+        }
+    },
+
+    type: 'NetsTicketSync',
+})
+]]></content>
+        <external_source>false</external_source>
+        <path>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/script-includes/nets-ticket-sync.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:23:33</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>46c6f864d6f84bd6b95acf63555b8384</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/script-includes/nets-ticket-sync.js</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_module_46c6f864d6f84bd6b95acf63555b8384</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:23:33</sys_updated_on>
+    </sys_module>
+</record_update>

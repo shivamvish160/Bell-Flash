@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_user_role">
+    <sys_user_role action="INSERT_OR_UPDATE">
+        <assignable_by/>
+        <can_delegate>true</can_delegate>
+        <description>Grants ONLY the right to call the Bell Flash inbound REST API (/api/x_bellc_bell_flash/flash) used by the NAS platform to create, update and clear Executive Flash notifications. Gives no UI, table or portal access.</description>
+        <elevated_privilege>false</elevated_privilege>
+        <encryption_context/>
+        <federated_id>uHmxDg9z+E+zzbw31YEM0SZKsHdAuiDs7JfMflBQLiE=</federated_id>
+        <grantable>true</grantable>
+        <includes_roles/>
+        <name>x_bellc_bell_flash.flash_api</name>
+        <scoped_admin>false</scoped_admin>
+        <suffix>flash_api</suffix>
+        <sys_class_name>sys_user_role</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-26 15:06:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>4f7d444b9879418b94cc86389e95905f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash.flash_api</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_user_role_4f7d444b9879418b94cc86389e95905f</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-26 15:06:35</sys_updated_on>
+    </sys_user_role>
+</record_update>

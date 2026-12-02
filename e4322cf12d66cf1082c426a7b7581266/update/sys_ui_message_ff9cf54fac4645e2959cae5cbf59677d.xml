@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_message">
+    <sys_ui_message action="INSERT_OR_UPDATE">
+        <application/>
+        <code/>
+        <commented_message/>
+        <key>Select all hosting environments where the application, platform, service, or asset is deployed or operates. Many solutions span multiple environments. On-Premises: Hosted in Bell-owned and operated infrastructure. Public Cloud: Bell-managed workload hoste</key>
+        <language>fr</language>
+        <message>Sélectionnez tous les environnements d'hébergement où l'application, la plateforme, le service ou l'actif est déployé ou fonctionne. De nombreuses solutions couvrent plusieurs environnements. Sur site : Hébergé dans une infrastructure détenue et exploitée par Bell. Nuage public : Charge de travail gérée par Bell et hébergée dans Azure, AWS, GCP, etc. Nuage hybride : Combinaison de l'infrastructure de Bell et du nuage public. SaaS : Logiciel commercial consommé en tant que service (ex. : Microsoft 365, ServiceNow, Salesforce). Hébergé par un tiers : Solution hébergée et exploitée par un fournisseur en dehors de l'infrastructure de Bell et en dehors d'une offre SaaS standard. Appareil réseau : Appareil de télécommunications ou de réseau physique ou virtuel (routeur, pare-feu, SBC, composant EPC, etc.).</message>
+        <sys_class_name>sys_ui_message</sys_class_name>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 13:13:03</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>ff9cf54fac4645e2959cae5cbf59677d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Select all hosting environments where the application, platform, service, or asset is deployed or operates. Many solutions span multiple environments. On-Premises: Hosted in Bell-owned and operated infrastructure. Public Cloud: Bell-managed workload hoste</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_ui_message_ff9cf54fac4645e2959cae5cbf59677d</sys_update_name>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 13:13:03</sys_updated_on>
+    </sys_ui_message>
+</record_update>

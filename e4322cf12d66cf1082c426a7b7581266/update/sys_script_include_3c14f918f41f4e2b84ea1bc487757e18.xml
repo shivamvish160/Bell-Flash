@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_bellc_bell_flash.FlashCatalogAjax</api_name>
+        <caller_access>1</caller_access>
+        <client_callable>true</client_callable>
+        <description>GlideAjax helper for the Bell Flash catalog forms. Returns the selectable region and distribution-list records so the select-all checkboxes can fill the list collectors without DOM access.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>FlashCatalogAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var FlashCatalogAjax = Class.create()
+
+/* `global.` is REQUIRED: inside a scoped application an unqualified
+ * `AbstractAjaxProcessor` is refused by the platform with
+ *   "AbstractAjaxProcessor undefined, maybe missing global qualifier"
+ * and the prototype then loads as an EMPTY object, so every method
+ * below silently disappears (verified: instantiating succeeds, then
+ * getRegionOptions() throws "Cannot find function").
+ *
+ * `global` here is the platform's global APPLICATION SCOPE namespace,
+ * NOT the Node.js global object, so the SDK's
+ * `no-unsupported-node-builtins` lint rule is a false positive. That
+ * rule reports every read of the global `global` binding, which is
+ * why `global.AbstractAjaxProcessor` AND the bracket form
+ * `global['AbstractAjaxProcessor']` were both rejected by the build
+ * when they were first tried. Inline ESLint directives ARE honoured
+ * by the SDK linter, so the rule is suppressed for exactly this one
+ * reference and the runtime-correct qualifier is kept.
+ *
+ * NOTE: nothing currently depends on this class -- the select-all
+ * checkboxes were rewritten to work entirely client-side while this
+ * was broken. getRegionOptions() should load correctly now, but it
+ * has not been re-verified end-to-end against the instance. */
+/* eslint-disable-next-line no-unsupported-node-builtins */
+FlashCatalogAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+    /* ──────────────────────────────────────────────────────────────
+     * Thin client-callable helper for the Flash catalog forms.
+     *
+     * Exists only so the "select all" checkboxes can fill the
+     * Regions / Distribution Lists list collectors: a client script
+     * cannot know the sys_ids behind a reference qualifier without
+     * asking the server.
+     *
+     * JiraTicketLookup is deliberately NOT touched -- it is already
+     * client callable and its contract is agreed. This class adds
+     * no parameters of its own, so there is no client input to
+     * validate and no query injection surface: the two name lists
+     * below are fixed and mirror the reference qualifiers in
+     * src/fluent/variable-sets-flash.now.ts. Keep the two in sync.
+     * ────────────────────────────────────────────────────────────── */
+
+    /** The 8 regions seeded in records-locations.now.ts. */
+    REGION_NAMES: [
+        'Bell Atlantic',
+        'Bell MTS',
+        'Bell National',
+        'Bell OR',
+        'Bell OR/QR',
+        'Bell QR',
+        'Bell US',
+        'Bell West',
+    ],
+
+    /* Distribution lists are NOT served from here any more. That card
+     * is a checkbox grid whose variable -> group-name map lives in
+     * FlashPayload.DIST_LIST_CHECKBOXES, and its "All" toggle is pure
+     * client-side, so it needs no server round-trip at all. */
+
+    /** @return {string} JSON [{id, name}] of every selectable region */
+    getRegionOptions: function () {
+        return JSON.stringify(this._lookupByName('cmn_location', this.REGION_NAMES, false))
+    },
+
+    _lookupByName: function (table, names, activeOnly) {
+        var out = []
+        if (!names || !names.length) return out
+
+        var gr = new GlideRecord(table)
+        gr.addQuery('name', 'IN', names.join(','))
+        if (activeOnly) gr.addQuery('active', true)
+        gr.orderBy('name')
+        gr.query()
+
+        while (gr.next()) {
+            out.push({ id: gr.getUniqueValue(), name: gr.getValue('name') })
+        }
+        return out
+    },
+
+    type: 'FlashCatalogAjax',
+})
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:51</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3c14f918f41f4e2b84ea1bc487757e18</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>FlashCatalogAjax</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_script_include_3c14f918f41f4e2b84ea1bc487757e18</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:51</sys_updated_on>
+    </sys_script_include>
+</record_update>

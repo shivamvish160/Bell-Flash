@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller=function() {
+  /* widget controller */
+  var c = this;
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.headH2{
+font-family: BellSlim;
+font-weight: 900;
+font-style: Heavy;
+font-size: 32px;
+leading-trim: NONE;
+line-height: 38px;
+letter-spacing: -0.5px;
+
+
+}
+.overlayPara{
+//font-family: "Satoshi Variable",Regular;
+//font-weight: 400;
+font-size: 17px;
+//line-height: 20px;
+letter-spacing: breakpoint/typography/letter-spacing/body/base;
+
+}
+.Learn{
+font-family: Arial;
+font-weight: 700;
+font-style: Bold;
+font-size: 14px;
+leading-trim: NONE;
+line-height: 18px;
+letter-spacing: 0px;
+
+
+}
+.anc{
+  gap: 15px;
+    display: flex;
+    flex-direction: row;
+      align-items: center;
+color:#FFFFFF !important;
+}
+
+.incident-banner {
+    width: 100%;
+    min-height: 305px;
+    border-radius: 24px;
+    overflow: hidden;
+
+    background-image: url('x_bellc_bell_flash.Flash_Container_background.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    align-items: center;
+  margin-bottom:30px;
+}
+
+.banner-content {
+    width: 42%;
+    padding: 0 40px;
+    color: #fff;
+}
+
+
+.learn-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.arrow {
+font-size:26px;
+  margin-bottom: 4px;
+
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+
+    .banner-content {
+        width: 50%;
+        padding: 30px;
+    }
+
+    .banner-content h2 {
+        font-size: 24px;
+        line-height: 30px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+    .incident-banner {
+        min-height: 260px;
+        align-items: flex-end;
+    }
+
+    .banner-content {
+        width: 100%;
+        padding: 24px;
+        //background: rgba(0, 52, 130, 0.75);
+    }
+
+    .banner-content h2 {
+        font-size: 22px;
+        line-height: 28px;
+    }
+
+    .banner-content p {
+        font-size: 14px;
+        line-height: 20px;
+        max-width: 100%;
+    }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) { 
+
+ }]]></link>
+        <name>Flash pic overlay content</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-03 13:16:04</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>f1b1ac22ed0b0390df49afe7ed7c979a</sys_id>
+        <sys_mod_count>15</sys_mod_count>
+        <sys_name>Flash pic overlay content</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_widget_f1b1ac22ed0b0390df49afe7ed7c979a</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-03 16:48:03</sys_updated_on>
+        <template><![CDATA[<div class="incident-banner">
+    <div class="banner-content">
+        <h2 class="headH2">${Create Incident Notification}</h2>
+
+        <p class="overlayPara">
+            ${Communicate efficiently through a simple and centralized experience for important updates, operational messages and service announcements.}
+        </p>
+<a class="anc" href='#'>
+  <span class="Learn"> ${Learn more}</span>
+            <span class="arrow">›</span>
+        </a>
+    </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

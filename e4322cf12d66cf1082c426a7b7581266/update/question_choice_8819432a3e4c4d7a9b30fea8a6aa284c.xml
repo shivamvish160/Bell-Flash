@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+    <question_choice action="INSERT_OR_UPDATE">
+        <inactive>false</inactive>
+        <order>1</order>
+        <published_ref/>
+        <question display_value="Request type">b657c4894ec84dedb30886cbebafd060</question>
+        <sys_class_name>question_choice</sys_class_name>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 12:47:51</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8819432a3e4c4d7a9b30fea8a6aa284c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>New Assessment</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>question_choice_8819432a3e4c4d7a9b30fea8a6aa284c</sys_update_name>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 12:47:51</sys_updated_on>
+        <text>New Assessment</text>
+        <value>new_assessment</value>
+    </question_choice>
+    <fx_price action="delete_multiple" query="id=8819432a3e4c4d7a9b30fea8a6aa284c"/>
+</record_update>

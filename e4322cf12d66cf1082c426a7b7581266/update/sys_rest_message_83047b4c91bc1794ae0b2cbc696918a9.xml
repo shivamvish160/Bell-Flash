@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_rest_message">
+    <sys_rest_message action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <authentication_type>basic</authentication_type>
+        <basic_auth_password/>
+        <basic_auth_profile display_value="Bell Flash - Nets App User">19647f8c91bc1794ae0b2cbc69691858</basic_auth_profile>
+        <basic_auth_user/>
+        <description>To fetch the latest details from nets App to servicenow in order to send latest updates to required users.</description>
+        <name>Bell Flash - Nets App Integration</name>
+        <oauth2_profile/>
+        <protocol_name/>
+        <rest_endpoint>https://nets-ticket-api-uat.int.bell.ca/</rest_endpoint>
+        <sys_class_name>sys_rest_message</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-22 09:59:11</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>83047b4c91bc1794ae0b2cbc696918a9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash - Nets App Integration</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_rest_message_83047b4c91bc1794ae0b2cbc696918a9</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-22 09:59:11</sys_updated_on>
+        <use_basic_auth>false</use_basic_auth>
+        <use_mutual_auth>false</use_mutual_auth>
+    </sys_rest_message>
+</record_update>

@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($scope,$location, $window) {
+    /* widget controller */
+    var c = this;
+
+    /* Record producers that replaced the legacy nnoc_flash form page.
+     * A producer is reached at ?id=sc_cat_item&sys_id=<producer>. */
+    var GENERAL_FLASH_PRODUCER = 'c4b161efe5cc43258650cf5d9ecdcab6';
+    var NETS_FLASH_PRODUCER = '4b261b754cfe4f8fb78a8894edbc2fac';
+
+	c.viewAllNotfn=function(){
+		var targetUrl = $location.path() + "?id=flash_list";
+        $window.open(targetUrl, "_blank");
+	};
+
+    c.createFromJira = function() {
+		var targetUrl = $location.path() + "?id=sc_cat_item&sys_id=" + NETS_FLASH_PRODUCER;
+        $window.open(targetUrl, "_blank");
+    };
+
+    c.createNotification = function() {
+        var targetUrl = $location.path() + "?id=sc_cat_item&sys_id=" + GENERAL_FLASH_PRODUCER;
+        $window.open(targetUrl, "_blank");
+    };
+
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.quick-notification-card {
+  font-family: BellSlim;
+    background: #ffffff;
+    border: 1px solid #E1E1E1;
+    border-radius: 10px;
+    overflow: hidden;
+    width: 100%;
+    box-shadow: 0px 2px 8px rgba(0,0,0,0.08);
+}
+
+/* Header */
+
+.qnc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 24px;
+    border-bottom: 1px solid #e5e5e5;
+    background: #F7F5F2;
+}
+
+.qnc-header h2 {
+font-weight: 900;
+font-style: Black;
+font-size: 24px;
+leading-trim: NONE;
+line-height: 26px;
+letter-spacing: -0.4px;
+vertical-align: middle;
+
+}
+
+.previous-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #0054a6;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.previous-link:hover {
+    text-decoration: underline;
+    color: #003f80;
+}
+
+/* Body */
+
+.qnc-body {
+    padding: 26px 24px 30px;
+}
+
+.qnc-body h3 {
+font-weight: 700;
+font-style: Bold;
+font-size: 18px;
+leading-trim: NONE;
+line-height: 19.8px;
+letter-spacing: 0px;
+
+}
+
+.qnc-body p {
+font-weight: 400;
+font-style: Regular;
+font-size: 14px;
+leading-trim: NONE;
+line-height: 18px;
+letter-spacing: 0px;
+
+}
+
+/* Buttons */
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.btn-outline,
+.btn-primary {
+    min-width: 230px;
+    height: 44px;
+    padding: 0 28px;
+    border-radius: 24px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-outline {
+    background: #ffffff;
+    border: 2px solid #003f8c;
+    color: #003f8c;
+}
+
+.btn-outline:hover {
+    background: #eef5ff;
+}
+
+.btn-primary {
+    background: #003f8c;
+    border: 2px solid #003f8c;
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background: #002f66;
+    border-color: #002f66;
+}
+
+@media (max-width: 992px) {
+
+    .qnc-header {
+        padding: 20px;
+    }
+
+    .qnc-body {
+        padding: 20px;
+    }
+
+    .qnc-header h2 {
+        font-size: 18px;
+    }
+
+    .qnc-body p {
+        font-size: 15px;
+        line-height: 24px;
+    }
+}
+
+@media (max-width: 767px) {
+
+    .qnc-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .previous-link {
+        font-size: 14px;
+    }
+
+    .qnc-header h2 {
+        font-size: 24px;
+        line-height: 30px;
+    }
+
+    .qnc-body h3 {
+        font-size: 18px;
+    }
+
+    .qnc-body p {
+        font-size: 14px;
+        line-height: 22px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .btn-outline,
+    .btn-primary {
+        width: 100%;
+        min-width: auto;
+    }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) { 
+
+ }]]></link>
+        <name>Flash quick notification creation</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-03 16:13:06</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>7c8acd26adc3471464faa736a5c47068</sys_id>
+        <sys_mod_count>28</sys_mod_count>
+        <sys_name>Flash quick notification creation</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_widget_7c8acd26adc3471464faa736a5c47068</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-17 13:15:36</sys_updated_on>
+        <template><![CDATA[<div class="quick-notification-card">
+
+  <div class="qnc-header">
+    <h2>${Quick Notification Creation}</h2>
+<a  href="" ng-click="c.viewAllNotfn()">
+      ${View All Records}
+      <i class="fa fa-external-link"></i>
+    </a>
+  </div>
+
+  <div class="qnc-body">
+    <h3>${Select and create!}</h3>
+
+    <p>
+      ${You can create notifications to reach anyone in the company or target specific teams. This flexibility ensures your message gets to the right audience every time. Select between these two ways to create your notification.}
+    </p>
+
+    <div class="action-buttons">
+      <button
+        class="btn-outline"
+        ng-click="c.createFromJira()">
+        ${Create from Nets}
+      </button>
+
+      <button
+        class="btn-primary"
+        ng-click="c.createNotification()">
+        ${Create general notification}
+      </button>
+    </div>
+
+  </div>
+
+</div>]]></template>
+    </sp_widget>
+</record_update>

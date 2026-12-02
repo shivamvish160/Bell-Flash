@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="user_criteria">
+  <user_criteria action="DELETE" apply_defaults="true">
+    <sys_id>8de167e335aa47d0df49cd0e08774077</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>user_criteria_8de167e335aa47d0df49cd0e08774077</sys_update_name>
+    <active>true</active>
+    <advanced>true</advanced>
+    <company/>
+    <department/>
+    <group/>
+    <location/>
+    <match_all>false</match_all>
+    <name>RETAIL||bell,lucky|manager|mb,nt|best buy,payment source</name>
+    <role/>
+    <script>answer=new x_bellc_kms.Utils().userCriteria('','bell,lucky','manager','best buy,payment source','mb,nt');</script>
+    <sys_domain>global</sys_domain>
+    <sys_domain_path>/</sys_domain_path>
+    <user/>
+  </user_criteria>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>user_criteria_8de167e335aa47d0df49cd0e08774077</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="user_criteria">
+  <user_criteria action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>8de167e335aa47d0df49cd0e08774077</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>user_criteria_8de167e335aa47d0df49cd0e08774077</sys_update_name>
+    <active>true</active>
+    <advanced>true</advanced>
+    <company/>
+    <department/>
+    <group/>
+    <location/>
+    <match_all>false</match_all>
+    <name>RETAIL||bell,lucky|manager|mb,nt|best buy,payment source</name>
+    <role/>
+    <script>answer=new x_bellc_kms.Utils().userCriteria('','bell,lucky','manager','best buy,payment source','mb,nt');</script>
+    <sys_domain>global</sys_domain>
+    <sys_domain_path>/</sys_domain_path>
+    <user/>
+  </user_criteria>
+</record_update>]]></payload>
+        <payload_hash>1042309916</payload_hash>
+        <record_name>RETAIL||bell,lucky|manager|mb,nt|best buy,payment source</record_name>
+        <reverted_from/>
+        <source>eb15e424358b0758df49cd0e087740a7</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-28 08:20:01</sys_created_on>
+        <sys_id>fe256c24358b0758df49cd0e087740ea</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a04774541d0000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-28 08:20:01</sys_updated_on>
+        <type>User Criteria</type>
+        <update_guid>ba256c24ad8b0758dec976c8f71215ea</update_guid>
+        <update_guid_history>ba256c24ad8b0758dec976c8f71215ea:0,8e2e50a41fc70758672a190a1a4f541f:0,cde167e3f7aa47d052152d63d4d2707c:489135139</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:25:14</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="user_criteria">user_criteria</sys_db_object>
+        <sys_id>1f92eab2716a44e1b4d3540e04122fc9</sys_id>
+        <sys_metadata>8de167e335aa47d0df49cd0e08774077</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>RETAIL||bell,lucky|manager|mb,nt|best buy,payment source</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>user_criteria_8de167e335aa47d0df49cd0e08774077</sys_update_name>
+        <sys_update_version display_value="user_criteria_8de167e335aa47d0df49cd0e08774077">fe256c24358b0758df49cd0e087740ea</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:25:14</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

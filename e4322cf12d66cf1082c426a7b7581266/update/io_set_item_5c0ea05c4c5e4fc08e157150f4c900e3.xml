@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="io_set_item">
+    <io_set_item action="INSERT_OR_UPDATE">
+        <order>500</order>
+        <sc_cat_item display_value="NETS Flash">4b261b754cfe4f8fb78a8894edbc2fac</sc_cat_item>
+        <sys_class_name>io_set_item</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 06:16:01</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>5c0ea05c4c5e4fc08e157150f4c900e3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>io_set_item_5c0ea05c4c5e4fc08e157150f4c900e3</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 06:16:01</sys_updated_on>
+        <variable_set display_value="Root Cause">e33b71e4234c47c6a99598c337f72b63</variable_set>
+    </io_set_item>
+</record_update>

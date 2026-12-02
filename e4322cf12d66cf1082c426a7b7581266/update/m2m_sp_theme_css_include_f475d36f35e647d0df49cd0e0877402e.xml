@@ -5,7 +5,7 @@
         <sp_theme display_value="Bell Flash Theme">46f8e8f92d6acf1082c426a7b7581258</sp_theme>
         <sys_class_name>m2m_sp_theme_css_include</sys_class_name>
         <sys_created_by>GI10154</sys_created_by>
-        <sys_created_on>2026-08-13 08:20:35</sys_created_on>
+        <sys_created_on>2026-11-23 19:22:29</sys_created_on>
         <sys_customer_update>false</sys_customer_update>
         <sys_id>f475d36f35e647d0df49cd0e0877402e</sys_id>
         <sys_mod_count>0</sys_mod_count>
@@ -16,6 +16,6 @@
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>m2m_sp_theme_css_include_f475d36f35e647d0df49cd0e0877402e</sys_update_name>
         <sys_updated_by>GI10154</sys_updated_by>
-        <sys_updated_on>2026-08-13 08:20:35</sys_updated_on>
+        <sys_updated_on>2026-11-23 19:22:29</sys_updated_on>
     </m2m_sp_theme_css_include>
 </record_update>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary">
+  <sys_dictionary action="DELETE" apply_defaults="true" element="distribution_lists" table="x_bellc_bell_flash_flash_incident">
+    <sys_id>20f1766013fe4dba87abe465bc5115a3</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_dictionary_x_bellc_bell_flash_flash_incident_distribution_lists</sys_update_name>
+    <active>true</active>
+    <array>false</array>
+    <attributes/>
+    <audit>false</audit>
+    <calculation/>
+    <choice/>
+    <choice_field/>
+    <choice_table/>
+    <column_label>Distribution Lists</column_label>
+    <default_value/>
+    <dependent/>
+    <dependent_on_field/>
+    <display>false</display>
+    <dynamic_creation/>
+    <dynamic_creation_script/>
+    <dynamic_ref_qual/>
+    <element>distribution_lists</element>
+    <element_reference>false</element_reference>
+    <formula/>
+    <function_definition/>
+    <function_field>false</function_field>
+    <internal_type>glide_list</internal_type>
+    <mandatory>false</mandatory>
+    <max_length/>
+    <mtom/>
+    <name>x_bellc_bell_flash_flash_incident</name>
+    <primary>false</primary>
+    <read_only>false</read_only>
+    <read_only_option/>
+    <reference>sys_user_group</reference>
+    <reference_cascade_rule/>
+    <reference_floats/>
+    <reference_key/>
+    <reference_qual/>
+    <spell_check>false</spell_check>
+    <table_reference>false</table_reference>
+    <text_index>false</text_index>
+    <unique>false</unique>
+    <use_dependent_field>false</use_dependent_field>
+    <use_reference_qualifier>simple</use_reference_qualifier>
+    <virtual/>
+    <virtual_type>script</virtual_type>
+    <widget/>
+    <xml_view>false</xml_view>
+  </sys_dictionary>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sys_dictionary_x_bellc_bell_flash_flash_incident_distribution_lists</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary">
+  <sys_dictionary action="INSERT_OR_UPDATE" apply_defaults="true" element="distribution_lists" table="x_bellc_bell_flash_flash_incident">
+    <sys_id>20f1766013fe4dba87abe465bc5115a3</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sys_dictionary_x_bellc_bell_flash_flash_incident_distribution_lists</sys_update_name>
+    <active>true</active>
+    <array>false</array>
+    <attributes/>
+    <audit>false</audit>
+    <calculation/>
+    <choice/>
+    <choice_field/>
+    <choice_table/>
+    <column_label>Distribution Lists</column_label>
+    <default_value/>
+    <dependent/>
+    <dependent_on_field/>
+    <display>false</display>
+    <dynamic_creation/>
+    <dynamic_creation_script/>
+    <dynamic_ref_qual/>
+    <element>distribution_lists</element>
+    <element_reference>false</element_reference>
+    <formula/>
+    <function_definition/>
+    <function_field>false</function_field>
+    <internal_type>glide_list</internal_type>
+    <mandatory>false</mandatory>
+    <max_length/>
+    <mtom/>
+    <name>x_bellc_bell_flash_flash_incident</name>
+    <primary>false</primary>
+    <read_only>false</read_only>
+    <read_only_option/>
+    <reference>sys_user_group</reference>
+    <reference_cascade_rule/>
+    <reference_floats/>
+    <reference_key/>
+    <reference_qual/>
+    <spell_check>false</spell_check>
+    <table_reference>false</table_reference>
+    <text_index>false</text_index>
+    <unique>false</unique>
+    <use_dependent_field>false</use_dependent_field>
+    <use_reference_qualifier>simple</use_reference_qualifier>
+    <virtual/>
+    <virtual_type>script</virtual_type>
+    <widget/>
+    <xml_view>false</xml_view>
+  </sys_dictionary>
+</record_update>]]></payload>
+        <payload_hash>397136377</payload_hash>
+        <record_name>Flash Incident.Distribution Lists</record_name>
+        <reverted_from/>
+        <source>d49894fcd5974750df495429bf8bb7a9</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-10 12:19:10</sys_created_on>
+        <sys_id>fc9818fcd5974750df495429bf8bb755</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a08b41f4750000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-10 12:19:10</sys_updated_on>
+        <type>Dictionary</type>
+        <update_guid>b89818fcc19747503ff925b43f44f155</update_guid>
+        <update_guid_history>b89818fcc19747503ff925b43f44f155:0,6ebdaf1837db8f107814e5a1834ff926:490703137</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-10 16:22:56</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sys_dictionary">sys_dictionary</sys_db_object>
+        <sys_id>197eef7c1a1142fc8f1889e5f539eec4</sys_id>
+        <sys_metadata>20f1766013fe4dba87abe465bc5115a3</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Distribution Lists</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent display_value="Flash Incident">c10324792d66cf1082c426a7b75812c2</sys_parent>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sys_dictionary_x_bellc_bell_flash_flash_incident_distribution_lists</sys_update_name>
+        <sys_update_version display_value="sys_dictionary_x_bellc_bell_flash_flash_incident_distribution_lists">fc9818fcd5974750df495429bf8bb755</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-10 16:22:56</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

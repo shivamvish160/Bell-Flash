@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_bellc_bell_flash.JiraTicketLookup</api_name>
+        <caller_access>1</caller_access>
+        <client_callable>true</client_callable>
+        <description>Looks up a NETS/Jira ticket for the Flash record producers. Mock mode resolves from existing instance data; live mode requires an endpoint and credential alias.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>JiraTicketLookup</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var JiraTicketLookup = Class.create()
+
+/* `global.` is REQUIRED: inside a scoped application an unqualified
+ * `AbstractAjaxProcessor` resolves against THIS scope, where it does
+ * not exist, so the class never loads and the GlideAjax ticket
+ * lookup silently returns null.
+ *
+ * `global` here is the platform's global APPLICATION SCOPE namespace,
+ * NOT the Node.js global object, so the SDK's
+ * `no-unsupported-node-builtins` lint rule is a false positive. That
+ * rule reports every read of the global `global` binding, which is
+ * why `global.AbstractAjaxProcessor` AND the bracket form
+ * `global['AbstractAjaxProcessor']` are both rejected by the build.
+ * Inline ESLint directives are honoured by the SDK linter, so the
+ * rule is suppressed for exactly this one reference rather than
+ * dropping the qualifier and breaking the class at runtime. */
+/* eslint-disable-next-line no-unsupported-node-builtins */
+JiraTicketLookup.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+    /* ──────────────────────────────────────────────────────────────
+     * NETS / Jira ticket lookup for the Flash record producers.
+     *
+     * Runs in MOCK mode while x_bellc_bell_flash.jira.lookup.mock is
+     * true (the default). Mock mode resolves the ticket from data that
+     * already exists on the instance -- first any Flash notification
+     * already on incident, then the legacy flash_incident table (the
+     * behaviour the old portal widget had) -- and only then falls back
+     * to a synthesised stub so the form stays demoable.
+     *
+     * Live mode is wired but inert: it needs an endpoint and a
+     * credential alias before it can return anything. It fails loudly
+     * rather than silently returning empty data.
+     * ────────────────────────────────────────────────────────────── */
+
+    MOCK_PROPERTY: 'x_bellc_bell_flash.jira.lookup.mock',
+    ENDPOINT_PROPERTY: 'x_bellc_bell_flash.jira.lookup.endpoint',
+    TICKET_PATTERN: /^[A-Z][A-Z0-9_]+-\d+$/,
+
+    MSG_REQUIRED:
+        'You must provide a ticket number to create an incident notification, like NETS-123456',
+    MSG_FORMAT: 'Ticket number must look like NETS-123456',
+    MSG_NOT_FOUND: 'Ticket $TICKET could not be found',
+    MSG_NOT_CONFIGURED:
+        'Live ticket lookup is not configured yet. Set x_bellc_bell_flash.jira.lookup.endpoint and a credential alias, or leave mock mode enabled.',
+
+    /* ── client entry point (GlideAjax) ──────────────────────────── */
+
+    lookupFromClient: function () {
+        var ticket = this.getParameter('sysparm_ticket')
+        return JSON.stringify(this.lookup(ticket))
+    },
+
+    /* ── server entry point ──────────────────────────────────────── */
+
+    /**
+     * @param {string} ticket e.g. 'NETS-123456'
+     * @return {Object} {found, mock, ticket, error, fields:{...}}
+     */
+    lookup: function (ticket) {
+        ticket = String(ticket || '').trim().toUpperCase()
+
+        if (!ticket) return this._fail('', this.MSG_REQUIRED)
+        if (!this.TICKET_PATTERN.test(ticket)) return this._fail(ticket, this.MSG_FORMAT)
+
+        return this.isMock() ? this._mockLookup(ticket) : this._restLookup(ticket)
+    },
+
+    isMock: function () {
+        return gs.getProperty(this.MOCK_PROPERTY, 'true') === 'true'
+    },
+
+    /* ── mock implementation ─────────────────────────────────────── */
+
+    _mockLookup: function (ticket) {
+        var resolved = this._fromIncident(ticket) || this._fromLegacyFlash(ticket)
+
+        if (resolved) {
+            return {
+                found: true,
+                mock: true,
+                ticket: ticket,
+                source: resolved.source,
+                fields: resolved.fields,
+            }
+        }
+
+        return {
+            found: true,
+            mock: true,
+            ticket: ticket,
+            source: 'stub',
+            fields: this._stub(ticket),
+        }
+    },
+
+    /** Look for a Flash notification already promoted onto incident. */
+    _fromIncident: function (ticket) {
+        var inc = new GlideRecord('incident')
+        inc.addQuery('correlation_id', ticket)
+        inc.orderByDesc('sys_created_on')
+        inc.setLimit(1)
+        inc.query()
+
+        if (!inc.next()) return null
+
+        var payload = new FlashPayload().get(inc)
+        return {
+            source: 'incident:' + inc.getValue('number'),
+            fields: {
+                summary: inc.getValue('short_description') || '',
+                description: inc.getValue('description') || '',
+                condition_level: payload.condition_level || '',
+                severity: payload.severity || '',
+                nets_reference: payload.nets_reference || '',
+                tm_reference: payload.tm_reference || '',
+                technology: payload.technology || '',
+                region_affected: payload.region_affected || '',
+            },
+        }
+    },
+
+    /**
+     * Legacy path: the old widget read `description` off
+     * flash_incident by number. Preserved so existing FLA records
+     * still resolve during the migration.
+     */
+    _fromLegacyFlash: function (ticket) {
+        var gr = new GlideRecord('x_bellc_bell_flash_flash_incident')
+        gr.addEncodedQuery('number=' + ticket + '^ORcorrelation_id=' + ticket)
+        gr.setLimit(1)
+        gr.query()
+
+        if (!gr.next()) return null
+
+        return {
+            source: 'flash_incident:' + gr.getValue('number'),
+            fields: {
+                summary: gr.getValue('short_description') || '',
+                description: gr.getValue('description') || '',
+                condition_level: gr.getDisplayValue('state') || '',
+                severity: gr.getValue('priority') || '',
+                nets_reference: gr.getValue('correlation_id') || '',
+                tm_reference: '',
+                technology: '',
+                region_affected: gr.getDisplayValue('inc_region') || '',
+            },
+        }
+    },
+
+    /**
+     * Deterministic placeholder so the producer can be exercised
+     * end-to-end before the Jira endpoint exists. Clearly labelled as
+     * mock data so it is never mistaken for real ticket content.
+     */
+    _stub: function (ticket) {
+        return {
+            summary: 'Mock lookup for ' + ticket,
+            description:
+                'Mock ticket data for ' +
+                ticket +
+                '. Live Jira lookup is disabled (' +
+                this.MOCK_PROPERTY +
+                ' = true).',
+            condition_level: '',
+            severity: '',
+            nets_reference: ticket,
+            tm_reference: '',
+            technology: '',
+            region_affected: '',
+        }
+    },
+
+    /* ── live implementation (inert until configured) ────────────── */
+
+    _restLookup: function (ticket) {
+        var endpoint = gs.getProperty(this.ENDPOINT_PROPERTY, '')
+        if (!endpoint) {
+            gs.error('[JiraTicketLookup] ' + this.MSG_NOT_CONFIGURED)
+            return this._fail(ticket, this.MSG_NOT_CONFIGURED)
+        }
+
+        try {
+            var request = new sn_ws.RESTMessageV2()
+            request.setHttpMethod('get')
+            request.setEndpoint(endpoint.replace('$TICKET', ticket))
+            request.setRequestHeader('Accept', 'application/json')
+
+            var response = request.execute()
+            var status = response.getStatusCode()
+
+            if (status == 404) return this._fail(ticket, this._notFound(ticket))
+            if (status < 200 || status >= 300) {
+                return this._fail(ticket, 'Ticket lookup failed with HTTP ' + status)
+            }
+
+            return {
+                found: true,
+                mock: false,
+                ticket: ticket,
+                source: 'jira',
+                fields: this._mapJira(JSON.parse(response.getBody())),
+            }
+        } catch (e) {
+            gs.error('[JiraTicketLookup] lookup of ' + ticket + ' failed: ' + e)
+            return this._fail(ticket, 'Ticket lookup failed: ' + e)
+        }
+    },
+
+    /**
+     * Maps a Jira issue to the Flash field shape. Field ids are left
+     * configurable because Jira custom field ids are instance
+     * specific and are not known yet.
+     */
+    _mapJira: function (issue) {
+        var f = (issue && issue.fields) || {}
+        return {
+            summary: f.summary || '',
+            description: typeof f.description === 'string' ? f.description : '',
+            condition_level: this._jiraValue(f[gs.getProperty('x_bellc_bell_flash.jira.field.condition_level', '')]),
+            severity: this._jiraValue(f[gs.getProperty('x_bellc_bell_flash.jira.field.severity', '')]),
+            nets_reference: this._jiraValue(f[gs.getProperty('x_bellc_bell_flash.jira.field.nets_reference', '')]),
+            tm_reference: this._jiraValue(f[gs.getProperty('x_bellc_bell_flash.jira.field.tm_reference', '')]),
+            technology: this._jiraValue(f[gs.getProperty('x_bellc_bell_flash.jira.field.technology', '')]),
+            region_affected: this._jiraValue(f[gs.getProperty('x_bellc_bell_flash.jira.field.region_affected', '')]),
+        }
+    },
+
+    _jiraValue: function (raw) {
+        if (raw === null || raw === undefined) return ''
+        if (typeof raw === 'object') return raw.value || raw.name || ''
+        return String(raw)
+    },
+
+    /* ── helpers ─────────────────────────────────────────────────── */
+
+    _notFound: function (ticket) {
+        return this.MSG_NOT_FOUND.replace('$TICKET', ticket)
+    },
+
+    _fail: function (ticket, error) {
+        return {
+            found: false,
+            mock: this.isMock(),
+            ticket: ticket,
+            error: error,
+            fields: null,
+        }
+    },
+
+    type: 'JiraTicketLookup',
+})
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 15:10:09</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>1a8cabd3d2d24664b30f7d884dadb896</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>JiraTicketLookup</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_script_include_1a8cabd3d2d24664b30f7d884dadb896</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 15:10:09</sys_updated_on>
+    </sys_script_include>
+</record_update>

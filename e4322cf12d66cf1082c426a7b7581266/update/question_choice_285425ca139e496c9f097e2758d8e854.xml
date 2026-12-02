@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+    <question_choice action="INSERT_OR_UPDATE">
+        <inactive>false</inactive>
+        <order>3</order>
+        <published_ref/>
+        <question display_value="Supplier Assurance Status">0c5d7bfc41d94eb0957653812363df18</question>
+        <sys_class_name>question_choice</sys_class_name>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 12:47:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>285425ca139e496c9f097e2758d8e854</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Not Started</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>question_choice_285425ca139e496c9f097e2758d8e854</sys_update_name>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 12:47:49</sys_updated_on>
+        <text>Not Started</text>
+        <value>not_started</value>
+    </question_choice>
+    <fx_price action="delete_multiple" query="id=285425ca139e496c9f097e2758d8e854"/>
+</record_update>

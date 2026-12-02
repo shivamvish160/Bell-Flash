@@ -1,0 +1,479 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sc_cat_item_producer">
+    <sc_cat_item_producer action="INSERT_OR_UPDATE">
+        <access_type>restricted</access_type>
+        <active>true</active>
+        <allow_edit>false</allow_edit>
+        <availability>on_both</availability>
+        <billable>false</billable>
+        <can_cancel>false</can_cancel>
+        <category display_value="Flash Preferences">d9bc71c0e9bf479f8a36eaec588a4ca4</category>
+        <cc_render_type>web</cc_render_type>
+        <checked_out>false</checked_out>
+        <cost>0</cost>
+        <custom_cart/>
+        <delivery_plan/>
+        <delivery_plan_script/>
+        <delivery_time>1970-01-03 00:00:00</delivery_time>
+        <description><![CDATA[Set your Bell Flash notification preferences: email language, regions, and the categories and severities you want to be notified about. The form opens pre-filled with your saved choices; submitting again updates them.]]></description>
+        <display_price_property>non_zero</display_price_property>
+        <entitlement_script/>
+        <flow_designer_flow/>
+        <fulfillment_automation_level>unspecified</fulfillment_automation_level>
+        <group/>
+        <hide_sp>false</hide_sp>
+        <icon/>
+        <ignore_price>false</ignore_price>
+        <image/>
+        <location/>
+        <make_item_non_conversational>false</make_item_non_conversational>
+        <mandatory_attachment>false</mandatory_attachment>
+        <meta/>
+        <mobile_hide_price>false</mobile_hide_price>
+        <mobile_picture/>
+        <mobile_picture_type>use_desktop_picture</mobile_picture_type>
+        <model/>
+        <name>User Preference</name>
+        <no_attachment_v2>true</no_attachment_v2>
+        <no_cart>false</no_cart>
+        <no_cart_v2>true</no_cart_v2>
+        <no_delivery_time_v2>true</no_delivery_time_v2>
+        <no_order>false</no_order>
+        <no_order_now>false</no_order_now>
+        <no_proceed_checkout>false</no_proceed_checkout>
+        <no_quantity>false</no_quantity>
+        <no_quantity_v2>true</no_quantity_v2>
+        <no_save_as_draft>false</no_save_as_draft>
+        <no_search>false</no_search>
+        <no_wishlist_v2>false</no_wishlist_v2>
+        <omit_price>false</omit_price>
+        <order>0</order>
+        <ordered_item_link/>
+        <owner/>
+        <picture/>
+        <post_insert_script><![CDATA[/**
+* This script is executed after the record is generated. 
+* `current` Is the GlideRecord produced by Record Producer. Use `current.update()` to update the record
+* To access the variables, use `producer.var1` where var1 is the name of the variable
+* To access the Record Producer use `cat_item`
+*/]]></post_insert_script>
+        <preview>JavaScript: popupOpenStandard("com.glideapp.servicecatalog_cat_item_view.do?v=1&amp;sysparm_id=75e6db7e4e404ff4af53ce50d7abcc5d&amp;sysparm_preview=true", "summary");</preview>
+        <price>0</price>
+        <published_ref/>
+        <recurring_frequency/>
+        <redirect_url>catalog_home</redirect_url>
+        <request_method/>
+        <roles/>
+        <save_options/>
+        <save_script><![CDATA[/**
+* This script is executed at every step save in Catalog Builder. 
+* This script is executed before `Script` is executed.
+* `current` Is the GlideRecord produced by Record Producer. 
+* To access the variables, use `producer.var1` where var1 is the name of the variable
+* To access the Record Producer use `cat_item`
+*/]]></save_script>
+        <sc_catalogs>06187ba4cdb244d9b1c6edd54ad88e57</sc_catalogs>
+        <sc_ic_item_staging/>
+        <sc_ic_version/>
+        <sc_template/>
+        <script><![CDATA[/**
+ * Bell Flash -- "User Preference" record producer, PRE-INSERT script.
+ *
+ * ── WHAT IT WRITES, AND WHERE ──────────────────────────────────
+ * The preferences go to the OOB `sys_user_preference` table as ONE
+ * JSON document, via FlashPreferenceDefaults.save(). They no longer
+ * go onto this producer's own target row.
+ *
+ * `gs.getUser().savePreference()` is an upsert keyed on user+name in
+ * the submitter's own session, so a re-submission overwrites the
+ * document in place. That single fact retires the whole former
+ * apparatus: no "find the user's oldest row", no field-by-field
+ * merge, no delete-the-duplicate, and no Run-As-System elevation for
+ * the preference write.
+ *
+ * ── WHY A ROW IS STILL INSERTED ────────────────────────────────
+ * A record producer must have a target table and ALWAYS inserts
+ * exactly one row -- `current.setAbortAction()` is explicitly
+ * forbidden in record producer scripts (see the
+ * `catalogitemrecordproducer-api` topic: "Never call
+ * current.setAbortAction()"). So this script still has to populate
+ * the table's mandatory fields, and the resulting row is a
+ * throwaway RECEIPT with no preference data on it.
+ *
+ * The receipt is removed by the "Bell Flash - User Preference
+ * Submission" flow, which runs as System User because the submitter
+ * cannot delete it themselves (the table has delete_access=0, no
+ * delete ACL of its own, and inherits task's).
+ *
+ * ⚠ THE RECEIPT MUST NOT LOOK LIKE A FLASH ⚠
+ * `correlation_display` is deliberately left EMPTY. The
+ * "NNOC Flash Notification" fires on any incident whose
+ * correlation_display STARTSWITH 'Bell Flash', and while this row is
+ * on the scoped table and not `incident`, keeping the marker off it
+ * removes any chance of a preference submission emailing the NNOC
+ * contributors.
+ *
+ * ── THE SAVE-FAILURE SAFETY NET ────────────────────────────────
+ * `correlation_id` is stamped with RECEIPT_MARKER *only* when the
+ * document was written successfully, and the flow's trigger
+ * condition requires that marker. If save() fails, the marker is
+ * absent, so:
+ *   - the flow does not fire and the row SURVIVES, and
+ *   - this script writes the legacy *_preferences / language /
+ *     region columns onto it,
+ * which FlashPreferenceDefaults._loadLegacy() still reads. A failed
+ * preference write therefore degrades to the old storage instead of
+ * silently losing the user's choices.
+ *
+ * ── THE SLUG -> CATEGORY MAPPING ───────────────────────────────
+ * A ticked checkbox is named `<prefix>_<category_slug>_<sevkey>`.
+ * The slug is lossy (accents folded, punctuation collapsed), so the
+ * EXACT category name has to come from a lookup table. This script
+ * is plain JS and cannot import the TypeScript variable definitions,
+ * so it reads that table from FlashPreferenceDefaults
+ * (`CATEGORIES` + `categoryBySlug()`), the single authoritative copy
+ * on the server side.
+ *
+ * ⚠ FlashPreferenceDefaults.CATEGORIES and the literal variable
+ * list in src/fluent/variable-sets-preferences-checkbox.now.ts are
+ * a MIRRORED PAIR and MUST STAY IN SYNC. This script warns on drift
+ * in BOTH directions so a mismatch is loud rather than silent data
+ * loss:
+ *   - a category in the map with no checkbox on the form (every
+ *     severity read comes back `undefined`)  -> gs.warn
+ *   - a ticked checkbox whose slug is not in the map (best effort,
+ *     see warnUnmappedTicks)                 -> gs.warn
+ *
+ * Flat checkbox answers ARE exposed on the `producer` object (unlike
+ * the retired multi-row sets), so the document is built here in one
+ * pass with no extra queries and no child-row dependency.
+ */
+;(function executeProducerScript(current, producer) {
+    /** Stamped on the receipt row only when the document was saved. */
+    var RECEIPT_MARKER = 'flash_prefs_json_v1'
+
+    /** Field length of the legacy *_preferences columns. */
+    var MAX_LEGACY_PREF_LENGTH = 4000
+
+    /** Legacy all-severities token, used only by the fallback path. */
+    var LEGACY_EMERGENCY_TOKEN = 'Extreme/Sev 1/Sev 2/Sev 3/Sev 4'
+
+    var flash = new FlashPayload()
+    var defaults = new FlashPreferenceDefaults()
+
+    var SEVERITY_ORDER = ['extreme', 'sev_1', 'sev_2', 'sev_3', 'sev_4']
+    var SEVERITY_LABELS = {
+        extreme: 'Extreme',
+        sev_1: 'Sev 1',
+        sev_2: 'Sev 2',
+        sev_3: 'Sev 3',
+        sev_4: 'Sev 4',
+    }
+
+    /**
+     * Read one answer off the producer. Returns undefined when the
+     * variable does not exist on the form, which is how category
+     * drift is detected -- an existing but unticked checkbox yields
+     * 'false', not undefined.
+     * @param {string} name variable name
+     * @return {*} the answer, or undefined
+     */
+    function answer(name) {
+        try {
+            return producer[name]
+        } catch (e) {
+            return undefined
+        }
+    }
+
+    function isTicked(value) {
+        var raw = String(value === undefined || value === null ? '' : value).toLowerCase()
+        return raw === 'true' || raw === '1' || raw === 'yes' || raw === 'on'
+    }
+
+    /**
+     * Collect one group's ticked checkboxes as
+     * {categoryName: severityLabel[]}.
+     *
+     * An all-or-nothing category (NNOC "Emergency Release") gets the
+     * `['*']` marker rather than an enumerated list --
+     * FlashPreferenceDefaults expands it on read.
+     *
+     * @param {string} prefix 'nnoc' | 'tmnsnoc' | 'vso' | 'edp' | 'soa'
+     * @return {Object} categories the user subscribed to
+     */
+    function collectGroup(prefix) {
+        var categories = defaults.categories(prefix)
+        if (!categories.length) {
+            gs.warn(
+                '[FlashPreferences] no categories are defined for group "' +
+                    prefix +
+                    '" in FlashPreferenceDefaults.CATEGORIES; nothing can be saved for it.'
+            )
+            return {}
+        }
+
+        var out = {}
+
+        for (var c = 0; c < categories.length; c++) {
+            var category = categories[c]
+
+            /* All-or-nothing category: ONE checkbox, stored as the
+             * '*' all-severities marker. */
+            if (category.all) {
+                var combined = answer(prefix + '_' + category.slug + '_all')
+                if (combined === undefined) {
+                    warnMissingCheckbox(prefix, category, '_all')
+                } else if (isTicked(combined)) {
+                    out[category.name] = [defaults.ALL_SEVERITIES_TOKEN]
+                }
+                continue
+            }
+
+            var severities = []
+            var anyVariableFound = false
+
+            for (var s = 0; s < SEVERITY_ORDER.length; s++) {
+                var sevKey = SEVERITY_ORDER[s]
+                var value = answer(prefix + '_' + category.slug + '_' + sevKey)
+
+                if (value !== undefined) anyVariableFound = true
+                if (isTicked(value)) severities.push(SEVERITY_LABELS[sevKey])
+            }
+
+            if (!anyVariableFound) {
+                warnMissingCheckbox(prefix, category, '_<severity>')
+                continue
+            }
+
+            if (!severities.length) continue // not subscribed
+
+            out[category.name] = severities
+        }
+
+        return out
+    }
+
+    /** Drift: the map knows a category the form has no checkbox for. */
+    function warnMissingCheckbox(prefix, category, suffix) {
+        gs.warn(
+            '[FlashPreferences] category "' +
+                category.name +
+                '" (' +
+                prefix +
+                '_' +
+                category.slug +
+                suffix +
+                ') is in FlashPreferenceDefaults.CATEGORIES but has no checkbox on the form. ' +
+                'The category lists in flash-preference-defaults.js and ' +
+                'variable-sets-preferences-checkbox.now.ts have drifted -- nothing will be saved ' +
+                'for this category.'
+        )
+    }
+
+    /**
+     * Drift the other way: a ticked checkbox whose slug is NOT in the
+     * map, which would otherwise be silently dropped. BEST EFFORT --
+     * it depends on the `producer` object being enumerable, which is
+     * not guaranteed; when it is not, this is a no-op and the
+     * warnMissingCheckbox() direction above is the live guard.
+     */
+    function warnUnmappedTicks() {
+        try {
+            var pattern = /^(nnoc|tmnsnoc|vso|edp|soa)_(.+)_(extreme|sev_1|sev_2|sev_3|sev_4|all)$/
+            var name
+
+            for (name in producer) {
+                var match = pattern.exec(String(name))
+                if (!match) continue
+                if (defaults.categoryBySlug(match[1], match[2])) continue
+                if (!isTicked(answer(name))) continue
+
+                gs.warn(
+                    '[FlashPreferences] ticked checkbox "' +
+                        name +
+                        '" has no matching category slug in ' +
+                        'FlashPreferenceDefaults.CATEGORIES, so the user\'s choice CANNOT be ' +
+                        'saved and is being dropped. The category lists in ' +
+                        'flash-preference-defaults.js and ' +
+                        'variable-sets-preferences-checkbox.now.ts have drifted.'
+                )
+            }
+        } catch (e) {
+            /* Enumeration is not supported here -- not an error. */
+        }
+    }
+
+    /**
+     * FALLBACK ONLY. Re-serialise one group into the legacy
+     * `Category:Sev1,Sev2;Category2:Sev3` string, used when the
+     * preference write failed and the receipt row has to carry the
+     * data instead.
+     * @param {Object} group {categoryName: severityLabel[]}
+     * @return {string}
+     */
+    function toLegacyString(group) {
+        var parts = []
+
+        for (var name in group) {
+            if (!Object.prototype.hasOwnProperty.call(group, name)) continue
+
+            var severities = group[name]
+            if (!severities || !severities.length) continue
+
+            /* The '*' marker is written slash-joined in the legacy
+             * format, which is exactly what the old widget stored. */
+            var token =
+                severities.length === 1 && severities[0] === defaults.ALL_SEVERITIES_TOKEN
+                    ? LEGACY_EMERGENCY_TOKEN
+                    : severities.join(',')
+
+            parts.push(name + ':' + token)
+        }
+
+        var out = parts.join(';')
+        if (out.length > MAX_LEGACY_PREF_LENGTH) {
+            gs.warn(
+                '[FlashPreferences] legacy fallback string is ' +
+                    out.length +
+                    ' chars, truncated to ' +
+                    MAX_LEGACY_PREF_LENGTH
+            )
+            out = out.substring(0, MAX_LEGACY_PREF_LENGTH)
+        }
+        return out
+    }
+
+    /* ══════════════════════════════════════════════════════════
+     * 1. Build the preference document from the form answers.
+     * ══════════════════════════════════════════════════════════ */
+
+    /* pref_language is mandatory on the form, so it always arrives
+     * populated; the 'English' fallback only guards against an empty
+     * value blanking an already-saved language. */
+    var language = String(producer.pref_language || 'English')
+    var regions = flash.getRegionNames(flash.toArray(producer.pref_regions))
+
+    var groups = {
+        nnoc: collectGroup('nnoc'),
+        tmnsnoc: collectGroup('tmnsnoc'),
+        vso: collectGroup('vso'),
+        edp: collectGroup('edp'),
+        soa: collectGroup('soa'),
+    }
+
+    warnUnmappedTicks()
+
+    /* ══════════════════════════════════════════════════════════
+     * 2. Persist it to sys_user_preference (the real write).
+     * ══════════════════════════════════════════════════════════ */
+
+    var saved = defaults.save({
+        language: language,
+        regions: regions,
+        groups: groups,
+    })
+
+    /* ══════════════════════════════════════════════════════════
+     * 3. Populate the receipt row.
+     * ══════════════════════════════════════════════════════════ */
+
+    var userId = gs.getUserID()
+
+    current.setValue('record_type', 'user')
+    current.setValue('opened_by', userId)
+    current.setValue('flash_user', userId)
+    current.setValue(
+        'short_description',
+        ('Flash notification preferences - ' + gs.getUserDisplayName()).substring(0, 300)
+    )
+
+    /* impact / urgency / contact_type / state are mandatory for every
+     * row on this table, so they get the lowest meaningful values.
+     * `priority` is read-only and derived -- never set here. */
+    current.setValue('impact', '3')
+    current.setValue('urgency', '3')
+    current.setValue('contact_type', 'self-service')
+    current.setValue('state', 1)
+
+    if (saved) {
+        /* Marks the row as a disposable receipt. The cleanup flow
+         * triggers on this value, so it is the ONLY thing that
+         * authorises the delete. */
+        current.setValue('correlation_id', RECEIPT_MARKER)
+    } else {
+        /* The preference write failed. Keep the row AND write the
+         * legacy columns so _loadLegacy() can still prefill the form
+         * -- no marker means the cleanup flow leaves this row alone. */
+        gs.error(
+            '[FlashPreferences] could not save the preference document for user ' +
+                userId +
+                '; falling back to the legacy columns on ' +
+                (current.getValue('number') || 'this row') +
+                '. The row is intentionally retained.'
+        )
+
+        current.setValue('language', language)
+        current.setValue('region', regions.join(','))
+        current.setValue('nnoc_preferences', toLegacyString(groups.nnoc))
+        current.setValue('tmnsnoc_preferences', toLegacyString(groups.tmnsnoc))
+        current.setValue('vso_preferences', toLegacyString(groups.vso))
+        current.setValue('edp_preferences', toLegacyString(groups.edp))
+        current.setValue('soa_preferences', toLegacyString(groups.soa))
+    }
+})(current, producer)
+]]></script>
+        <secondary_owners/>
+        <short_description>Choose which Bell Flash notifications you receive</short_description>
+        <show_variable_help_on_load>false</show_variable_help_on_load>
+        <start_closed>false</start_closed>
+        <state/>
+        <sys_class_name>sc_cat_item_producer</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:38</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>75e6db7e4e404ff4af53ce50d7abcc5d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>User Preference</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sc_cat_item_producer_75e6db7e4e404ff4af53ce50d7abcc5d</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:38</sys_updated_on>
+        <table_name>x_bellc_bell_flash_flash_incident</table_name>
+        <taxonomy_topic/>
+        <template/>
+        <template_manager_roles/>
+        <turn_off_nowassist_conversation>false</turn_off_nowassist_conversation>
+        <type>item</type>
+        <u_work_spec_id/>
+        <use_sc_layout>true</use_sc_layout>
+        <vendor/>
+        <version>1</version>
+        <view/>
+        <visible_bundle>true</visible_bundle>
+        <visible_guide>true</visible_guide>
+        <visible_standalone>true</visible_standalone>
+        <workflow/>
+    </sc_cat_item_producer>
+    <sys_translated_text action="delete_multiple" query="documentkey=75e6db7e4e404ff4af53ce50d7abcc5d"/>
+    <fx_price action="delete_multiple" query="id=75e6db7e4e404ff4af53ce50d7abcc5d"/>
+    <fx_price action="INSERT_OR_UPDATE">
+        <amount>0</amount>
+        <currency display_value="CAD">CAD</currency>
+        <field>price</field>
+        <id>75e6db7e4e404ff4af53ce50d7abcc5d</id>
+        <parent/>
+        <reference_amount>0</reference_amount>
+        <reference_currency display_value="CAD">CAD</reference_currency>
+        <sys_created_by>system</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:01</sys_created_on>
+        <sys_id>8c6ac60c19009b9064fa82317087eb7c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>system</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:28:01</sys_updated_on>
+        <table>sc_cat_item_producer</table>
+        <type>calculated</type>
+    </fx_price>
+</record_update>

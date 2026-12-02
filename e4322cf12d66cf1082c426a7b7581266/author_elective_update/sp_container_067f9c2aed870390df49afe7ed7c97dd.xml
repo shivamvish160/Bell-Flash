@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_container">
+    <sp_container action="DELETE">
+        <aria_label/>
+        <background_color/>
+        <background_image/>
+        <background_style>default</background_style>
+        <bootstrap_alt>false</bootstrap_alt>
+        <class_name/>
+        <container_class_name/>
+        <name>Flash Home - Container 1</name>
+        <order>1</order>
+        <semantic_tag/>
+        <sp_page display_value="home_flash">d62e3c3dc0e6c390413fcdf64ad09fff</sp_page>
+        <subheader>false</subheader>
+        <sys_class_name>sp_container</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-03 13:02:58</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>067f9c2aed870390df49afe7ed7c97dd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Flash Home - Container 1</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_container_067f9c2aed870390df49afe7ed7c97dd</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-03 13:02:58</sys_updated_on>
+        <title/>
+        <width>container</width>
+    </sp_container>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sp_container_067f9c2aed870390df49afe7ed7c97dd</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_container"><sp_container action="INSERT_OR_UPDATE"><aria_label/><background_color/><background_image/><background_style>default</background_style><bootstrap_alt>false</bootstrap_alt><class_name/><container_class_name/><name>Flash Home - Container 1</name><order>1</order><semantic_tag/><sp_page display_value="home_flash">d62e3c3dc0e6c390413fcdf64ad09fff</sp_page><subheader>false</subheader><sys_class_name>sp_container</sys_class_name><sys_created_by>GI10154</sys_created_by><sys_created_on>2026-09-03 13:02:58</sys_created_on><sys_customer_update>false</sys_customer_update><sys_id>067f9c2aed870390df49afe7ed7c97dd</sys_id><sys_mod_count>0</sys_mod_count><sys_name>Flash Home - Container 1</sys_name><sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package><sys_policy/><sys_replace_on_upgrade>false</sys_replace_on_upgrade><sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope><sys_update_name>sp_container_067f9c2aed870390df49afe7ed7c97dd</sys_update_name><sys_updated_by>GI10154</sys_updated_by><sys_updated_on>2026-09-03 13:02:58</sys_updated_on><title/><width>container</width></sp_container></record_update>]]></payload>
+        <payload_hash>-298103875</payload_hash>
+        <record_name>Flash Home - Container 1</record_name>
+        <reverted_from/>
+        <source>1b80bdb4ad430f5064faa736a5c4708d</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-03 13:02:58</sys_created_on>
+        <sys_id>9e7f5422edc70390df49afe7ed7c9722</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a0675d8a2b0000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-03 13:02:58</sys_updated_on>
+        <type>Container</type>
+        <update_guid>de7f9c2a93870390d1948b26d6912de0</update_guid>
+        <update_guid_history>de7f9c2a93870390d1948b26d6912de0:-298103875</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="Record deleted 2026-09-03 09:42:48">b9982c66ed8b0390df49afe7ed7c97e8</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-03 13:42:48</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sp_container">sp_container</sys_db_object>
+        <sys_id>32121f52105141009f6a52719b5ee890</sys_id>
+        <sys_metadata>067f9c2aed870390df49afe7ed7c97dd</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Flash Home - Container 1</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sp_container_067f9c2aed870390df49afe7ed7c97dd</sys_update_name>
+        <sys_update_version display_value="sp_container_067f9c2aed870390df49afe7ed7c97dd">9e7f5422edc70390df49afe7ed7c9722</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-03 13:42:48</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

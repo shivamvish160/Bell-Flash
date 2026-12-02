@@ -78,6 +78,10 @@
 	options.useInstanceTitle = true; // to make sure Data Table widget uses headerTitle always
 	options.headerTitle = options.title;
 	options.show_breadcrumbs=true;
+	// Bell Flash list mode: only for the incident list filtered to Flash
+	// notifications. bell_flash_data_table copies this flag via optCopy and
+	// appends the payload columns; every other consumer is unaffected.
+	options.flash_columns = (data.table == 'incident' && String(data.filter || '').indexOf('Bell Flash') > -1);
 	
 	data.dataTableWidget = $sp.getWidget('bell_flash_data_table', options);
 })();]]></script>

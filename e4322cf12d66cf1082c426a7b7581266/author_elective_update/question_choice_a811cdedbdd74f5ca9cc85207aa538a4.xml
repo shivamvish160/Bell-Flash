@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+  <question_choice action="DELETE" apply_defaults="true">
+    <sys_id>a811cdedbdd74f5ca9cc85207aa538a4</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>question_choice_a811cdedbdd74f5ca9cc85207aa538a4</sys_update_name>
+    <inactive>false</inactive>
+    <order>1</order>
+    <question cat_item="b60a4fd1cabc41f9a48cad59b4e67878" name="request_type" variable_set="NULL">b657c4894ec84dedb30886cbebafd060</question>
+    <text>New Assessment</text>
+    <value>[REQUEST_TYPE.newAssessment]</value>
+  </question_choice>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>question_choice_a811cdedbdd74f5ca9cc85207aa538a4</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+  <question_choice action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>a811cdedbdd74f5ca9cc85207aa538a4</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>question_choice_a811cdedbdd74f5ca9cc85207aa538a4</sys_update_name>
+    <inactive>false</inactive>
+    <order>1</order>
+    <question cat_item="b60a4fd1cabc41f9a48cad59b4e67878" name="request_type" variable_set="NULL">b657c4894ec84dedb30886cbebafd060</question>
+    <text>New Assessment</text>
+    <value>[REQUEST_TYPE.newAssessment]</value>
+  </question_choice>
+</record_update>]]></payload>
+        <payload_hash>-1481929851</payload_hash>
+        <record_name>New Assessment</record_name>
+        <reverted_from/>
+        <source>8997fd70ed505f9012ca0d4d1d0d45bc</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 12:18:22</sys_created_on>
+        <sys_id>fce77d74ed505f9012ca0d4d1d0d454d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a18cbf327d0000001</sys_recorded_at>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 12:18:22</sys_updated_on>
+        <type>Question Choice</type>
+        <update_guid>bce77d7460505f9030c3bf2e9843644d</update_guid>
+        <update_guid_history>bce77d7460505f9030c3bf2e9843644d:-1481929851</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 12:48:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="question_choice">question_choice</sys_db_object>
+        <sys_id>4d224a0b229a429fbf1f86144a20cb49</sys_id>
+        <sys_metadata>a811cdedbdd74f5ca9cc85207aa538a4</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>New Assessment</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>question_choice_a811cdedbdd74f5ca9cc85207aa538a4</sys_update_name>
+        <sys_update_version display_value="question_choice_a811cdedbdd74f5ca9cc85207aa538a4">fce77d74ed505f9012ca0d4d1d0d454d</sys_update_version>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 12:48:35</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

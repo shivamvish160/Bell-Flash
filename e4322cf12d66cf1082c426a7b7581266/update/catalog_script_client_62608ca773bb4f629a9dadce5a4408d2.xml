@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="catalog_script_client">
+    <catalog_script_client action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <applies_catalog>true</applies_catalog>
+        <applies_extended>false</applies_extended>
+        <applies_req_item>false</applies_req_item>
+        <applies_sc_task>false</applies_sc_task>
+        <applies_target_record>false</applies_target_record>
+        <applies_to>set</applies_to>
+        <cat_item/>
+        <cat_variable>IO:1a5698231b954ffdb50492296aad71a3</cat_variable>
+        <condition/>
+        <description/>
+        <field/>
+        <global>false</global>
+        <isolate_script>true</isolate_script>
+        <messages/>
+        <name>Flash - NETS ticket popup</name>
+        <order>50</order>
+        <published_ref/>
+        <script><![CDATA[/* ══════════════════════════════════════════════════════════════
+ * NETS Flash -- ticket number POPUP (onChange on
+ * `flash_lookup_trigger`).
+ *
+ * Opens a dialog, takes a NETS ticket number, and prefills
+ * everything NETS can supply -- including the condition level,
+ * which the server DERIVES from the NETS ticket state -- so the
+ * submitter only has to provide regions and distribution lists.
+ *
+ * ── WHY THIS IS NO LONGER onLoad ──────────────────────────────
+ * It used to be an onLoad, which meant it interrogated EVERY
+ * submitter on EVERY form load -- including everyone who had no
+ * NETS ticket to look up -- and once it had run (or been
+ * cancelled) there was no way back to it, so a second, different
+ * ticket could not be looked up at all.
+ *
+ * It is now driven by the `flash_lookup_trigger` checkbox:
+ *   - nothing happens on load, so requirement 1 is satisfied by
+ *     construction;
+ *   - ticking the box opens the dialog on demand;
+ *   - the box RESETS ITSELF to false the moment it fires, so it can
+ *     be ticked again to look up a DIFFERENT ticket.
+ * The reset is itself an onChange, which is why the very first
+ * thing this script does after the isLoading guard is bail out on
+ * any value that is not true -- that is what stops the reset
+ * recursing.
+ *
+ * ── WHY THE POPUP OVERWRITES AND THE FIELD LOOKUP DOES NOT ────
+ * Two prefill paths exist and they want OPPOSITE clobber rules:
+ *
+ *   THIS script (popup)            force = true
+ *     The submitter has just explicitly asked for ticket X. If the
+ *     form still holds ticket W's values, keeping them would
+ *     silently show the wrong ticket's data, so every value NETS
+ *     supplies REPLACES what is there.
+ *
+ *   flash-ticket-lookup.js (onChange on the ticket field)
+ *     Fires while someone is typing/correcting in the middle of
+ *     filling the form, so it fills EMPTY fields only and never
+ *     clobbers what they typed.
+ *
+ * Both share the same `hasField` guard, because the set may be
+ * attached to an item that lacks some of these variables.
+ *
+ * ── PORTAL *AND* NATIVE ───────────────────────────────────────
+ * The producer is `availability: 'both'`, so this runs in Service
+ * Portal and in the native catalog form. There is no single modal
+ * API common to both, so the dialog is resolved at runtime in
+ * descending order of niceness:
+ *   1. spModal.prompt()  Service Portal (promise OR callback form,
+ *                        both shapes exist across releases)
+ *   2. window.prompt()   native UI and anything else
+ * A GlideModal/GlideDialogWindow path is deliberately NOT used:
+ * both require a separate UI Page to host the dialog body, which
+ * would add a second place to maintain the same field list for no
+ * behavioural gain over the native prompt.
+ *
+ * ── NEVER BLOCKS THE FORM ─────────────────────────────────────
+ * Cancelling the popup, a NETS outage, a bad ticket number and a
+ * missing modal API all leave a perfectly usable form. The ticket
+ * number can also just be typed into the field, which fires the
+ * existing onChange lookup instead. Nothing here is mandatory for
+ * the producer to work.
+ * ══════════════════════════════════════════════════════════════ */
+
+function onChange(control, oldValue, newValue, isLoading) {
+    /* Required by the guide: never run during form load. */
+    if (isLoading) return
+
+    /* Only a TICK opens the dialog. This also absorbs the
+     * self-reset below (which arrives as 'false'), so the reset
+     * cannot recurse into a second popup. */
+    if (newValue !== 'true' && newValue !== true) return
+
+    /* The set may be attached to an item that has no ticket field. */
+    if (!g_form.hasField('flash_ticket_number')) return
+
+    /* Reset IMMEDIATELY, before the dialog is opened: the box is a
+     * momentary push-button, not a stored answer, so it must end up
+     * false whatever happens next -- confirmed, cancelled, NETS
+     * down, or dialog unavailable. Leaving it ticked would both
+     * submit a meaningless 'true' answer and make it impossible to
+     * re-trigger the lookup (ticking an already-ticked box fires
+     * no onChange). */
+    g_form.setValue('flash_lookup_trigger', 'false')
+
+    askForTicket(function (ticket) {
+        if (!ticket) return // cancelled -- form left exactly as it was
+        lookupAndFill(String(ticket).trim().toUpperCase())
+    })
+}
+
+/**
+ * Collect the ticket number using the best dialog available.
+ * @param {Function} callback receives the entered string, or '' .
+ */
+function askForTicket(callback) {
+    /* The example ticket is GUIDANCE in the message text, never the
+     * input's value. spModal.prompt(message, default) treats its
+     * second argument as the DEFAULT VALUE, so passing the example
+     * there pre-filled the box with a real ticket number that could
+     * be confirmed by accident. No placeholder option is documented
+     * for spModal.prompt / spModal.open, so the example lives in the
+     * message and the input always starts EMPTY ('') on every path. */
+    var message = 'Enter the NETS ticket number (e.g. IN0000033439760) to load its detail from NETS'
+    var initial = ''
+
+    /* 1. Service Portal. */
+    if (typeof spModal !== 'undefined' && spModal && typeof spModal.prompt === 'function') {
+        try {
+            var returned = spModal.prompt(message, initial)
+
+            /* Promise form (current releases). */
+            if (returned && typeof returned.then === 'function') {
+                returned.then(
+                    function (value) {
+                        callback(value || '')
+                    },
+                    function () {
+                        callback('')
+                    }
+                )
+                return
+            }
+
+            /* Callback form (older releases) -- re-issue with a
+             * callback, since the return value was not a promise. */
+            spModal.prompt(message, initial, function (value) {
+                callback(value || '')
+            })
+            return
+        } catch (e) {
+            /* fall through to the native prompt */
+        }
+    }
+
+    /* 2. Native UI and everything else. */
+    if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
+        callback(window.prompt(message, '') || '')
+        return
+    }
+
+    /* 3. No dialog available: skip silently, the field still works. */
+    callback('')
+}
+
+/**
+ * Fetch the ticket and populate the form.
+ * @param {string} ticket normalised ticket number
+ */
+function lookupAndFill(ticket) {
+    /* Forced, not fillIfEmpty: the whole point of re-opening the
+     * popup is to move the form to a DIFFERENT ticket. */
+    g_form.setValue('flash_ticket_number', ticket)
+
+    var ga = new GlideAjax('x_bellc_bell_flash.NetsTicketSync')
+    ga.addParam('sysparm_name', 'prefillFromClient')
+    ga.addParam('sysparm_ticket', ticket)
+
+    ga.getXMLAnswer(function (answer) {
+        if (!answer) {
+            g_form.showFieldMsg(
+                'flash_ticket_number',
+                'NETS did not respond. Enter the ticket detail manually, or re-type the ticket number to retry.',
+                'error'
+            )
+            return
+        }
+
+        var result
+        try {
+            result = JSON.parse(answer)
+        } catch (e) {
+            g_form.showFieldMsg(
+                'flash_ticket_number',
+                'NETS returned an unreadable response.',
+                'error'
+            )
+            return
+        }
+
+        if (!result.found) {
+            /* An unresolved ticket must not leave the PREVIOUS
+             * ticket's verdict behind -- see recordExistingIncident. */
+            recordExistingIncident(result)
+            g_form.showFieldMsg(
+                'flash_ticket_number',
+                result.message || result.error || 'Ticket not found in NETS.',
+                'error'
+            )
+            return
+        }
+
+        applyFields(result)
+        recordExistingIncident(result)
+
+        /* The create-vs-update verdict is the whole point of asking
+         * up front, so it goes in a banner rather than a field hint
+         * that is easy to miss. */
+        if (result.message) {
+            g_form.addInfoMessage(result.message)
+        }
+    })
+}
+
+/**
+ * Write the NETS values onto the form.
+ *
+ * Every write is guarded by `hasField` (the variable may not exist
+ * on this item) and is FORCED, because this path only runs when the
+ * submitter has explicitly asked for this ticket -- see the header
+ * note on why the field-lookup script does the opposite.
+ *
+ * @param {Object} result prefillFromClient response
+ */
+function applyFields(result) {
+    var fields = result.fields || {}
+    var dates = result.fields_display || {}
+
+    /* Ticket Information (read-only on the form -- setValue still
+     * writes them, which is how they are ever populated). */
+    fillField('flash_nets_reference', fields.nets_reference)
+    fillField('flash_tm_reference', fields.tm_reference)
+    fillField('flash_technology', fields.technology)
+    fillField('flash_region_affected', fields.region_affected)
+
+    /* Notification Settings.
+     *
+     * Description comes from the NETS ROOT CAUSE description
+     * (`rootCauseDescription`, mapped server-side as `fields.cause`).
+     * Open alarm tickets usually have no root cause yet -- both sample
+     * tickets had it null -- so it falls back to the NETS ticket
+     * description rather than leaving Description (and therefore the
+     * generated Flash title) blank. */
+    fillField('flash_description', fields.cause || fields.description)
+    fillField('flash_severity', fields.severity)
+
+    /* Condition level: the choice VALUE (1000-1007) DERIVED on the
+     * server from the NETS ticket state (NetsTicketSync.map() ->
+     * _conditionFromState). Read-only on the NETS form, so this popup
+     * is its only source; setValue still writes a read-only
+     * variable. */
+    fillField('flash_condition_level', fields.condition_level)
+
+    /* Date/time variables need the SESSION DISPLAY format, which is
+     * why the server returns `fields_display` alongside `fields` --
+     * the internal 'yyyy-MM-dd HH:mm:ss' in `fields` is what
+     * GlideRecord wants, not what g_form accepts here. */
+    fillField('flash_notification_start', dates.work_start)
+    fillField('flash_etr', dates.due_date)
+
+    /* Root Cause -- null on most NETS tickets, so usually a no-op. */
+    fillField('flash_root_cause', fields.cause)
+}
+
+/**
+ * Park the create-vs-update verdict on the form.
+ *
+ * `flash_existing_incident` is what the onSubmit guard
+ * (flash-submit-guard.js) reads to decide whether submitting should
+ * create a new incident or update an existing one, because GlideAjax
+ * cannot be used to decide that at submit time.
+ *
+ * It is CLEARED whenever `will_update` is false -- including on a
+ * failed lookup. Without that, looking up ticket A (which already
+ * has INC0018263) and then ticket B (which has nothing) would leave
+ * A's incident number on the form, and B's legitimate submission
+ * would be cancelled and would silently re-sync A instead.
+ *
+ * @param {Object} result prefillFromClient response
+ */
+function recordExistingIncident(result) {
+    if (!g_form.hasField('flash_existing_incident')) return
+
+    var existing = (result && result.will_update && result.existing_number) || ''
+    g_form.setValue('flash_existing_incident', existing)
+}
+
+/**
+ * Set a variable, OVERWRITING whatever is there.
+ *
+ * Only skips when the variable is absent from the item or NETS sent
+ * no value -- an empty NETS value must never blank a populated
+ * field. Contrast flash-ticket-lookup.js, which additionally
+ * refuses to overwrite a non-empty field.
+ *
+ * @param {string} name variable name
+ * @param {string} value value to write
+ */
+function fillField(name, value) {
+    if (!value) return
+    if (!g_form.hasField(name)) return
+    g_form.setValue(name, value)
+}
+]]></script>
+        <sys_class_name>catalog_script_client</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 13:38:47</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>62608ca773bb4f629a9dadce5a4408d2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Flash - NETS ticket popup</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>catalog_script_client_62608ca773bb4f629a9dadce5a4408d2</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 13:38:47</sys_updated_on>
+        <table/>
+        <type>onChange</type>
+        <ui_type>10</ui_type>
+        <va_supported>false</va_supported>
+        <variable_set display_value="Ticket Information">2851a83bbd314b94811d6eb4e1ca9f47</variable_set>
+        <view/>
+    </catalog_script_client>
+</record_update>

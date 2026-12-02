@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="user_criteria">
+    <user_criteria action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>true</advanced>
+        <company/>
+        <department/>
+        <group/>
+        <location/>
+        <match_all>false</match_all>
+        <name>Bell Flash All Active Users</name>
+        <role/>
+        <script><![CDATA[var flashUser = new GlideRecord('sys_user');
+if (flashUser.get(user_id)) {
+    answer = flashUser.getValue('active') == '1';
+} else {
+    answer = false;
+}
+]]></script>
+        <short_description>Any active user. Controls who can see and submit the Flash notification preferences producer.</short_description>
+        <sys_class_name>user_criteria</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:55</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>2359c9cf473943c5a5937f9978ad9906</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash All Active Users</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>user_criteria_2359c9cf473943c5a5937f9978ad9906</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:55</sys_updated_on>
+        <user/>
+    </user_criteria>
+</record_update>

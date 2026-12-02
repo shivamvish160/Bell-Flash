@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[/**
+ * Bell Flash -- "NETS Flash" record producer, PRE-INSERT script.
+ *
+ * Target: OOB `incident`. There is NO staging row and NO promotion
+ * step any more -- a NETS Flash submission IS an incident.
+ *
+ * ── THIS SCRIPT IS NOW AUTHORITATIVE FOR THE FLASH DATA ────────
+ * It used to set only the "safe" create-time fields and leave
+ * group_list, business_impact, work_notes, comments and cause to the
+ * "Bell Flash - NETS Submission" flow. That division of labour was
+ * WRONG in practice:
+ *
+ *   - The flow read its answers with `gr.variables.<name>` on the
+ *     inserted incident. Every read came back EMPTY (the incident row
+ *     shows `variables: null, variable_pool: null`), so the payload
+ *     was written structurally complete but totally blank --
+ *     `regions: []`, `condition_level: ''`, `severity: ''`, every
+ *     impact '' -- and group_list / cause stayed null. The
+ *     notification body therefore rendered as a table of dashes.
+ *   - `producer.*`, by contrast, is reliable: the generated title
+ *     below (built from producer.flash_regions and
+ *     producer.flash_condition_level) has always come out correct.
+ *
+ * So EVERY Flash answer is captured here, in the submitting user's
+ * session, where `producer.*` works. That is also permitted: the
+ * `incident` CREATE acl only wants `snc_internal`, and the only
+ * field-level create ACLs (origin_id, origin_table,
+ * short_description) are role-free, so this session can populate
+ * business_impact, group_list, cause and the journals AT CREATE TIME.
+ * Journals assigned before the insert land as part of the record
+ * creation, so no post-insert write is needed for them either.
+ *
+ * The flow and FlashPromotion.enrich() are KEPT, unchanged, as an
+ * idempotent safety net: enrich() skips any incident that already
+ * carries a business_impact payload, so for a normal submission it
+ * now simply skips -- which also prevents duplicate journal entries.
+ *
+ * ── FIELDS THAT DO NOT EXIST ON `incident` ─────────────────────
+ * record_type, flash_type, inc_region, dist_list and status_update
+ * were staging-table columns and are GONE. Their agreed homes on
+ * incident are:
+ *   flash type        -> correlation_display ('Bell Flash - NETS')
+ *   NETS ticket       -> correlation_id      (set below)
+ *   distribution list -> group_list          (set below)
+ *   regions + rest    -> business_impact JSON (set below)
+ *   status updates    -> work_notes          (set below)
+ *   NETS activity log -> work_notes, one marked journal entry per
+ *                        NETS worklog entry (set below)
+ *   comments          -> comments            (set below)
+ *   root cause        -> cause               (set below)
+ *
+ * Why so much is still set by script rather than with mapToField:
+ *   - impact / urgency / contact_type are mandatory and derived,
+ *     not typed by the user.
+ *   - every answer below lives in a VARIABLE SET, and variable-set
+ *     variables are mapped by script (service-catalog-guide ->
+ *     "Field Mapping Methods").
+ *
+ * Rules honoured: no current.update(), no current.insert(), no
+ * current.setAbortAction(); `priority` is NEVER set (read-only and
+ * derived from impact + urgency) and `severity` is NEVER set (OOB
+ * allows 1-3 while Flash severity is 1-5, so the Flash value lives
+ * in the payload instead).
+ */
+;(function executeProducerScript(current, producer) {
+    var FLASH_TYPE = 'NETS'
+    var flash = new FlashPayload()
+
+    /**
+     * Condition-level LABEL for the generated title.
+     *
+     * Read from the variable's own choice list (question_choice)
+     * rather than from a table choice set: the producer no longer
+     * targets the scoped staging table, so its `state` choices are
+     * not the source of truth any more. Falls back to the raw stored
+     * value so a cross-scope read problem can never block a
+     * submission.
+     */
+    function conditionLabel(value) {
+        var raw = String(value || '').trim()
+        if (!raw) return ''
+        try {
+            var choice = new GlideRecord('question_choice')
+            choice.addQuery('question.name', 'flash_condition_level')
+            choice.addQuery('value', raw)
+            choice.addQuery('inactive', false)
+            choice.setLimit(1)
+            choice.query()
+            if (choice.next()) return choice.getValue('text')
+        } catch (e) {
+            gs.warn('[FlashProducer] condition level lookup failed: ' + e)
+        }
+        return raw
+    }
+
+    /**
+     * Normalise a producer answer to a trimmed string. An unanswered
+     * variable can arrive as '', null, undefined or the literal
+     * strings 'null' / 'undefined'; all of those mean "no answer".
+     */
+    function answer(value) {
+        var raw = String(value === null || value === undefined ? '' : value).trim()
+        if (!raw || raw === 'null' || raw === 'undefined') return ''
+        return raw
+    }
+
+    /**
+     * True when a NETS Flash notification already exists for this
+     * ticket, i.e. when this submission is a RESUBMISSION.
+     *
+     * The key is deliberately identical to the one the
+     * "Bell Flash - NETS: insert-or-update on submit" before-insert
+     * business rule aborts on (correlation_id + the NETS marker), so
+     * what this script decides and what actually happens to the
+     * insert cannot drift apart. `current` is not in the database
+     * yet on a pre-insert, so it cannot match itself.
+     *
+     * A query failure answers "no": posting the activity log into a
+     * row that then gets merged is recoverable noise, whereas
+     * throwing here would lose the whole submission.
+     */
+    function existingNetsFlash(ticketNumber) {
+        try {
+            var gr = new GlideRecord('incident')
+            gr.addQuery('correlation_id', ticketNumber)
+            gr.addQuery('correlation_display', flash.correlationDisplay(FLASH_TYPE))
+            gr.setLimit(1)
+            gr.query()
+            return gr.hasNext()
+        } catch (e) {
+            gs.warn('[FlashProducer] existing-Flash lookup failed for ' + ticketNumber + ': ' + e)
+            return false
+        }
+    }
+
+    /* ── the Bell Flash marker ──────────────────────────────────
+     * correlation_display is what makes this incident recognisable
+     * as a Flash notification: FlashPayload owns the string, the
+     * "NNOC Flash Notification" email triggers on it
+     * (correlation_displaySTARTSWITHBell Flash), the
+     * "Bell Flash - NETS Submission" flow triggers on it, and
+     * FlashPayload.flashQuery() / isFlash() read it back. */
+    current.setValue('correlation_display', flash.correlationDisplay(FLASH_TYPE))
+
+    /* The NETS / Jira ticket number is the external correlation of
+     * this notification, so it goes on correlation_id. */
+    var ticket = String(producer.flash_ticket_number || '')
+        .trim()
+        .toUpperCase()
+    current.setValue('correlation_id', ticket)
+
+    /* ── mandatory / derived fields ─────────────────────────────
+     * Flash severity 1-5 -> the mandatory impact + urgency pair.
+     * priority is derived by the platform and is never set here. */
+    var severity = answer(producer.flash_severity)
+    var sev = flash.severityToImpactUrgency(severity)
+    current.setValue('impact', sev.impact)
+    current.setValue('urgency', sev.urgency)
+    current.setValue('contact_type', 'self-service')
+    current.setValue('state', 1)
+
+    /* ── submitter attribution (OOB fields, no schema change) ───
+     * MANDATORY, not cosmetic. Every active OOB read ACL on
+     * `incident` requires a role:
+     *   - itil         -> reads everything
+     *   - snc_internal -> reads ONLY rows where it is the
+     *                     opened_by / caller_id / watch_list
+     * A non-itil Flash contributor would therefore be unable to
+     * open the incident they just submitted -- including via
+     * redirectUrl: 'generatedRecord' -- unless they are attributed
+     * here. caller_id is also the semantically correct home for
+     * "who raised this notification". */
+    current.setValue('opened_by', gs.getUserID())
+    current.setValue('caller_id', gs.getUserID())
+
+    /* ── field copies ─────────────────────────────────────────
+     * Region NAMES are resolved once and reused by both the title
+     * and the payload, so the cmn_location query runs once. */
+    var regions = flash.toArray(producer.flash_regions)
+    var regionNames = flash.getRegionNames(regions)
+
+    var conditionLevel = conditionLabel(producer.flash_condition_level)
+
+    current.setValue(
+        'short_description',
+        flash.buildTitle({
+            ticket: ticket,
+            conditionLevel: conditionLevel,
+            regionLabel: regionNames.join(', '),
+            shortDescription: producer.flash_description,
+        })
+    )
+    current.setValue('description', String(producer.flash_description || ''))
+
+    if (producer.flash_notification_start) {
+        current.setValue('work_start', producer.flash_notification_start)
+    }
+    if (producer.flash_etr) {
+        current.setValue('due_date', producer.flash_etr)
+    }
+
+    /* ── distribution lists -> group_list ───────────────────────
+     * The Distribution Lists card is a grid of CHECKBOXES, so the
+     * answers are booleans; FlashPayload resolves them back to
+     * sys_user_group sys_ids by name and owns the single variable ->
+     * group-name map. Only written when something was ticked, so an
+     * empty selection never clears an existing list. */
+    var distLists = flash.distListsFromProducer(producer)
+    if (distLists) {
+        current.setValue(flash.LIST_FIELD, distLists)
+    }
+
+    /* ── Root Cause -> Probable cause ─────────────────────────── */
+    var rootCause = answer(producer.flash_root_cause)
+    if (rootCause) {
+        current.setValue('cause', rootCause)
+    }
+
+    /* ── journals ───────────────────────────────────────────────
+     * Assigned (not setValue'd) so they are posted as journal
+     * entries, and assigned BEFORE the insert so they land as part
+     * of the record creation -- which is exactly why the user
+     * session can write them at all. Journal fields are append-only,
+     * so each assignment adds ANOTHER entry rather than replacing
+     * the previous one.
+     *
+     * ── ORDER MATTERS ──────────────────────────────────────────
+     * work_notes now carries two different things: the NETS activity
+     * log and the submitter's own Status Update. The NETS worklog is
+     * posted FIRST (oldest entry first, so the history reads
+     * chronologically) and the Status Update is assigned LAST, so it
+     * stays the newest NON-NETS entry -- which is exactly what the
+     * "NNOC Flash Notification" mail script prints in its "Status
+     * Update" row. */
+    var statusUpdate = answer(producer.flash_status_update)
+
+    /* ── the NETS activity log -> work_notes ────────────────────
+     * WHY IT IS NOT IN THE PAYLOAD: FlashPayload.PAYLOAD_MAX is
+     * 4000 characters and set() silently truncates past it, while a
+     * live ticket's worklog is several KB (9 entries on
+     * IN0000033439760). work_notes is append-only and unbounded, so
+     * each worklog entry is posted as its OWN journal entry, marked
+     * with FlashPayload.NETS_JOURNAL_PREFIX by
+     * NetsTicketSync.worklogJournalEntry().
+     *
+     * WHY IT IS RE-FETCHED HERE: there is no producer variable that
+     * could carry several KB of text (the ticket popup only prefills
+     * the small read-only answers), so the only server-side source
+     * is the REST message. fetch() is READ-ONLY -- no insert, no
+     * update, no abort -- so it is legal in a producer script.
+     *
+     * WHY IT IS SKIPPED WHEN A FLASH ALREADY EXISTS: the
+     * "Bell Flash - NETS: insert-or-update on submit" business rule
+     * merges this submission into the existing incident and ABORTS
+     * this insert, so anything posted here would be thrown away --
+     * and that incident already holds the activity log, kept current
+     * (and duplicate-free) by its own nets_last_worklog_id
+     * watermark. The test below is the same key the business rule
+     * aborts on, so the two cannot disagree.
+     *
+     * NOTHING HERE MAY BLOCK A SUBMISSION: a NETS outage must still
+     * produce a Flash, so every failure is logged and swallowed. */
+    var netsWatermark = ''
+    /* NETS managed-object category ('TECHNOLOGY'), mapped by
+     * NetsTicketSync.map() as `category`. Captured from the SAME
+     * read-only fetch as the worklog, so no extra REST call is made.
+     * '' when NETS was not reachable -- the next sync fills it. */
+    var netsCategory = ''
+    if (ticket && !existingNetsFlash(ticket)) {
+        try {
+            var nets = new NetsTicketSync()
+            var fetched = nets.fetch(ticket)
+
+            if (fetched && fetched.found && fetched.fields) {
+                netsCategory = answer(fetched.fields.category)
+                /* First post for this record, so there is no
+                 * watermark yet: '' posts the whole worklog. */
+                var posted = nets.postWorklog(current, fetched.fields.worklog, '')
+                netsWatermark = posted.newest_id
+                gs.info(
+                    '[FlashProducer] posted ' +
+                        posted.posted +
+                        ' NETS worklog entries for ticket ' +
+                        ticket
+                )
+            } else {
+                gs.warn(
+                    '[FlashProducer] no NETS activity log for ticket ' +
+                        ticket +
+                        ': ' +
+                        ((fetched && fetched.error) || 'ticket not retrieved')
+                )
+            }
+        } catch (e) {
+            gs.warn('[FlashProducer] NETS activity log fetch failed for ' + ticket + ': ' + e)
+        }
+    }
+
+    /* LAST, so the submitter's update is the newest non-NETS entry. */
+    if (statusUpdate) {
+        current.work_notes = statusUpdate
+    }
+
+    var comments = answer(producer.flash_comments)
+    if (comments) {
+        current.comments = comments
+    }
+
+    /* ── the single JSON payload, written only via FlashPayload ──
+     * Everything with no column on `incident`. Keys mirror
+     * FlashPayload.blank() exactly, and every value is sourced from
+     * `producer.*` rather than from the post-insert variable pool.
+     *
+     * `regions` stores the resolved NAMES (what the notification
+     * mail script prints), falling back to the raw sys_ids when a
+     * location cannot be resolved.
+     *
+     * nets_reference / tm_reference / technology / region_affected
+     * are the read-only Jira-derived answers from
+     * flashTicketInformationSet, which ONLY this producer attaches --
+     * the General form has no such variables and writes '' for these
+     * keys instead.
+     *
+     * The condition-level LABEL is stored, not the 1000-1007 choice
+     * value: the choice set backing those values belongs to the
+     * retired staging table and cannot be resolved from an incident.
+     *
+     * Flash severity 1-5 is kept verbatim here; the `severity` FIELD
+     * on incident is never touched (OOB allows 1-3 only). */
+    flash.set(current, {
+        flash_type: FLASH_TYPE,
+        condition_level: conditionLevel,
+        severity: severity,
+        nets_ticket: ticket,
+        nets_reference: answer(producer.flash_nets_reference),
+        tm_reference: answer(producer.flash_tm_reference),
+        technology: answer(producer.flash_technology),
+        region_affected: answer(producer.flash_region_affected),
+        nets_category: netsCategory,
+        regions: regionNames.length ? regionNames : regions,
+        impacts: {
+            service: answer(producer.flash_service_impact),
+            voice: answer(producer.flash_voice_impact),
+            internet: answer(producer.flash_internet_impact),
+            circuits: answer(producer.flash_circuits_impact),
+        },
+        residential: {
+            ftth: answer(producer.flash_res_ftth),
+            fttn: answer(producer.flash_res_fttn),
+            dsl: answer(producer.flash_res_dsl),
+            total: answer(producer.flash_res_total),
+        },
+
+        /* The activity-log WATERMARK: the id of the newest NETS
+         * worklog entry just posted into work_notes above. It is
+         * load-bearing -- NetsTicketSync.postWorklog() posts only
+         * entries above it, so a later sync of this incident appends
+         * the NEW NETS activity and never re-posts what the
+         * submission already wrote. '' when there was no worklog to
+         * post, which is also the correct starting value: the next
+         * sync then posts everything NETS has. */
+        nets_last_worklog_id: netsWatermark,
+    })
+})(current, producer)
+]]></content>
+        <external_source>false</external_source>
+        <path>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/record-producers/flash-nets-pre-insert.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:50</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>6bd11b9210794193906bf7fdd859e2b7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/record-producers/flash-nets-pre-insert.js</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_module_6bd11b9210794193906bf7fdd859e2b7</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:50</sys_updated_on>
+    </sys_module>
+</record_update>

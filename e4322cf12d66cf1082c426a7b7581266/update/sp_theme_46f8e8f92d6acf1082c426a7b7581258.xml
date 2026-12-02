@@ -160,12 +160,7 @@ $list-group-hover-bg: lighten($panel-primary-heading-bg, 40%);
 $accessible-placeholder-gray: #565656;
 
 $sp-logo-max-height: 80px;
-$sp-logo-max-width: 350px; 
-
-
-
-
-</css_variables>
+$sp-logo-max-width: 350px;</css_variables>
         <footer display_value="Bell Flash SP Footer">f75a60b92daacf1082c426a7b758128e</footer>
         <footer_fixed>false</footer_fixed>
         <header display_value="Bell Flash Stock Header New">1c5960fd2d6acf1082c426a7b7581297</header>

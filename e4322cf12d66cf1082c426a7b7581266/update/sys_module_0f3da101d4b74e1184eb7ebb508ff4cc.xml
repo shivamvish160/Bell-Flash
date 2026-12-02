@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[/**
+ * Bell Flash -- flow action step: DELETE THE PREFERENCE RECEIPT ROW.
+ *
+ * ── WHAT THIS REPLACED ─────────────────────────────────────────
+ * This step used to call FlashPreferenceUpsert.merge(), which copied
+ * a submitted preference row onto the user's oldest existing
+ * record_type=user row and then deleted the duplicate. All of that
+ * is gone: preferences now live on the OOB `sys_user_preference`
+ * table as one JSON document, written directly by the producer's
+ * pre-insert script through `gs.getUser().savePreference()` -- an
+ * upsert on user+name, so there is no second row to merge.
+ *
+ * What is left is pure cleanup. A record producer must have a target
+ * table and ALWAYS inserts exactly one row (`setAbortAction()` is
+ * forbidden in producer scripts), so every preference submission
+ * leaves behind a throwaway RECEIPT row carrying no preference data.
+ * This step deletes it.
+ *
+ * ── WHY IT STILL NEEDS runAs:'system' ──────────────────────────
+ * The submitter cannot delete the row themselves: the table has
+ * delete_access=0, no delete ACL of its own, and inherits task's.
+ * The flow supplies the elevation. That is now the ONLY reason the
+ * flow exists.
+ *
+ * ── THE TWO SAFETY GUARDS ──────────────────────────────────────
+ * This step deletes records, so it refuses to act on anything that
+ * is not demonstrably a receipt:
+ *   1. `record_type` must be 'user'  -- never touch a real Flash.
+ *   2. `correlation_id` must equal RECEIPT_MARKER -- the pre-insert
+ *      script stamps that ONLY after the preference document was
+ *      saved successfully. An unmarked row means the save failed and
+ *      the row is holding the user's preferences in the legacy
+ *      columns as a fallback, so it MUST survive.
+ * The flow's trigger condition already filters on both; these are
+ * the belt-and-braces check at the point of deletion.
+ *
+ * Never throws: every failure becomes success=0 plus a message, so
+ * the flow can log it instead of dying mid-step.
+ *
+ * INPUT  preference_record  the receipt row, passed as a reference
+ *                           pill (the whole record, not a sys_id).
+ * OUTPUT success            '1' deleted or safely skipped, '0' failed
+ *        receipt_id         sys_id of the row that was acted on
+ *        message            human-readable outcome
+ */
+;(function execute(inputs, outputs) {
+    var TABLE = 'x_bellc_bell_flash_flash_incident'
+    var RECEIPT_MARKER = 'flash_prefs_json_v1'
+
+    /** State used when the row cannot be deleted. 7 = Closed. */
+    var STATE_CLOSED = 7
+
+    outputs.success = '0'
+    outputs.receipt_id = ''
+    outputs.message = ''
+
+    /**
+     * A reference pill may arrive as a GlideRecord, as an object with
+     * a sys_id, or as a bare string. Normalise to a sys_id.
+     * @param {*} value the pill value
+     * @return {string} sys_id, or ''
+     */
+    function toSysId(value) {
+        if (value === null || value === undefined) return ''
+
+        try {
+            if (typeof value.getUniqueValue === 'function') {
+                var unique = value.getUniqueValue()
+                if (unique) return String(unique)
+            }
+        } catch (e) {
+            /* not a GlideRecord -- fall through */
+        }
+
+        try {
+            if (value.sys_id) return String(value.sys_id)
+        } catch (e) {
+            /* no sys_id property -- fall through */
+        }
+
+        var raw = String(value).trim()
+        return /^[0-9a-f]{32}$/i.test(raw) ? raw : ''
+    }
+
+    try {
+        var sysId = toSysId(inputs.preference_record)
+        if (!sysId) {
+            outputs.message =
+                'No usable receipt row was passed to the step; nothing to clean up. ' +
+                'The preference document itself is unaffected.'
+            gs.warn('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        outputs.receipt_id = sysId
+
+        var gr = new GlideRecord(TABLE)
+        if (!gr.get(sysId)) {
+            /* Already gone -- a re-run of the flow, or a manual
+             * tidy-up. The desired end state is satisfied. */
+            outputs.success = '1'
+            outputs.message = 'Receipt row ' + sysId + ' no longer exists; nothing to do.'
+            return
+        }
+
+        var number = gr.getValue('number') || sysId
+
+        /* Guard 1: never touch a real Flash submission. */
+        if (gr.getValue('record_type') !== 'user') {
+            outputs.message =
+                'Refusing to delete ' +
+                number +
+                ': record_type is "' +
+                (gr.getValue('record_type') || '') +
+                '", not "user". This is not a preference receipt.'
+            gs.error('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        /* Guard 2: no marker means the preference write FAILED and
+         * this row is the fallback copy of the user's choices. */
+        if (gr.getValue('correlation_id') !== RECEIPT_MARKER) {
+            outputs.success = '1' // a deliberate skip, not a failure
+            outputs.message =
+                'Keeping ' +
+                number +
+                ': it is not marked "' +
+                RECEIPT_MARKER +
+                '", so the preference document was not saved and this row holds the ' +
+                "user's preferences in the legacy columns. Left in place on purpose."
+            gs.warn('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        if (gr.deleteRecord()) {
+            outputs.success = '1'
+            outputs.message = 'Deleted preference receipt row ' + number + '.'
+            return
+        }
+
+        /* The delete was refused even as System User. Close the row
+         * instead so it stops looking like an open task, and say so
+         * loudly -- the preferences themselves are already safely
+         * stored, so this is untidiness, not data loss. */
+        gr.setValue('state', STATE_CLOSED)
+        gr.setValue('active', false)
+        gr.setValue(
+            'close_notes',
+            'Bell Flash preference receipt. The preferences were saved to the user preference ' +
+                'record; this row carries no data and could not be deleted, so it was closed.'
+        )
+        gr.setWorkflow(false) // no notifications for a bookkeeping row
+
+        if (gr.update()) {
+            outputs.success = '1'
+            outputs.message =
+                'Could not delete receipt row ' + number + '; closed it instead. Preferences were saved successfully.'
+            gs.warn('[FlashPreferenceCleanup] ' + outputs.message)
+            return
+        }
+
+        outputs.message =
+            'Could not delete OR close receipt row ' +
+            number +
+            '. It will remain as an open row. Preferences were saved successfully.'
+        gs.error('[FlashPreferenceCleanup] ' + outputs.message)
+    } catch (e) {
+        outputs.message = 'Unexpected failure cleaning up the preference receipt row: ' + e
+        gs.error('[FlashPreferenceCleanup] ' + outputs.message)
+    }
+})(inputs, outputs)
+]]></content>
+        <external_source>false</external_source>
+        <path>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/actions/flash-preference-cleanup-step.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-28 11:58:16</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>0f3da101d4b74e1184eb7ebb508ff4cc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/actions/flash-preference-cleanup-step.js</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_module_0f3da101d4b74e1184eb7ebb508ff4cc</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-28 11:58:16</sys_updated_on>
+    </sys_module>
+</record_update>

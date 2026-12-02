@@ -1,100 +1,306 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
-        <client_script><![CDATA[api.controller=function($rootScope) {
-  /* widget controller */
-  var c = this;
-	
-	$rootScope.$on('bell.flash.general.template',function(evt,data){
-		c.general=true;
-		c.net=false;
-	});
-	$rootScope.$on('bell.flash.nets.template',function(evt,data){
-		c.general=false;
-		c.net=true;
-		c.server.get({
-			action:'getTicket',
-			data:data
-		}).then(function(resp){
-			c.data.desc=resp.data.desc;
-		})
-	});
-	
-	
-	var gdt = moment(c.data.startDateTime)
-            .format('YYYY-MM-DD HH:mm:ss');
+        <client_script><![CDATA[api.controller = function($rootScope, $element, $scope, spModal, $uibModal, $location, $window) {
+    /* widget controller */
+    var c = this;
 
-c.data.start_date_time = gdt;
-	
+    /* ── Scroll to message banner at top of widget ── */
+    function scrollToMessage() {
+        var msgEl = $element.find('.flash-message-banner')[0];
+        if (msgEl) {
+            msgEl.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        } else {
+            $element[0].scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    }
+
+    if (c.data.type == 'Nets') {
+        var passedValues = {
+            initialText: "Hello from Parent",
+            recordId: "12345"
+        };
+
+        var modalInstance = $uibModal.open({
+            templateUrl: 'bell_flash_model_net', // References the Template record ID
+            size: 'md',
+            controller: function($scope, $uibModalInstance, modalData) {
+                // 1. Capture the values passed down from parent
+                $scope.modalText = 'modalData.initialText';
+                $scope.id = modalData.recordId;
+
+                // 2. SUCCESS: Pass data back to parent
+                $scope.save = function() {
+                    var outputData = {
+                        updatedText: $scope.ticketNumber
+                    };
+                    $uibModalInstance.close(outputData);
+                };
+
+                // 3. CANCEL: Dismiss without passing data
+                $scope.cancel = function() {
+                    $uibModalInstance.dismiss('cancel');
+                    var targetUrl = $location.path();
+                    $window.open(targetUrl,'_self');
+                };
+            },
+            // Maps your local variable data into the modal controller context
+            resolve: {
+                modalData: function() {
+                    return passedValues;
+                }
+            }
+        });
+
+        // Handle the response returned when modal closes
+        modalInstance.result.then(function(returnedData) {
+            if (returnedData) {
+                c.data.returnedValue = returnedData.updatedText;
+                //alert("Data received from $uibModal:", c.data.returnedValue);
+                $rootScope.$broadcast('bell.flash.nets.template', c.data.returnedValue);
+                alert(c.data.returnedValue);
+                c.general = false;
+                c.net = true;
+                c.server.get({
+                    action: 'getTicket',
+                    data: data
+                }).then(function(resp) {
+                    c.data.desc = resp.data.desc;
+                });
+            }
+        }, function(dismissReason) {
+            //alert("Modal dismissed because of: " + dismissReason);
+        });
+
+    } else {
+        c.general = true;
+        c.net = false;
+    }
 
 
-/* General */
-c.selectedGeneralLists = [];
 
-/* NETS */
-c.selectedNetsLists = [];
+    var gdt = moment(c.data.startDateTime)
+        .format('YYYY-MM-DD HH:mm:ss');
 
-/* GENERAL */
+    c.data.start_date_time = gdt;
 
-c.toggleGeneral = function(item) {
 
-    var idx = c.selectedGeneralLists.indexOf(item);
-
-    if (idx > -1)
-        c.selectedGeneralLists.splice(idx, 1);
-    else
-        c.selectedGeneralLists.push(item);
-};
-
-c.isGeneralSelected = function(item) {
-
-    return c.selectedGeneralLists.indexOf(item) > -1;
-};
-
-c.selectAllGeneral = function() {
-
-    c.selectedGeneralLists =
-        angular.copy(c.data.generalDistributionLists);
-};
-
-c.clearAllGeneral = function() {
-
+    /* General */
     c.selectedGeneralLists = [];
-};
 
-/* NETS */
+    /* Regions */
+    c.selectedRegions = [];
 
-c.toggleNets = function(item) {
-
-    var idx = c.selectedNetsLists.indexOf(item);
-
-    if (idx > -1)
-        c.selectedNetsLists.splice(idx, 1);
-    else
-        c.selectedNetsLists.push(item);
-};
-
-c.isNetsSelected = function(item) {
-
-    return c.selectedNetsLists.indexOf(item) > -1;
-};
-
-c.selectAllNets = function() {
-
-    c.selectedNetsLists =
-        angular.copy(c.data.netsDistributionLists);
-};
-
-c.clearAllNets = function() {
-
+    /* NETS */
     c.selectedNetsLists = [];
-};
-	
-	c.data.general_selected_lists =
-    c.selectedGeneralLists.join(',');
 
-c.data.nets_selected_lists =
-    c.selectedNetsLists.join(',');
+    /* ── GENERAL distribution list functions ── */
+
+    c.toggleGeneral = function(item) {
+
+        var idx = -1;
+        for (var i = 0; i < c.selectedGeneralLists.length; i++) {
+            if (c.selectedGeneralLists[i] === item.sys_id) {
+                idx = i;
+                break;
+            }
+        }
+
+        if (idx > -1)
+            c.selectedGeneralLists.splice(idx, 1);
+        else
+            c.selectedGeneralLists.push(item.sys_id);
+    };
+
+    c.isGeneralSelected = function(item) {
+
+        return c.selectedGeneralLists.indexOf(item.sys_id) > -1;
+    };
+
+    c.selectAllGeneral = function() {
+
+        c.selectedGeneralLists = [];
+        for (var i = 0; i < c.data.generalDistributionLists.length; i++) {
+            c.selectedGeneralLists.push(c.data.generalDistributionLists[i].sys_id);
+        }
+    };
+
+    c.clearAllGeneral = function() {
+
+        c.selectedGeneralLists = [];
+    };
+
+    /* ── NETS distribution list functions ── */
+
+    /* ── Region chip/toggle functions ── */
+
+    c.toggleRegion = function(item) {
+
+        var idx = -1;
+        for (var i = 0; i < c.selectedRegions.length; i++) {
+            if (c.selectedRegions[i] === item.sys_id) {
+                idx = i;
+                break;
+            }
+        }
+
+        if (idx > -1)
+            c.selectedRegions.splice(idx, 1);
+        else
+            c.selectedRegions.push(item.sys_id);
+    };
+
+    c.isRegionSelected = function(item) {
+
+        return c.selectedRegions.indexOf(item.sys_id) > -1;
+    };
+
+    /* ── NETS distribution list functions (continued) ── */
+
+    c.toggleNets = function(item) {
+
+        var idx = -1;
+        for (var i = 0; i < c.selectedNetsLists.length; i++) {
+            if (c.selectedNetsLists[i] === item.sys_id) {
+                idx = i;
+                break;
+            }
+        }
+
+        if (idx > -1)
+            c.selectedNetsLists.splice(idx, 1);
+        else
+            c.selectedNetsLists.push(item.sys_id);
+    };
+
+    c.isNetsSelected = function(item) {
+
+        return c.selectedNetsLists.indexOf(item.sys_id) > -1;
+    };
+
+    c.selectAllNets = function() {
+
+        c.selectedNetsLists = [];
+        for (var i = 0; i < c.data.netsDistributionLists.length; i++) {
+            c.selectedNetsLists.push(c.data.netsDistributionLists[i].sys_id);
+        }
+    };
+
+    c.clearAllNets = function() {
+
+        c.selectedNetsLists = [];
+    };
+
+    c.data.general_selected_lists =
+        c.selectedGeneralLists.join(',');
+
+    c.data.nets_selected_lists =
+        c.selectedNetsLists.join(',');
+
+    /* ── General Flash: Save ── */
+
+    c.saveGeneral = function() {
+
+        /* Clear previous messages */
+        c.generalMessage = null;
+        c.generalMessageType = null;
+        c.validationErrors = {};
+
+        /* ── Validate mandatory fields ── */
+        var errors = [];
+
+        if (!c.data.conditionLevel) {
+            errors.push('Condition Level');
+            c.validationErrors.conditionLevel = true;
+        }
+        if (!c.data.priority) {
+            errors.push('Severity');
+            c.validationErrors.priority = true;
+        }
+        if (!c.selectedRegions || c.selectedRegions.length === 0) {
+            errors.push('Region');
+            c.validationErrors.incidentRegions = true;
+        }
+        if (!c.data.shortDescription || !c.data.shortDescription.trim()) {
+            errors.push('Description');
+            c.validationErrors.shortDescription = true;
+        }
+        if (!c.data.startDateTime) {
+            errors.push('Start Date & Time');
+            c.validationErrors.startDateTime = true;
+        }
+
+        if (errors.length > 0) {
+            c.generalMessage = 'Please fill in the following mandatory fields: ' + errors.join(', ');
+            c.generalMessageType = 'error';
+            scrollToMessage();
+            return;
+        }
+
+        /* Format startDateTime for GlideDateTime */
+        var formattedStart = '';
+        if (c.data.startDateTime) {
+            formattedStart = moment(c.data.startDateTime).format('YYYY-MM-DD HH:mm:ss');
+        }
+
+        /* Join multi-select region sys_ids into comma-separated string */
+        var regionStr = '';
+        if (c.selectedRegions && c.selectedRegions.length) {
+            regionStr = c.selectedRegions.join(',');
+        }
+
+        /* Join selected distribution list sys_ids into comma-separated string */
+        var distStr = c.selectedGeneralLists.join(',');
+
+        c.server.get({
+            action: 'saveGeneral',
+            conditionLevel: c.data.conditionLevel || '',
+            priority: c.data.priority || '',
+            incidentRegion: regionStr,
+            shortDescription: c.data.shortDescription || '',
+            externalReference: c.data.externalReference || '',
+            startDateTime: formattedStart,
+            statusUpdate: c.data.statusUpdate || '',
+            comments: c.data.comments || '',
+            distributionLists: distStr,
+			type:c.data.type
+        }).then(function(resp) {
+            c.generalMessage = resp.data.generalMessage;
+            c.generalMessageType = resp.data.generalMessageType;
+            scrollToMessage();
+        });
+    };
+
+    /* ── General Flash: Cancel ── */
+
+    c.cancelGeneral = function() {
+
+        /* Clear all general form fields */
+        c.data.conditionLevel = '';
+        c.data.priority = '';
+        c.data.incidentRegions = [];
+        c.selectedRegions = [];
+        c.data.shortDescription = '';
+        c.data.externalReference = '';
+        c.data.startDateTime = null;
+        c.data.statusUpdate = '';
+        c.data.comments = '';
+
+        /* Clear distribution list selections */
+        c.selectedGeneralLists = [];
+        c.data.general_selected_lists = '';
+
+        /* Clear any messages */
+        c.generalMessage = null;
+        c.generalMessageType = null;
+    };
+
 };]]></client_script>
         <controller_as>c</controller_as>
         <css>body{
@@ -775,6 +981,199 @@ textarea{
     );
     color:#fff;
     border-color:#009fe3;
+}
+
+
+.flash-type-widget{
+    background:#fff;
+    border-radius:24px;
+    padding:24px 32px;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+    margin-bottom:24px;
+}
+
+.flash-type-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    color:#00549F;
+
+    font-size:24px;
+    font-weight:600;
+
+    margin-bottom:20px;
+}
+
+.flash-type-header i{
+    color:#FFD54F;
+    font-size:28px;
+}
+
+.flash-options{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+}
+
+.flash-option{
+    border:none;
+    background:#F4F8FC;
+
+    padding:14px 24px;
+
+    border-radius:16px;
+
+    font-weight:600;
+    color:#003E7E;
+
+    transition:.3s;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.flash-option:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 16px rgba(0,84,159,.15);
+}
+
+.flash-option.active{
+    background:linear-gradient(
+        135deg,
+        #00549F 0%,
+        #003E7E 100%
+    );
+
+    color:#fff;
+}
+
+@media(max-width:768px){
+
+    .flash-options{
+        flex-direction:column;
+    }
+
+    .flash-option{
+        width:100%;
+        justify-content:center;
+    }
+}
+
+
+
+
+.jira-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+    font-family: "Segoe UI", sans-serif;
+}
+
+.jira-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 24px;
+    background: linear-gradient(
+        135deg,
+        #0078d4,
+        #005fb8
+    );
+    color: #fff;
+}
+
+.jira-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.jira-modal-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.jira-modal-header p {
+    margin: 4px 0 0;
+    opacity: 0.85;
+    font-size: 13px;
+}
+
+.jira-modal-body {
+    padding: 24px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #323130;
+    font-weight: 600;
+}
+
+.ticket-input {
+    height: 48px !important;
+    border-radius: 10px !important;
+    border: 1px solid #d1d1d1 !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease;
+}
+
+.ticket-input:focus {
+    border-color: #0078d4 !important;
+    box-shadow: 0 0 0 3px rgba(0,120,212,0.15) !important;
+}
+
+.jira-modal-footer {
+    padding: 16px 24px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-primary {
+    background: #0078d4;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background: #106ebe;
+}
+
+.btn-secondary {
+    background: #fff;
+    border: 1px solid #d1d1d1;
+    border-radius: 8px;
+    padding: 10px 22px;
+}
+
+.btn-secondary:hover {
+    background: #f5f5f5;
+}
+
+.modal-content {
+    border: none !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+}
+
+.modal-dialog {
+    margin-top: 10vh;
+}
+
+.modal-backdrop {
+    opacity: 0.4 !important;
 }</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
@@ -790,67 +1189,131 @@ textarea{
         <name>Bell Flash Form for buttons</name>
         <option_schema/>
         <public>false</public>
-        <roles/>
+        <roles>admin</roles>
         <script><![CDATA[(function() {
 
-    data.generalDistributionLists = [
-        "Broadband",
-        "Broadcast",
-        "Building",
-        "Embargo",
-        "Emergency Release",
-        "Enhanced Services",
-        "Fibe TV",
-        "FTTH / FTTN",
-        "IP Application",
-        "Internet",
-        "IP",
-        "NITS",
-        "Other",
-        "Switching & Access Cable",
-        "Transport",
-        "VOIP / Core",
-        "TOC",
-        "Cablevision"
-    ];
+    /* ── Initialize data defaults ── */
+    data.generalMessage = '';
+    data.generalMessageType = '';
+    data.createdNumber = '';
+	data.type=$sp.getParameter('type');
 
-    data.netsDistributionLists = [
-        "Broadband",
-        "Broadcast",
-        "Building",
-        "Embargo",
-        "Emergency Release",
-        "Enhanced Services",
-        "Fibe TV",
-        "FTTH / FTTN",
-        "IP Application",
-        "Internet",
-        "IP",
-        "NITS",
-        "Other",
-        "Switching & Access Cable",
-        "Transport",
-        "VOIP / Core",
-        "TOC",
-        "Cablevision"
-    ];
+    /* ── Group membership checks ── */
+    var user = gs.getUser();
+    data.isAdmin = user.isMemberOf('Flash-Admins') || gs.hasRole('admin') || gs.hasRole('x_bellc_bell_flash.admin');
+    data.isNnoc = user.isMemberOf('Flash-NNOC Contributors');
+    data.isTmnsnoc = user.isMemberOf('Flash-TMNSNOC Contributors');
+    data.isVso = user.isMemberOf('Flash-VSO Contributors');
+    data.isEdp = user.isMemberOf('Flash-EDP Contributors');
+    data.isSoa = user.isMemberOf('Flash-SOA Contributors');
+    data.isContributor = data.isNnoc || data.isTmnsnoc || data.isVso || data.isEdp || data.isSoa;
 
-    if (input && input.action == 'getTicket') {
-		var number=input.data;
-		var getTicketData=new GlideRecord('x_bellc_bell_flash_flash_incident');
-		if(getTicketData.get('number',number)){
-			data.desc=getTicketData.getValue('description');
-		}
+    /* ── Permission flags ── */
+    data.canSendFlash = data.isAdmin;
+    data.canSave = data.isAdmin || data.isContributor;
+    data.canEdit = data.isAdmin || data.isContributor;
+
+    /* ── Load Distribution Groups from sys_user_group ── */
+
+    data.generalDistributionLists = [];
+    data.netsDistributionLists = [];
+
+    var grGroup = new GlideRecord('sys_user_group');
+    grGroup.addQuery('name', 'IN', 'Broadband,Broadcast,Building,Embargo,Emergency Release,Enhanced Services,Fibe TV,FTTH / FTTN,IP Application,Internet,IP,NITS,Other,Switching & Access Cable,Transport,VOIP / Core,TOC,Cablevision');
+    grGroup.addQuery('active', true);
+    grGroup.orderBy('name');
+    grGroup.setLimit(100);
+    grGroup.query();
+
+    while (grGroup.next()) {
+        var groupObj = {
+            sys_id: grGroup.getUniqueValue() + '',
+            name: grGroup.getValue('name') + ''
+        };
+        data.generalDistributionLists.push(groupObj);
+        data.netsDistributionLists.push(groupObj);
     }
 
-})();]]></script>
+    /* ── Load Region Locations from cmn_location ── */
+
+    data.regionOptions = [];
+
+    var grLoc = new GlideRecord('cmn_location');
+    grLoc.addQuery('name', 'IN', 'Bell Atlantic,Bell MTS,Bell National,Bell OR,Bell OR/QR,Bell QR,Bell US,Bell West');
+    grLoc.orderBy('name');
+    grLoc.setLimit(100);
+    grLoc.query();
+
+    while (grLoc.next()) {
+        data.regionOptions.push({
+            sys_id: grLoc.getUniqueValue() + '',
+            name: grLoc.getValue('name') + ''
+        });
+    }
+
+    /* ── Handle input actions ── */
+
+    if (input) {
+
+        /* ── NETS: getTicket ── */
+        if (input.action == 'getTicket') {
+            var number = input.data;
+            var getTicketData = new GlideRecord('x_bellc_bell_flash_flash_incident');
+            getTicketData.setLimit(1);
+            if (getTicketData.get('number', number)) {
+                data.desc = getTicketData.getValue('description');
+            }
+        }
+
+        /* ── General Flash: saveGeneral ── */
+        if (input.action == 'saveGeneral') {
+            try {
+                var gr = new GlideRecord('x_bellc_bell_flash_flash_incident');
+                gr.initialize();
+                gr.setValue('record_type', 'incident');
+				gr.setValue('flash_type', input.type);
+                gr.setValue('priority', input.priority || '');
+                gr.setValue('inc_region', input.incidentRegion || '');
+                gr.setValue('short_description', input.shortDescription || '');
+                gr.setValue('correlation_id', input.externalReference || '');
+                gr.setValue('work_start', input.startDateTime || '');
+                gr.setValue('state', input.conditionLevel || '');
+                gr.setValue('status_update', input.statusUpdate || '');
+                gr.setValue('description', input.comments || '');
+                gr.setValue('dist_list', input.distributionLists || '');
+                var sysId = gr.insert();
+
+                if (sysId) {
+                    var created = new GlideRecord('x_bellc_bell_flash_flash_incident');
+                    created.setLimit(1);
+                    if (created.get(sysId)) {
+                        data.createdNumber = created.getValue('number');
+
+                        /* ── Fire NNOC Flash event for notification ── */
+                        gs.eventQueue('x_bellc_bell_flash.nnoc.flash.sent', created, gs.getUserID(), gs.getUserName());
+                    }
+                    data.generalMessage = 'Flash Incident ' + data.createdNumber + ' created successfully.';
+                    data.generalMessageType = 'success';
+                } else {
+                    data.generalMessage = 'Failed to create Flash Incident record.';
+                    data.generalMessageType = 'error';
+                }
+            } catch (e) {
+                data.generalMessage = 'Error: ' + e.message;
+                data.generalMessageType = 'error';
+            }
+        }
+    }
+
+})();
+]]></script>
         <servicenow>false</servicenow>
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>abhishek.pandey_local</sys_created_by>
         <sys_created_on>2026-08-10 10:08:52</sys_created_on>
         <sys_customer_update>false</sys_customer_update>
         <sys_id>0671dc7e2d224f900e2b1115792e16e4</sys_id>
-        <sys_mod_count>18</sys_mod_count>
+        <sys_mod_count>33</sys_mod_count>
         <sys_name>Bell Flash Form for buttons</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
@@ -858,7 +1321,7 @@ textarea{
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_widget_0671dc7e2d224f900e2b1115792e16e4</sys_update_name>
         <sys_updated_by>GI10154</sys_updated_by>
-        <sys_updated_on>2026-08-13 09:06:44</sys_updated_on>
+        <sys_updated_on>2026-09-17 11:41:09</sys_updated_on>
         <template><![CDATA[<div class="bell-flash-wrapper">
 <div ng-if="c.general">
   
@@ -866,6 +1329,22 @@ textarea{
     <div class="bell-page-header">
         <h2>General Flash</h2>
         <span>Create and distribute network notifications</span>
+    </div>
+
+    <!-- SUCCESS / ERROR MESSAGE -->
+    <div class="flash-message-banner" ng-if="c.generalMessage"
+         style="padding:16px 20px; border-radius:12px; margin-bottom:20px; font-weight:600; display:flex; justify-content:space-between; align-items:center;"
+         ng-style="{
+             'background': c.generalMessageType === 'success' ? '#e6f9ee' : '#fdecea',
+             'color': c.generalMessageType === 'success' ? '#1a7a3a' : '#c62828',
+             'border': c.generalMessageType === 'success' ? '1px solid #a3e4b8' : '1px solid #f5c6cb'
+         }">
+        <span>
+            <i class="fa" ng-class="c.generalMessageType === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+            {{c.generalMessage}}
+        </span>
+        <button type="button" style="border:none; background:none; font-size:18px; cursor:pointer;"
+                ng-click="c.generalMessage = null">&times;</button>
     </div>
 
     <!-- GENERAL FLASH -->
@@ -881,35 +1360,64 @@ textarea{
 
             <div class="form-group">
                 <label>Condition Level *</label>
-                <select>
-                    <option>Select Condition</option>
+                <select ng-model="c.data.conditionLevel"
+                        ng-disabled="!c.data.canEdit"
+                        ng-style="c.validationErrors.conditionLevel ? {'border-color':'#c62828','box-shadow':'0 0 0 3px rgba(198,40,40,0.15)'} : {}">
+                    <option value="">Select Condition</option>
+                    <option value="1000">LOSS OF SERVICE</option>
+                    <option value="1001">SERVICE RESTORED</option>
+                    <option value="1002">EMERGENCY RELEASE</option>
+                    <option value="1003">SERVICE DEGRADATION</option>
+                    <option value="1004">THREATENING CONDITION</option>
+                    <option value="1005">THREATENING CONDITION WITH UNPROTECTED FACILITIES</option>
+                    <option value="1006">PENDING</option>
+                    <option value="1007">CLOSED</option>
                 </select>
             </div>
 
             <div class="form-group">
                 <label>Severity *</label>
-                <select>
-                    <option>Select Severity</option>
+                <select ng-model="c.data.priority"
+                        ng-disabled="!c.data.canEdit"
+                        ng-style="c.validationErrors.priority ? {'border-color':'#c62828','box-shadow':'0 0 0 3px rgba(198,40,40,0.15)'} : {}">
+                    <option value="">Select Severity</option>
+                    <option value="1">1 - Critical</option>
+                    <option value="2">2 - High</option>
+                    <option value="3">3 - Medium</option>
+                    <option value="4">4 - Low</option>
+                    <option value="5">5 - Planning</option>
                 </select>
             </div>
 
             <div class="form-group">
                 <label>Region *</label>
-                <select>
-                    <option>Select Region</option>
-                </select>
+                <div class="bg-chip-wrap"
+                     ng-style="c.validationErrors.incidentRegions ? {'border':'1px solid #c62828','border-radius':'12px','box-shadow':'0 0 0 3px rgba(198,40,40,0.15)'} : {}">
+                    <button type="button"
+                        ng-repeat="loc in c.data.regionOptions track by loc.sys_id"
+                        ng-click="c.toggleRegion(loc)"
+                        ng-disabled="!c.data.canEdit"
+                        ng-class="{'bg-chip':true, 'active':c.isRegionSelected(loc)}">
+                        <i class="fa"
+                           ng-class="c.isRegionSelected(loc) ? 'fa-check-circle' : 'fa-circle-o'"></i>
+                        {{loc.name}}
+                    </button>
+                </div>
             </div>
 
         </div>
 
         <div class="form-group">
             <label>Description *</label>
-            <textarea rows="5"></textarea>
+            <textarea rows="5" ng-model="c.data.shortDescription"
+                      ng-disabled="!c.data.canEdit"
+                      ng-style="c.validationErrors.shortDescription ? {'border-color':'#c62828','box-shadow':'0 0 0 3px rgba(198,40,40,0.15)'} : {}"></textarea>
         </div>
 
         <div class="form-group small">
             <label>External Reference</label>
-            <input type="text">
+            <input type="text" ng-model="c.data.externalReference"
+                   ng-disabled="!c.data.canEdit">
         </div>
 
     </div>
@@ -931,7 +1439,9 @@ textarea{
     <input
         type="datetime-local"
         class="bell-datetime"
-        ng-model="c.data.startDateTime">
+        ng-model="c.data.startDateTime"
+        ng-disabled="!c.data.canEdit"
+        ng-style="c.validationErrors.startDateTime ? {'border-color':'#c62828','box-shadow':'0 0 0 3px rgba(198,40,40,0.15)'} : {}">
 </div>
 
     </div>
@@ -945,7 +1455,8 @@ textarea{
             Status Update
         </div>
 
-        <textarea rows="4"></textarea>
+        <textarea rows="4" ng-model="c.data.statusUpdate"
+                  ng-disabled="!c.data.canEdit"></textarea>
 
     </div>
 
@@ -958,7 +1469,8 @@ textarea{
             Comments
         </div>
 
-        <textarea rows="4"></textarea>
+        <textarea rows="4" ng-model="c.data.comments"
+                  ng-disabled="!c.data.canEdit"></textarea>
 
     </div>
 
@@ -972,7 +1484,7 @@ textarea{
 
         <h3>Distribution Lists</h3>
 
-        <div class="bg-actions">
+        <div class="bg-actions" ng-if="c.data.canEdit">
 
             <button
                 type="button"
@@ -998,8 +1510,9 @@ textarea{
 
         <button
             type="button"
-            ng-repeat="item in c.data.generalDistributionLists"
+            ng-repeat="item in c.data.generalDistributionLists track by item.sys_id"
             ng-click="c.toggleGeneral(item)"
+            ng-disabled="!c.data.canEdit"
             ng-class="{
                 'bg-chip':true,
                 'active':c.isGeneralSelected(item)
@@ -1012,7 +1525,7 @@ textarea{
                : 'fa-circle-o'">
             </i>
 
-            {{item}}
+            {{item.name}}
 
         </button>
 
@@ -1026,28 +1539,20 @@ textarea{
 
     <div class="action-bar">
 
-        <button class="btn-cancel">
+        <button class="btn-cancel" type="button" ng-click="c.cancelGeneral()">
             Cancel
         </button>
 
-        <button class="btn-save">
+        <button class="btn-save" type="button" ng-click="c.saveGeneral()" ng-if="c.data.canSave">
             Save
         </button>
 
-        <button class="btn-send">
+        <button class="btn-send" type="button" ng-click="c.saveGeneral()" ng-if="c.data.canSendFlash">
             Send Flash
         </button>
 
     </div>
     </div>
-
-
-
-
-
-
-
-
 
 
 
@@ -1293,7 +1798,7 @@ textarea{
 
         <button
             type="button"
-            ng-repeat="item in c.data.netsDistributionLists"
+            ng-repeat="item in c.data.netsDistributionLists track by item.sys_id"
             ng-click="c.toggleNets(item)"
             ng-class="{
                 'bn-chip':true,
@@ -1307,7 +1812,7 @@ textarea{
                : 'fa-circle-o'">
             </i>
 
-            {{item}}
+            {{item.name}}
 
         </button>
 
@@ -1355,6 +1860,7 @@ textarea{
     </div>
   </div>
 </div>
-  </div>]]></template>
+  </div>
+]]></template>
     </sp_widget>
 </record_update>

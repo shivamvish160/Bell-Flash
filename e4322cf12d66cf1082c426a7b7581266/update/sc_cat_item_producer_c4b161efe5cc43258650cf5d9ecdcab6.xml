@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sc_cat_item_producer">
+    <sc_cat_item_producer action="INSERT_OR_UPDATE">
+        <access_type>restricted</access_type>
+        <active>true</active>
+        <allow_edit>false</allow_edit>
+        <availability>on_both</availability>
+        <billable>false</billable>
+        <can_cancel>false</can_cancel>
+        <category display_value="Flash Notifications">00672ea305d74745812869688a59988a</category>
+        <cc_render_type>conversational_agentic,conversational_topic</cc_render_type>
+        <checked_out>false</checked_out>
+        <cost>0</cost>
+        <custom_cart/>
+        <delivery_plan/>
+        <delivery_plan_script/>
+        <delivery_time>1970-01-03 00:00:00</delivery_time>
+        <description><![CDATA[Creates a General Bell Flash notification directly on the OOB incident table. The &#34;Bell Flash - General Submission&#34; flow then enriches that incident in place as System User.]]></description>
+        <display_price_property>non_zero</display_price_property>
+        <entitlement_script/>
+        <flow_designer_flow/>
+        <fulfillment_automation_level>unspecified</fulfillment_automation_level>
+        <group/>
+        <hide_sp>false</hide_sp>
+        <icon/>
+        <ignore_price>true</ignore_price>
+        <image/>
+        <location/>
+        <make_item_non_conversational>false</make_item_non_conversational>
+        <mandatory_attachment>false</mandatory_attachment>
+        <meta/>
+        <mobile_hide_price>false</mobile_hide_price>
+        <mobile_picture/>
+        <mobile_picture_type>use_desktop_picture</mobile_picture_type>
+        <model/>
+        <name>General Flash</name>
+        <no_attachment_v2>false</no_attachment_v2>
+        <no_cart>false</no_cart>
+        <no_cart_v2>true</no_cart_v2>
+        <no_delivery_time_v2>true</no_delivery_time_v2>
+        <no_order>false</no_order>
+        <no_order_now>false</no_order_now>
+        <no_proceed_checkout>false</no_proceed_checkout>
+        <no_quantity>false</no_quantity>
+        <no_quantity_v2>true</no_quantity_v2>
+        <no_save_as_draft>false</no_save_as_draft>
+        <no_search>false</no_search>
+        <no_wishlist_v2>false</no_wishlist_v2>
+        <omit_price>false</omit_price>
+        <order>0</order>
+        <ordered_item_link/>
+        <owner/>
+        <picture/>
+        <post_insert_script><![CDATA[/**
+* This script is executed after the record is generated. 
+* `current` Is the GlideRecord produced by Record Producer. Use `current.update()` to update the record
+* To access the variables, use `producer.var1` where var1 is the name of the variable
+* To access the Record Producer use `cat_item`
+*/]]></post_insert_script>
+        <preview>JavaScript: popupOpenStandard("com.glideapp.servicecatalog_cat_item_view.do?v=1&amp;sysparm_id=c4b161efe5cc43258650cf5d9ecdcab6&amp;sysparm_preview=true", "summary");</preview>
+        <price>0</price>
+        <published_ref/>
+        <recurring_frequency/>
+        <redirect_url>generated_record</redirect_url>
+        <request_method/>
+        <roles/>
+        <save_options/>
+        <save_script><![CDATA[/**
+* This script is executed at every step save in Catalog Builder. 
+* This script is executed before `Script` is executed.
+* `current` Is the GlideRecord produced by Record Producer. 
+* To access the variables, use `producer.var1` where var1 is the name of the variable
+* To access the Record Producer use `cat_item`
+*/]]></save_script>
+        <sc_catalogs>06187ba4cdb244d9b1c6edd54ad88e57</sc_catalogs>
+        <sc_ic_item_staging/>
+        <sc_ic_version/>
+        <sc_template/>
+        <script><![CDATA[/**
+ * Bell Flash -- "General Flash" record producer, PRE-INSERT script.
+ *
+ * Target: OOB `incident`. There is NO staging row and NO promotion
+ * step any more -- a General Flash submission IS an incident.
+ *
+ * ── THIS SCRIPT IS NOW AUTHORITATIVE FOR THE FLASH DATA ────────
+ * It used to set only the "safe" create-time fields and leave
+ * group_list, business_impact, work_notes, comments and cause to the
+ * "Bell Flash - General Submission" flow. That division of labour
+ * was WRONG in practice:
+ *
+ *   - The flow read its answers with `gr.variables.<name>` on the
+ *     inserted incident. Every read came back EMPTY (the incident row
+ *     shows `variables: null, variable_pool: null`), so the payload
+ *     was written structurally complete but totally blank --
+ *     `regions: []`, `condition_level: ''`, `severity: ''`, every
+ *     impact '' -- and group_list / cause stayed null. The
+ *     notification body therefore rendered as a table of dashes.
+ *   - `producer.*`, by contrast, is reliable: the generated title
+ *     below (built from producer.flash_regions and
+ *     producer.flash_condition_level) has always come out correct.
+ *
+ * So EVERY Flash answer is captured here, in the submitting user's
+ * session, where `producer.*` works. That is also permitted: the
+ * `incident` CREATE acl only wants `snc_internal`, and the only
+ * field-level create ACLs (origin_id, origin_table,
+ * short_description) are role-free, so this session can populate
+ * business_impact, group_list, cause and the journals AT CREATE TIME.
+ * Journals assigned before the insert land as part of the record
+ * creation, so no post-insert write is needed for them either.
+ *
+ * The flow and FlashPromotion.enrich() are KEPT, unchanged, as an
+ * idempotent safety net: enrich() skips any incident that already
+ * carries a business_impact payload, so for a normal submission it
+ * now simply skips -- which also prevents duplicate journal entries.
+ *
+ * ── FIELDS THAT DO NOT EXIST ON `incident` ─────────────────────
+ * record_type, flash_type, inc_region, dist_list and status_update
+ * were staging-table columns and are GONE. Their agreed homes on
+ * incident are:
+ *   flash type        -> correlation_display ('Bell Flash - General')
+ *   distribution list -> group_list           (set below)
+ *   regions + rest    -> business_impact JSON (set below)
+ *   status updates    -> work_notes           (set below)
+ *   comments          -> comments             (set below)
+ *   root cause        -> cause                (set below)
+ *
+ * Why so much is still set by script rather than with mapToField:
+ *   - impact / urgency / contact_type are mandatory and derived,
+ *     not typed by the user.
+ *   - every answer below lives in a VARIABLE SET, and variable-set
+ *     variables are mapped by script (service-catalog-guide ->
+ *     "Field Mapping Methods").
+ *
+ * Rules honoured: no current.update(), no current.insert(), no
+ * current.setAbortAction(); `priority` is NEVER set (read-only and
+ * derived from impact + urgency) and `severity` is NEVER set (OOB
+ * allows 1-3 while Flash severity is 1-5, so the Flash value lives
+ * in the payload instead).
+ */
+;(function executeProducerScript(current, producer) {
+    var FLASH_TYPE = 'General'
+    var flash = new FlashPayload()
+
+    /**
+     * Condition-level LABEL for the generated title.
+     *
+     * Read from the variable's own choice list (question_choice)
+     * rather than from a table choice set: the producer no longer
+     * targets the scoped staging table, so its `state` choices are
+     * not the source of truth any more. Falls back to the raw stored
+     * value so a cross-scope read problem can never block a
+     * submission.
+     */
+    function conditionLabel(value) {
+        var raw = String(value || '').trim()
+        if (!raw) return ''
+        try {
+            var choice = new GlideRecord('question_choice')
+            choice.addQuery('question.name', 'flash_condition_level')
+            choice.addQuery('value', raw)
+            choice.addQuery('inactive', false)
+            choice.setLimit(1)
+            choice.query()
+            if (choice.next()) return choice.getValue('text')
+        } catch (e) {
+            gs.warn('[FlashProducer] condition level lookup failed: ' + e)
+        }
+        return raw
+    }
+
+    /**
+     * Normalise a producer answer to a trimmed string. An unanswered
+     * variable can arrive as '', null, undefined or the literal
+     * strings 'null' / 'undefined'; all of those mean "no answer".
+     */
+    function answer(value) {
+        var raw = String(value === null || value === undefined ? '' : value).trim()
+        if (!raw || raw === 'null' || raw === 'undefined') return ''
+        return raw
+    }
+
+    /* ── the Bell Flash marker ──────────────────────────────────
+     * correlation_display is what makes this incident recognisable
+     * as a Flash notification: FlashPayload owns the string, the
+     * "NNOC Flash Notification" email triggers on it
+     * (correlation_displaySTARTSWITHBell Flash), the
+     * "Bell Flash - General Submission" flow triggers on it, and
+     * FlashPayload.flashQuery() / isFlash() read it back. */
+    current.setValue('correlation_display', flash.correlationDisplay(FLASH_TYPE))
+
+    /* No ticket / external reference field on the General form, so
+     * correlation_id stays empty. The agreed storage map never
+     * required it to be populated. */
+
+    /* ── mandatory / derived fields ─────────────────────────────
+     * Flash severity 1-5 -> the mandatory impact + urgency pair.
+     * priority is derived by the platform and is never set here. */
+    var severity = answer(producer.flash_severity)
+    var sev = flash.severityToImpactUrgency(severity)
+    current.setValue('impact', sev.impact)
+    current.setValue('urgency', sev.urgency)
+    current.setValue('contact_type', 'self-service')
+    current.setValue('state', 1)
+
+    /* ── submitter attribution (OOB fields, no schema change) ───
+     * MANDATORY, not cosmetic. Every active OOB read ACL on
+     * `incident` requires a role:
+     *   - itil         -> reads everything
+     *   - snc_internal -> reads ONLY rows where it is the
+     *                     opened_by / caller_id / watch_list
+     * A non-itil Flash contributor would therefore be unable to
+     * open the incident they just submitted -- including via
+     * redirectUrl: 'generatedRecord' -- unless they are attributed
+     * here. caller_id is also the semantically correct home for
+     * "who raised this notification". */
+    current.setValue('opened_by', gs.getUserID())
+    current.setValue('caller_id', gs.getUserID())
+
+    /* ── field copies ─────────────────────────────────────────
+     * Region NAMES are resolved once and reused by both the title
+     * and the payload, so the cmn_location query runs once. */
+    var regions = flash.toArray(producer.flash_regions)
+    var regionNames = flash.getRegionNames(regions)
+
+    var conditionLevel = conditionLabel(producer.flash_condition_level)
+
+    current.setValue(
+        'short_description',
+        flash.buildTitle({
+            ticket: '',
+            conditionLevel: conditionLevel,
+            regionLabel: regionNames.join(', '),
+            shortDescription: producer.flash_description,
+        })
+    )
+    current.setValue('description', String(producer.flash_description || ''))
+
+    if (producer.flash_notification_start) {
+        current.setValue('work_start', producer.flash_notification_start)
+    }
+    if (producer.flash_etr) {
+        current.setValue('due_date', producer.flash_etr)
+    }
+
+    /* ── distribution lists -> group_list ───────────────────────
+     * The Distribution Lists card is a grid of CHECKBOXES, so the
+     * answers are booleans; FlashPayload resolves them back to
+     * sys_user_group sys_ids by name and owns the single variable ->
+     * group-name map. Only written when something was ticked, so an
+     * empty selection never clears an existing list. */
+    var distLists = flash.distListsFromProducer(producer)
+    if (distLists) {
+        current.setValue(flash.LIST_FIELD, distLists)
+    }
+
+    /* ── Root Cause -> Probable cause ─────────────────────────── */
+    var rootCause = answer(producer.flash_root_cause)
+    if (rootCause) {
+        current.setValue('cause', rootCause)
+    }
+
+    /* ── journals ───────────────────────────────────────────────
+     * Assigned (not setValue'd) so they are posted as journal
+     * entries, and assigned BEFORE the insert so they land as part
+     * of the record creation -- which is exactly why the user
+     * session can write them at all. The notification's mail script
+     * reads the Status Update back with
+     * current.work_notes.getJournalEntry(1). */
+    var statusUpdate = answer(producer.flash_status_update)
+    if (statusUpdate) {
+        current.work_notes = statusUpdate
+    }
+
+    var comments = answer(producer.flash_comments)
+    if (comments) {
+        current.comments = comments
+    }
+
+    /* ── the single JSON payload, written only via FlashPayload ──
+     * Everything with no column on `incident`. Keys mirror
+     * FlashPayload.blank() exactly, and every value is sourced from
+     * `producer.*` rather than from the post-insert variable pool.
+     *
+     * `regions` stores the resolved NAMES (what the notification
+     * mail script prints), falling back to the raw sys_ids when a
+     * location cannot be resolved.
+     *
+     * nets_ticket / nets_reference / tm_reference / technology /
+     * region_affected are '' here: those variables live ONLY in the
+     * NETS-only flashTicketInformationSet, and the General producer
+     * does not attach it (nor does it have an External reference
+     * field). Reading them off `producer` would read a variable this
+     * form does not have.
+     *
+     * The condition-level LABEL is stored, not the 1000-1007 choice
+     * value: the choice set backing those values belongs to the
+     * retired staging table and cannot be resolved from an incident.
+     *
+     * Flash severity 1-5 is kept verbatim here; the `severity` FIELD
+     * on incident is never touched (OOB allows 1-3 only). */
+    flash.set(current, {
+        flash_type: FLASH_TYPE,
+        condition_level: conditionLevel,
+        severity: severity,
+        nets_ticket: '',
+        nets_reference: '',
+        tm_reference: '',
+        technology: '',
+        region_affected: '',
+        regions: regionNames.length ? regionNames : regions,
+        impacts: {
+            service: answer(producer.flash_service_impact),
+            voice: answer(producer.flash_voice_impact),
+            internet: answer(producer.flash_internet_impact),
+            circuits: answer(producer.flash_circuits_impact),
+        },
+        residential: {
+            ftth: answer(producer.flash_res_ftth),
+            fttn: answer(producer.flash_res_fttn),
+            dsl: answer(producer.flash_res_dsl),
+            total: answer(producer.flash_res_total),
+        },
+    })
+})(current, producer)
+]]></script>
+        <secondary_owners/>
+        <short_description>Raise a General Bell Flash notification</short_description>
+        <show_variable_help_on_load>false</show_variable_help_on_load>
+        <start_closed>false</start_closed>
+        <state/>
+        <sys_class_name>sc_cat_item_producer</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:38</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>c4b161efe5cc43258650cf5d9ecdcab6</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>General Flash</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sc_cat_item_producer_c4b161efe5cc43258650cf5d9ecdcab6</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-01 13:28:35</sys_updated_on>
+        <table_name>incident</table_name>
+        <taxonomy_topic/>
+        <template/>
+        <template_manager_roles/>
+        <turn_off_nowassist_conversation>false</turn_off_nowassist_conversation>
+        <type>item</type>
+        <u_work_spec_id/>
+        <use_sc_layout>true</use_sc_layout>
+        <vendor/>
+        <version>2</version>
+        <view/>
+        <visible_bundle>true</visible_bundle>
+        <visible_guide>true</visible_guide>
+        <visible_standalone>true</visible_standalone>
+        <workflow/>
+    </sc_cat_item_producer>
+    <sys_translated_text action="delete_multiple" query="documentkey=c4b161efe5cc43258650cf5d9ecdcab6"/>
+    <fx_price action="delete_multiple" query="id=c4b161efe5cc43258650cf5d9ecdcab6"/>
+    <fx_price action="INSERT_OR_UPDATE">
+        <amount>0</amount>
+        <currency display_value="CAD">CAD</currency>
+        <field>price</field>
+        <id>c4b161efe5cc43258650cf5d9ecdcab6</id>
+        <parent/>
+        <reference_amount>0</reference_amount>
+        <reference_currency display_value="CAD">CAD</reference_currency>
+        <sys_created_by>system</sys_created_by>
+        <sys_created_on>2026-10-15 19:28:00</sys_created_on>
+        <sys_id>7b5ac60c19009b9064fa82317087eb35</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>system</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:28:00</sys_updated_on>
+        <table>sc_cat_item_producer</table>
+        <type>calculated</type>
+    </fx_price>
+</record_update>

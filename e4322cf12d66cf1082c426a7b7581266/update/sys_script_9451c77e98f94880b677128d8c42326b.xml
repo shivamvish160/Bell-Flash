@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>false</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>incident</collection>
+        <condition>current.correlation_display == 'Bell Flash - NETS'</condition>
+        <description>Before insert on incident: when a NETS Flash is submitted for a ticket that already has a notification, merges the submission onto the existing incident and aborts the duplicate insert. Keyed on correlation_id + the Bell Flash - NETS marker.</description>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Bell Flash - NETS insert or update</name>
+        <order>1000</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * Bell Flash -- NETS Flash: INSERT-OR-UPDATE on submit.
+ *
+ * ── THE PROBLEM THIS SOLVES ───────────────────────────────────
+ * NETS keeps changing a ticket after a Flash has been raised, so
+ * resubmitting the NETS producer for a ticket that already has a
+ * notification must REFRESH that notification, not create a second
+ * one. A record producer cannot do this itself: it always INSERTs,
+ * and `current.setAbortAction()` is forbidden in a producer script.
+ *
+ * The insert does, however, pass through the business-rule layer,
+ * and a BEFORE-INSERT rule CAN abort. So the decision is made here,
+ * one layer below the producer:
+ *
+ *   no existing incident  -> return, the insert proceeds untouched
+ *   existing incident     -> merge `current` onto it, update it,
+ *                            then abort the insert so no duplicate
+ *                            row is ever created
+ *
+ * Because the insert is aborted rather than committed-then-cleaned,
+ * no transient row exists at any point. That matters: the "NNOC
+ * Flash Notification" email triggers on
+ * `correlation_displaySTARTSWITHBell Flash`, so a create-then-merge
+ * approach would email the whole contributor group on every refresh.
+ *
+ * ── THE KEY ───────────────────────────────────────────────────
+ * OOB `correlation_id` (the NETS ticket number, already written by
+ * both producers) + `correlation_display` = 'Bell Flash - NETS'.
+ * No new field. This is the same test NetsTicketSync.findIncident()
+ * and prefill() use, so the popup's "this will UPDATE INC0012345"
+ * promise and what actually happens here cannot drift apart.
+ *
+ * ── OWNERSHIP ─────────────────────────────────────────────────
+ * This is a RESUBMISSION of the form, so unlike a background NETS
+ * sync the submitter has just answered every question. Every
+ * answered value therefore wins. The one rule is that an EMPTY
+ * incoming value never clears a populated one -- NETS sends null for
+ * expectedResolutionDate and rootCauseDescription on most tickets,
+ * and a refresh must not wipe a date or cause someone filled in by
+ * hand.
+ *
+ * `opened_by` / `caller_id` are deliberately NOT merged: the
+ * original submitter stays the owner, otherwise whoever last hit
+ * refresh would silently take over the record (and could lock the
+ * original author out, since a non-itil user only reads rows where
+ * they are opened_by / caller_id / watch_list).
+ *
+ * `state` is not merged either -- reopening a resolved incident is a
+ * decision for a human, not a side effect of a NETS refresh.
+ */
+;(function executeRule(current, previous /*null when async*/) {
+    var flash = new FlashPayload()
+    var EXPECTED = flash.correlationDisplay('NETS')
+
+    /** Trimmed string, treating 'null'/'undefined' as empty. */
+    function txt(value) {
+        if (value === null || value === undefined) return ''
+        var raw = String(value).trim()
+        return raw === 'null' || raw === 'undefined' ? '' : raw
+    }
+
+    var ticket = txt(current.getValue('correlation_id'))
+    if (!ticket) return // nothing to key on
+
+    /* ── find the incident already holding this ticket ──────────
+     * `current` is not in the database yet on a before-insert, so a
+     * query cannot return it; the sys_id exclusion below is pure
+     * defence in case that ever changes. Oldest first, so a historic
+     * duplicate cannot shadow the original. */
+    var existing = new GlideRecord('incident')
+    existing.addQuery('correlation_id', ticket)
+    existing.addQuery('correlation_display', EXPECTED)
+    if (current.sys_id) existing.addQuery('sys_id', '!=', current.getValue('sys_id'))
+    existing.orderBy('sys_created_on')
+    existing.setLimit(1)
+    existing.query()
+
+    if (!existing.next()) return // first submission -> let it insert
+
+    var number = existing.getValue('number')
+    var changed = []
+
+    /**
+     * Copy a column across unless the incoming value is empty or
+     * identical.
+     */
+    function put(column) {
+        var incoming = txt(current.getValue(column))
+        if (!incoming) return
+        if (txt(existing.getValue(column)) === incoming) return
+        existing.setValue(column, incoming)
+        changed.push(column)
+    }
+
+    /* NETS-owned and submitter-answered columns. */
+    put('short_description')
+    put('description')
+    put('work_start')
+    put('due_date')
+    put('cause')
+    put('impact')
+    put('urgency')
+
+    /* Distribution lists. Only when something was ticked, so an
+     * empty selection never clears an existing audience. */
+    put(flash.LIST_FIELD)
+
+    /* ── the JSON payload ──────────────────────────────────────
+     * Merged key by key rather than overwritten, so the NETS sync
+     * bookkeeping already on the record (nets_last_worklog_id,
+     * nets_synced_on, nets_state, ...) survives a form resubmission
+     * that knows nothing about it. */
+    var incoming = flash.get(current)
+    var payload = flash.get(existing)
+
+    var SCALARS = [
+        'flash_type',
+        'condition_level',
+        'severity',
+        'nets_ticket',
+        'nets_reference',
+        'tm_reference',
+        'technology',
+        'region_affected',
+    ]
+
+    for (var i = 0; i < SCALARS.length; i++) {
+        var key = SCALARS[i]
+        var value = txt(incoming[key])
+        if (value && value !== txt(payload[key])) {
+            payload[key] = value
+            changed.push(key)
+        }
+    }
+
+    /* Regions: replace wholesale when any were chosen (a partial
+     * merge of two region lists would be meaningless), keep the
+     * existing list when none were. */
+    if (incoming.regions && incoming.regions.length) {
+        payload.regions = incoming.regions
+        changed.push('regions')
+    }
+
+    /* Nested groups -- same empty-never-clears rule per leaf. */
+    var GROUPS = ['impacts', 'residential']
+    for (var g = 0; g < GROUPS.length; g++) {
+        var group = GROUPS[g]
+        var from = incoming[group] || {}
+        payload[group] = payload[group] || {}
+        for (var leaf in from) {
+            if (!Object.prototype.hasOwnProperty.call(from, leaf)) continue
+            var leafValue = txt(from[leaf])
+            if (leafValue && leafValue !== txt(payload[group][leaf])) {
+                payload[group][leaf] = leafValue
+                changed.push(group + '.' + leaf)
+            }
+        }
+    }
+
+    flash.set(existing, payload)
+
+    /* ── journals ──────────────────────────────────────────────
+     * Journal fields are append-only, so assigning adds an entry
+     * rather than replacing one. Only append when the submitter
+     * actually typed something this time, otherwise every refresh
+     * would post an empty note. */
+    var statusUpdate = txt(current.work_notes)
+    if (statusUpdate) {
+        existing.work_notes = statusUpdate
+        changed.push('work_notes')
+    }
+
+    var comments = txt(current.comments)
+    if (comments) {
+        existing.comments = comments
+        changed.push('comments')
+    }
+
+    if (!existing.update()) {
+        /* Could not write: let the insert proceed rather than losing
+         * the submission entirely. A duplicate is recoverable; a
+         * silently discarded Flash is not. */
+        gs.error(
+            '[FlashNetsUpsert] could not update ' +
+                number +
+                ' for NETS ticket ' +
+                ticket +
+                '; allowing the insert instead.'
+        )
+        gs.addErrorMessage(
+            'Could not update the existing notification ' +
+                number +
+                ', so a new one was created instead.'
+        )
+        return
+    }
+
+    /* redirectUrl only supports 'generatedRecord' | 'catalogHomePage'
+     * -- there is no dynamic redirect -- and aborting means no record
+     * is generated. So the outcome is reported in a message, which is
+     * the only way the submitter learns which incident was touched. */
+    gs.addInfoMessage(
+        changed.length
+            ? 'Updated the existing NETS Flash notification ' +
+                  number +
+                  ' from ticket ' +
+                  ticket +
+                  '.'
+            : 'NETS Flash notification ' +
+                  number +
+                  ' already matched this submission; nothing changed.'
+    )
+
+    gs.info(
+        '[FlashNetsUpsert] ticket ' +
+            ticket +
+            ' merged into ' +
+            number +
+            (changed.length ? ' (' + changed.join(', ') + ')' : ' (no changes)')
+    )
+
+    /* ── Suppress the duplicate row ────────────────────────────
+     * Allowed here: the prohibition on setAbortAction applies to
+     * record-producer scripts, not to business rules.
+     *
+     * ⚠️ DEPENDS ON A CROSS-SCOPE PRIVILEGE. `incident` is global
+     * and this app is scoped, so this call is refused unless the
+     * `GlideRecord.setAbortAction` privilege declared in
+     * src/fluent/business-rules-flash.now.ts is installed. Without
+     * it the platform does NOT throw -- it logs
+     *   "Security restricted: Access to api 'setAbortAction' ...
+     *    has been refused due to the api's cross-scope access policy"
+     * and lets the insert proceed, producing exactly the duplicate
+     * this rule exists to prevent. A try/catch cannot detect that,
+     * which is why the privilege is declared in source rather than
+     * guarded for here.
+     *
+     * If duplicates ever reappear, check that privilege first. */
+    current.setAbortAction(true)
+})(current, previous)
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 13:40:40</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>9451c77e98f94880b677128d8c42326b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash - NETS insert or update</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_script_9451c77e98f94880b677128d8c42326b</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 13:40:40</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=9451c77e98f94880b677128d8c42326b"/>
+</record_update>

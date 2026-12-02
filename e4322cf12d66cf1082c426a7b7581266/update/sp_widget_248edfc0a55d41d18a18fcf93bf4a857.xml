@@ -1,0 +1,1302 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function (spUtil) {
+    /*
+     * Editable model for the record-producer fields. c.model is the
+     * user's working copy, c.original the values as loaded from the
+     * server; only keys that DIFFER are sent on save, so an untouched
+     * field is never re-written (and never cleared).
+     */
+    var c = this;
+
+    /* Model key -> RP variable name sent to the server (identity
+     * except for the region and distribution-list maps). */
+    var SCALAR_KEYS = [
+        'flash_condition_level', 'flash_severity', 'flash_description',
+        'flash_notification_start', 'flash_etr',
+        'flash_service_impact', 'flash_voice_impact', 'flash_internet_impact',
+        'flash_circuits_impact', 'flash_res_ftth', 'flash_res_fttn',
+        'flash_res_dsl', 'flash_res_total', 'flash_root_cause',
+        'flash_status_update', 'flash_comments'
+    ];
+
+    c.saving = false;
+    c.errors = [];
+
+    function snapshot() {
+        c.original = angular.copy(c.data.form) || null;
+        c.model = angular.copy(c.data.form) || null;
+        c.errors = [];
+    }
+    snapshot();
+
+    function trim(value) {
+        return value === null || value === undefined ? '' : String(value).trim();
+    }
+
+    function selectedRegions(map) {
+        var ids = [];
+        angular.forEach(map || {}, function (ticked, id) {
+            if (ticked)
+                ids.push(id);
+        });
+        ids.sort();
+        return ids;
+    }
+
+    /* Only the changed answers, keyed by RP variable name. */
+    function changedAnswers() {
+        var answers = {};
+        if (!c.model || !c.original)
+            return answers;
+
+        for (var i = 0; i < SCALAR_KEYS.length; i++) {
+            var key = SCALAR_KEYS[i];
+            if (trim(c.model[key]) !== trim(c.original[key]))
+                answers[key] = trim(c.model[key]);
+        }
+
+        var nowRegions = selectedRegions(c.model.regions);
+        if (nowRegions.join(',') !== selectedRegions(c.original.regions).join(','))
+            answers.flash_regions = nowRegions.join(',');
+
+        /* The distribution lists resolve together (group_list), so
+         * when ANY box changed, every box is sent. */
+        var distChanged = false;
+        angular.forEach(c.model.dist || {}, function (ticked, name) {
+            if (!!ticked !== !!(c.original.dist || {})[name])
+                distChanged = true;
+        });
+        if (distChanged) {
+            angular.forEach(c.model.dist, function (ticked, name) {
+                answers[name] = ticked ? 'true' : 'false';
+            });
+        }
+        return answers;
+    }
+
+    c.isDirty = function () {
+        return !!c.model && !angular.equals(c.model, c.original);
+    };
+
+    c.allDistTicked = function () {
+        var all = true;
+        angular.forEach(c.data.distOptions, function (opt) {
+            if (!c.model.dist[opt.name])
+                all = false;
+        });
+        return all && c.data.distOptions.length > 0;
+    };
+
+    c.toggleAllDist = function () {
+        var tick = !c.allDistTicked();
+        angular.forEach(c.data.distOptions, function (opt) {
+            c.model.dist[opt.name] = tick;
+        });
+    };
+
+    /* Mirrors the producer's mandatory fields; the server re-checks. */
+    function validate() {
+        var errors = [];
+        if (!trim(c.model.flash_condition_level))
+            errors.push('Condition level is required.');
+        if (!trim(c.model.flash_severity))
+            errors.push('Severity is required.');
+        if (!selectedRegions(c.model.regions).length)
+            errors.push('Select at least one region.');
+        if (!trim(c.model.flash_notification_start))
+            errors.push('Notification start date is required.');
+        /* The Flash emails go to the selected lists (group_list);
+         * the server re-checks the merged record (_missingMandatory). */
+        var anyDist = false;
+        angular.forEach(c.data.distOptions || [], function (opt) {
+            if (c.model.dist && c.model.dist[opt.name])
+                anyDist = true;
+        });
+        if (!anyDist)
+            errors.push('Select at least one distribution list.');
+        return errors;
+    }
+
+    /*
+     * mode 'save' (Save button, Enter in a field via ng-submit): write
+     *   WITHOUT the "Updated" notification; nothing changed -> no call.
+     * mode 'send' (Send button): write AND send the notification --
+     *   allowed with no field changes, the server still stamps the
+     *   payload so the email goes out.
+     */
+    c.savingMode = '';
+    c.statusMessage = '';
+
+    c.save = function (mode) {
+        mode = mode === 'send' ? 'send' : 'save';
+        if (c.saving || !c.data.canWrite)
+            return;
+
+        c.errors = validate();
+        if (c.errors.length) {
+            c.statusMessage = c.errors.join(' ');
+            spUtil.addErrorMessage(c.errors.join(' '));
+            return;
+        }
+
+        var answers = changedAnswers();
+        if (mode === 'save' && !Object.keys(answers).length) {
+            c.statusMessage = 'No changes to save.';
+            spUtil.addInfoMessage('No changes to save.');
+            return;
+        }
+
+        c.saving = true;
+        c.savingMode = mode;
+        c.statusMessage = mode === 'send' ? 'Saving and sending…' : 'Saving…';
+        c.server.get({
+            action: 'save',
+            mode: mode,
+            sys_id: c.data.record.sys_id,
+            answers: answers
+        }).then(function (response) {
+            c.saving = false;
+            c.savingMode = '';
+            var fresh = (response && response.data) || {};
+            var result = fresh.saveResult || {};
+            var keep = c.model;
+
+            angular.extend(c.data, fresh);
+
+            if (result.success) {
+                snapshot();
+                c.statusMessage = result.message || 'Saved.';
+                spUtil.addInfoMessage(result.message || 'Saved.');
+            } else {
+                /* Keep the user's edits so they can correct them;
+                 * the baseline is the freshly loaded record. */
+                c.original = angular.copy(c.data.form) || null;
+                c.model = c.data.canWrite ? keep : angular.copy(c.data.form);
+                c.errors = result.errors || [];
+                c.statusMessage = result.message || 'The changes could not be saved.';
+                spUtil.addErrorMessage(result.message || 'The changes could not be saved.');
+            }
+        }, function () {
+            c.saving = false;
+            c.savingMode = '';
+            c.statusMessage = 'The server did not respond. Nothing was saved.';
+            spUtil.addErrorMessage('The server did not respond. Nothing was saved.');
+        });
+    };
+
+    c.reset = function () {
+        c.model = angular.copy(c.original);
+        c.errors = [];
+        c.statusMessage = 'Changes cancelled.';
+    };
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>/* Bell Flash Record Detail. Status fills match the Flash list
+ * (bell_flash_data_table flash mode); dark text on light fills. */
+$bfrd-accent: #2a5a9a;
+$bfrd-text: #1a1a1a;
+$bfrd-muted: #555555;
+$bfrd-border: #d6dde8;
+$bfrd-section-bg: #ffffff;
+$bfrd-label-bg: #eef3fa;
+
+.bell-flash-detail {
+  color: $bfrd-text;
+
+  /* STICKY header. Sticks to the top of the scrolling viewport while
+   * the &lt;article&gt; (its containing block) is on screen. --bfrd-sticky-top
+   * lets a theme with a FIXED navbar push it below that bar; default 0
+   * because the portal header scrolls away on this page. Solid
+   * background + shadow so content scrolling underneath never shows
+   * through. NOTE: sticky is disabled by any ancestor with
+   * overflow hidden/auto/scroll (no JS fallback is used). */
+  .bfrd-header {
+    position: -webkit-sticky;
+    position: sticky;
+    top: var(--bfrd-sticky-top, 0px);
+    z-index: 20;
+    margin-bottom: 16px;
+    padding: 12px 0;
+    background-color: #ffffff;
+    border-bottom: 3px solid $bfrd-accent;
+    box-shadow: 0 4px 6px -4px rgba(0, 0, 0, 0.25);
+  }
+
+  .bfrd-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  .bfrd-header-main {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  .bfrd-header-errors {
+    margin: 12px 0 0;
+  }
+
+  .bfrd-header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bfrd-number {
+    margin: 0 8px 0 0;
+    font-size: 24px;
+    font-weight: bold;
+    color: $bfrd-accent;
+  }
+
+  .bfrd-title {
+    margin: 8px 0 0;
+    font-size: 16px;
+  }
+
+  .bfrd-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: $bfrd-text;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+  }
+
+  .bfrd-type {
+    background-color: $bfrd-accent;
+    border-color: $bfrd-accent;
+    color: #ffffff;
+  }
+
+  .bfrd-status { background-color: #ffffff; }
+  .bfrd-status.flash-status-loss { background-color: #f07030; }
+  .bfrd-status.flash-status-restored { background-color: #66ff44; }
+  .bfrd-status.flash-status-emergency,
+  .bfrd-status.flash-status-degradation { background-color: #ffff44; }
+  .bfrd-status.flash-status-threatening { background-color: #ffc000; }
+  .bfrd-status.flash-status-pending { background-color: #bcd8f5; }
+  .bfrd-status.flash-status-closed { background-color: #d0d0d0; }
+
+  .bfrd-section {
+    margin-bottom: 16px;
+    background-color: $bfrd-section-bg;
+    border: 1px solid $bfrd-border;
+    border-radius: 4px;
+  }
+
+  .bfrd-section-title {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #ffffff;
+    background-color: $bfrd-accent;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .bfrd-section-small .bfrd-section-title {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+
+  .bfrd-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 0;
+    margin: 0;
+  }
+
+  .bfrd-field {
+    padding: 8px 12px;
+    border-bottom: 1px solid $bfrd-border;
+
+    dt {
+      font-size: 12px;
+      font-weight: bold;
+      color: $bfrd-muted;
+      text-transform: uppercase;
+    }
+
+    dd {
+      margin: 2px 0 0;
+    }
+  }
+
+  .bfrd-field-wide {
+    grid-column: 1 / -1;
+  }
+
+  .bfrd-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .bfrd-entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bfrd-entry {
+    padding: 8px 12px;
+    border-bottom: 1px solid $bfrd-border;
+
+    &amp;:nth-child(even) {
+      background-color: $bfrd-label-bg;
+    }
+
+    &amp;:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .bfrd-entry-meta {
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: $bfrd-muted;
+  }
+
+  .bfrd-entry-author {
+    margin-left: 8px;
+    font-weight: bold;
+  }
+
+  /* ── editable form ──────────────────────────────────────────── */
+  .bfrd-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px 16px;
+    padding: 12px;
+  }
+
+  .bfrd-edit-wide {
+    grid-column: 1 / -1;
+  }
+
+  .bfrd-edit-pad {
+    padding: 12px;
+  }
+
+  .bfrd-edit-field {
+    margin: 0;
+
+    label,
+    legend {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      color: $bfrd-muted;
+      text-transform: uppercase;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+  }
+
+  .bfrd-fieldset {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+
+    legend {
+      border: 0;
+      width: auto;
+    }
+  }
+
+  .bfrd-req {
+    color: #b00020;
+  }
+
+  .bfrd-check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 4px 16px;
+  }
+
+  .bfrd-check {
+    margin: 0;
+
+    label {
+      font-size: 14px;
+      font-weight: normal;
+      color: $bfrd-text;
+      text-transform: none;
+    }
+  }
+
+  .bfrd-check-all {
+    margin-bottom: 8px;
+
+    label {
+      font-weight: bold;
+    }
+  }
+
+  .bfrd-hint {
+    margin: 0;
+    font-size: 12px;
+    color: $bfrd-muted;
+  }
+
+  .bfrd-error-list {
+    margin: 0;
+  }
+
+  /* Cancel changes / Save / Send: top-right of the sticky header,
+   * inline with the number; wraps under the title on narrow screens. */
+  .bfrd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bfrd-btn-secondary[disabled],
+  .bfrd-btn-secondary[disabled]:hover,
+  .bfrd-btn-secondary[disabled]:focus {
+    color: $bfrd-accent;
+    background-color: #ffffff;
+  }
+
+  /* NOT btn-default: page flash_record hides .btn-default. */
+  .bfrd-btn-secondary {
+    color: $bfrd-accent;
+    background-color: #ffffff;
+    border: 1px solid $bfrd-accent;
+
+    &amp;:hover,
+    &amp;:focus {
+      color: #ffffff;
+      background-color: $bfrd-accent;
+    }
+  }
+
+  .btn:focus-visible,
+  .form-control:focus,
+  input[type='checkbox']:focus-visible {
+    outline: 2px solid $bfrd-accent;
+    outline-offset: 2px;
+  }
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description>Read-only Bell Flash notification detail (record producer fields, journals, NETS details) for the flash_record page.</description>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>bell_flash_record_detail</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+}]]></link>
+        <name>Bell Flash Record Detail</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>snc_external,snc_internal</roles>
+        <script><![CDATA[(function () {
+    /*
+     * Bell Flash Record Detail -- one Bell Flash notification (an
+     * `incident`), laid out like the Flash record producer form.
+     *
+     * READ-ONLY parts (NETS-derived / system): ticket information,
+     * journals history, NETS details -- only fields that carry data are
+     * returned, and a section only when at least one of its fields does.
+     *
+     * EDITABLE parts (the fields a submitter fills on the record
+     * producer) are returned as `data.form`, keyed by RP VARIABLE NAME,
+     * together with their option lists, ONLY when the user can write the
+     * incident. Otherwise they are shown read-only like before.
+     *
+     * Save (`input.action === 'save'`) is delegated to
+     * NetsTicketSync.applyFormToRecord() -- the SAME merge the NETS
+     * resubmission uses -- in portal mode (allowClear), against an
+     * incident loaded through GlideRecordSecure so the platform's write
+     * ACLs decide who may save.
+     *
+     * URL parameters: sys_id (required), table (optional, must be
+     * 'incident' when present).
+     *
+     * SECURITY: the incident is loaded with GlideRecordSecure, so the
+     * row read ACL and every field read ACL apply. Journals are read
+     * from sys_journal_field (global; this scope already holds a read
+     * CrossScopePrivilege on it) ONLY after the incident itself proved
+     * readable, and each journal (work_notes / comments) only when the
+     * user can read that journal field on the incident. sys_journal_field
+     * is queried with a plain GlideRecord because its own ACLs are not
+     * designed for direct end-user queries; the parent-record checks
+     * above are the authorisation. This is more reliable than splitting
+     * getJournalEntry(-1) text, which has no stable delimiter and loses
+     * the author/time structure.
+     */
+    data.found = false;
+    data.message = '';
+    data.record = null;
+    data.headSections = [];
+    data.sections = [];
+    data.canWrite = false;
+    data.form = null;
+    data.choices = { condition_level: [], severity: [] };
+    data.regionOptions = [];
+    data.distOptions = [];
+    data.dateHint = '';
+    data.saveResult = null;
+    /* Executive Flash (NAS inbound API) only: the newest
+     * '[FLASH TABLES]' work_notes entry, parsed. [] for NETS/General. */
+    data.tables = [];
+
+    var TABLE = 'incident';
+    /* Executive Flashes are owned by NAS (FlashInboundApi); see save(). */
+    var EXECUTIVE_DISPLAY = 'Bell Flash - Executive';
+    var JOURNAL_LIMIT = 200;
+    var OPTION_LIMIT = 100;
+    var STATUS_CLASS = {
+        'LOSS OF SERVICE': 'flash-status-loss',
+        'SERVICE RESTORED': 'flash-status-restored',
+        'EMERGENCY RELEASE': 'flash-status-emergency',
+        'SERVICE DEGRADATION': 'flash-status-degradation',
+        'THREATENING CONDITION': 'flash-status-threatening',
+        'THREATENING CONDITION WITH UNPROTECTED FACILITIES': 'flash-status-threatening',
+        'PENDING': 'flash-status-pending',
+        'CLOSED': 'flash-status-closed'
+    };
+
+    /* The ONLY answer keys the portal may send. Everything else in
+     * input.answers is dropped before it reaches the merge, so the
+     * NETS-derived / read-only variables (flash_nets_reference,
+     * flash_tm_reference, flash_technology, flash_region_affected,
+     * flash_ticket_number) can never be written from this page. */
+    var EDITABLE_KEYS = [
+        'flash_condition_level', 'flash_severity', 'flash_regions',
+        'flash_description', 'flash_notification_start', 'flash_etr',
+        'flash_service_impact', 'flash_voice_impact', 'flash_internet_impact',
+        'flash_circuits_impact', 'flash_res_ftth', 'flash_res_fttn',
+        'flash_res_dsl', 'flash_res_total', 'flash_root_cause',
+        'flash_status_update', 'flash_comments'
+    ];
+
+    var flash = new FlashPayload();
+    var isSave = !!(input && input.action === 'save');
+
+    var sysId = txt(isSave ? input.sys_id : $sp.getParameter('sys_id'));
+    var table = isSave ? '' : txt($sp.getParameter('table'));
+
+    if (table && table !== TABLE) {
+        data.message = gs.getMessage('This page only shows Bell Flash notifications.');
+        return;
+    }
+    if (!/^[0-9a-f]{32}$/.test(sysId)) {
+        data.message = gs.getMessage('No Bell Flash notification was selected.');
+        return;
+    }
+
+    /* Save vs Send (header buttons): 'send' writes AND sends the
+     * "NNOC Flash Notification - Updated" email (even with no field
+     * changes); anything else -- the Save button, Enter in a field --
+     * is 'save', which writes WITHOUT the email (payload
+     * last_save_mode, see FlashPayload.blank and the notification's
+     * advanced condition). */
+    var saveMode = isSave && input.mode === 'send' ? 'send' : 'save';
+
+    if (isSave)
+        data.saveResult = save(sysId, input.answers);
+
+    load(sysId);
+
+    /* ── save ───────────────────────────────────────────────────── */
+    function save(id, rawAnswers) {
+        var fail = { success: false, action: 'none', changed: [], errors: [], message: '' };
+
+        /* Client-sent sys_id is only ever used to LOAD through
+         * GlideRecordSecure: no read access -> not found. */
+        var inc = new GlideRecordSecure(TABLE);
+        if (!inc.get(id) || !flash.isFlash(inc)) {
+            fail.message = gs.getMessage('This Bell Flash notification was not found, or you do not have access to it.');
+            return fail;
+        }
+        if (!inc.canWrite()) {
+            fail.message = gs.getMessage('You do not have permission to update {0}.', inc.getValue('number'));
+            return fail;
+        }
+        /* Executive Flashes are created and updated by NAS through the
+         * inbound API. They are read-only here: the portal form has no
+         * checkbox for their API-only SAO / SAL list (so its client
+         * validation could not be satisfied without ADDING another
+         * audience), and a portal edit would be silently overwritten
+         * by the next NAS update anyway. */
+        if (txt(inc.getValue('correlation_display')) === EXECUTIVE_DISPLAY) {
+            fail.message = gs.getMessage('{0} is an Executive Flash managed by NAS and cannot be edited here.', inc.getValue('number'));
+            return fail;
+        }
+
+        var answers = whitelist(rawAnswers);
+
+        /* Regions must be among the options the producer's list
+         * collector offers (same table + reference qualifier). */
+        if (answers.hasOwnProperty('flash_regions')) {
+            var allowed = {};
+            var opts = regionOptions();
+            for (var o = 0; o < opts.length; o++)
+                allowed[opts[o].sys_id] = true;
+            var picked = flash.toArray(answers.flash_regions);
+            for (var p = 0; p < picked.length; p++) {
+                if (!allowed[picked[p]]) {
+                    fail.message = gs.getMessage('One of the selected regions is not available.');
+                    fail.errors.push(fail.message);
+                    return fail;
+                }
+            }
+        }
+
+        var isNets = txt(inc.getValue('correlation_display')) === flash.correlationDisplay(flash.TYPE_NETS);
+        try {
+            return new NetsTicketSync().applyFormToRecord(inc, answers, {
+                allowClear: true,
+                keepFlashType: true,
+                requireMandatory: true,
+                skipIfUnchanged: true, // ignored for 'send' by applyFormToRecord
+                saveMode: saveMode,
+                ticket: isNets ? txt(inc.getValue('correlation_id')) : ''
+            });
+        } catch (e) {
+            gs.error('[BellFlashRecordDetail] save of ' + id + ' failed: ' + e);
+            fail.message = gs.getMessage('The save failed on the server. Nothing was changed.');
+            return fail;
+        }
+    }
+
+    function whitelist(raw) {
+        var out = {};
+        if (!raw || typeof raw !== 'object')
+            return out;
+        var k;
+        for (k = 0; k < EDITABLE_KEYS.length; k++) {
+            if (raw.hasOwnProperty(EDITABLE_KEYS[k]))
+                out[EDITABLE_KEYS[k]] = scalar(raw[EDITABLE_KEYS[k]]);
+        }
+        for (var variable in flash.DIST_LIST_CHECKBOXES) {
+            if (flash.DIST_LIST_CHECKBOXES.hasOwnProperty(variable) && raw.hasOwnProperty(variable))
+                out[variable] = scalar(raw[variable]) === 'true' ? 'true' : 'false';
+        }
+        return out;
+    }
+
+    function scalar(value) {
+        if (value === null || value === undefined)
+            return '';
+        if (typeof value === 'object')
+            return '';
+        return String(value);
+    }
+
+    /* ── load ───────────────────────────────────────────────────── */
+    function load(id) {
+        var inc = new GlideRecordSecure(TABLE);
+        if (!inc.get(id)) {
+            data.message = gs.getMessage('This Bell Flash notification was not found, or you do not have access to it.');
+            return;
+        }
+
+        var p = flash.get(inc);
+        var impacts = p.impacts || {};
+        var residential = p.residential || {};
+        var isNets = txt(inc.getValue('correlation_display')) === flash.correlationDisplay(flash.TYPE_NETS);
+        var status = txt(p.condition_level);
+        var regionsText = Array.isArray(p.regions) ? p.regions.join(', ') : txt(p.regions);
+
+        var isExecutive = txt(inc.getValue('correlation_display')) === EXECUTIVE_DISPLAY;
+
+        data.found = true;
+        data.canWrite = flash.isFlash(inc) && inc.canWrite() && !isExecutive;
+        data.record = {
+            sys_id: id,
+            number: txt(inc.getValue('number')),
+            short_description: txt(inc.getValue('short_description')),
+            status: status,
+            status_class: STATUS_CLASS[status.toUpperCase()] || '',
+            type_label: isNets ? 'NETS' : (isExecutive ? 'Executive' : 'General')
+        };
+
+        /* ── read-only: Executive outage details (NAS) ──────────── */
+        if (isExecutive) {
+            addSection(data.headSections, 'outage', gs.getMessage('Outage Details'), [
+                field(gs.getMessage('Technology'), p.nets_category),
+                field(gs.getMessage('Service type'), impacts.service),
+                field(gs.getMessage('Site'), p.region_affected),
+                field(gs.getMessage('Impacted customers'), p.impacted_customers),
+                field(gs.getMessage('NAS severity'), p.api_severity),
+                field(gs.getMessage('End (EST)'), inc.getDisplayValue('work_end'))
+            ]);
+        }
+
+        /* ── read-only: ticket information ──────────────────────── */
+        if (isNets) {
+            addSection(data.headSections, 'ticket', gs.getMessage('Ticket Information'), [
+                field(gs.getMessage('NETS ticket'), inc.getValue('correlation_id')),
+                field(gs.getMessage('NETS reference'), p.nets_reference),
+                field(gs.getMessage('Technology'), p.nets_category),
+                field(gs.getMessage('System'), p.technology),
+                field(gs.getMessage('Site'), p.region_affected),
+                field(gs.getMessage('TM reference'), p.tm_reference)
+            ]);
+        }
+
+        if (data.canWrite) {
+            buildForm(inc, p, impacts, residential);
+        } else {
+            /* Exactly the previous read-only view. */
+            addSection(data.headSections, 'settings', gs.getMessage('Notification Settings'), [
+                field(gs.getMessage('Condition level'), status),
+                field(gs.getMessage('Severity'), p.severity),
+                field(gs.getMessage('Regions'), regionsText),
+                field(gs.getMessage('Description'), inc.getValue('description'), true),
+                field(gs.getMessage('Start (EST)'), inc.getDisplayValue('work_start')),
+                field(gs.getMessage('ETR (EST)'), inc.getDisplayValue('due_date'))
+            ]);
+
+            addSection(data.headSections, 'impacts', gs.getMessage('Impacts'), [
+                field(gs.getMessage('Service impact'), impacts.service),
+                field(gs.getMessage('Voice impact'), impacts.voice),
+                field(gs.getMessage('Internet impact'), impacts.internet),
+                field(gs.getMessage('Circuits impact'), impacts.circuits),
+                field(gs.getMessage('Residential FTTH'), residential.ftth),
+                field(gs.getMessage('Residential FTTN'), residential.fttn),
+                field(gs.getMessage('Residential DSL'), residential.dsl),
+                field(gs.getMessage('Residential total'), residential.total)
+            ]);
+
+            addSection(data.headSections, 'cause', gs.getMessage('Root Cause'), [
+                field(gs.getMessage('Root cause'), inc.getValue('cause'), true)
+            ]);
+
+            addSection(data.headSections, 'dist', gs.getMessage('Distribution Lists'), [
+                field(gs.getMessage('Distribution lists'), inc.getDisplayValue(flash.LIST_FIELD))
+            ]);
+        }
+
+        /* ── read-only: journals ────────────────────────────────── */
+        var workNotes = canReadField(inc, 'work_notes') ? readJournal(id, 'work_notes') : [];
+        var statusUpdates = [];
+        var netsLog = [];
+        var tablesFound = false;
+        for (var i = 0; i < workNotes.length; i++) {
+            if (flash.isNetsJournalEntry(workNotes[i].text)) {
+                netsLog.push(workNotes[i]);
+            } else if (flash.isSystemJournalEntry(workNotes[i].text)) {
+                /* '[FLASH TABLES]' / '[FLASH API REQUEST]' (Executive
+                 * only) are machine entries, never Status Updates.
+                 * workNotes is newest-first, so the first tables entry
+                 * met is the current set. */
+                if (!tablesFound && flash.isTablesJournalEntry(workNotes[i].text)) {
+                    tablesFound = true;
+                    data.tables = flash.parseTablesEntry(workNotes[i].text);
+                }
+            } else {
+                statusUpdates.push(workNotes[i]);
+            }
+        }
+        addJournalSection('status_updates', gs.getMessage('Status Updates'), statusUpdates);
+        addJournalSection('nets_log', gs.getMessage('NETS Activity Log'), netsLog);
+        addJournalSection('comments', gs.getMessage('Comments'),
+            canReadField(inc, 'comments') ? readJournal(id, 'comments') : []);
+
+        addSection(data.sections, 'nets_details', gs.getMessage('NETS Details'), [
+            field(gs.getMessage('NETS state'), p.nets_state),
+            field(gs.getMessage('Problem type'), p.nets_problem_type),
+            field(gs.getMessage('Assigned group'), p.nets_assigned_group),
+            field(gs.getMessage('Service affecting'), p.nets_service_affecting),
+            field(gs.getMessage('Source'), p.nets_source),
+            field(gs.getMessage('Status board'), p.nets_status_board),
+            field(gs.getMessage('Last NETS update (EST)'), toDisplay(p.nets_last_update))
+        ], true);
+    }
+
+    /* ── editable model (keyed by RP variable name) ─────────────── */
+    function buildForm(inc, p, impacts, residential) {
+        data.choices.condition_level = questionChoices('flash_condition_level');
+        data.choices.severity = questionChoices('flash_severity');
+        data.regionOptions = regionOptions();
+        data.dateHint = txt(new GlideDateTime().getDisplayValue());
+
+        /* Condition level: the payload stores the LABEL; the select
+         * works on the choice VALUE (1000-1007). */
+        var levelValue = '';
+        var label = txt(p.condition_level).toUpperCase();
+        for (var c = 0; c < data.choices.condition_level.length; c++) {
+            if (data.choices.condition_level[c].label.toUpperCase() === label) {
+                levelValue = data.choices.condition_level[c].value;
+                break;
+            }
+        }
+
+        /* Regions: the payload stores NAMES (or raw sys_ids when a
+         * location could not be resolved); tick the matching options. */
+        var stored = {};
+        var storedList = flash.toArray(p.regions);
+        for (var s = 0; s < storedList.length; s++)
+            stored[storedList[s]] = true;
+        var regionTicks = {};
+        for (var r = 0; r < data.regionOptions.length; r++) {
+            var opt = data.regionOptions[r];
+            regionTicks[opt.sys_id] = !!(stored[opt.name] || stored[opt.sys_id]);
+        }
+
+        var dist = flash.distListsToProducer(inc.getValue(flash.LIST_FIELD));
+        data.distOptions = [];
+        for (var variable in flash.DIST_LIST_CHECKBOXES) {
+            if (flash.DIST_LIST_CHECKBOXES.hasOwnProperty(variable))
+                data.distOptions.push({ name: variable, label: flash.DIST_LIST_CHECKBOXES[variable] });
+        }
+
+        data.form = {
+            flash_condition_level: levelValue,
+            flash_severity: txt(p.severity),
+            regions: regionTicks,
+            flash_description: txt(inc.getValue('description')),
+            flash_notification_start: txt(inc.getDisplayValue('work_start')),
+            flash_etr: txt(inc.getDisplayValue('due_date')),
+            flash_service_impact: txt(impacts.service),
+            flash_voice_impact: txt(impacts.voice),
+            flash_internet_impact: txt(impacts.internet),
+            flash_circuits_impact: txt(impacts.circuits),
+            flash_res_ftth: txt(residential.ftth),
+            flash_res_fttn: txt(residential.fttn),
+            flash_res_dsl: txt(residential.dsl),
+            flash_res_total: txt(residential.total),
+            flash_root_cause: txt(inc.getValue('cause')),
+            dist: dist,
+            flash_status_update: '',
+            flash_comments: ''
+        };
+    }
+
+    /* The variable's own question_choice list, as the producer uses. */
+    function questionChoices(variableName) {
+        var out = [];
+        var qc = new GlideRecord('question_choice');
+        qc.addQuery('question.name', variableName);
+        qc.addQuery('inactive', false);
+        qc.orderBy('order');
+        qc.setLimit(OPTION_LIMIT);
+        qc.query();
+        while (qc.next())
+            out.push({ value: txt(qc.getValue('value')), label: txt(qc.getValue('text')) });
+        return out;
+    }
+
+    /* The same cmn_location rows the flash_regions list collector
+     * offers: its list table + reference qualifier, read from the
+     * variable itself so the two can never drift. */
+    function regionOptions() {
+        var out = [];
+        var listTable = 'cmn_location';
+        var qual = '';
+        var v = new GlideRecord('item_option_new');
+        v.addQuery('name', 'flash_regions');
+        v.addQuery('active', true);
+        v.setLimit(1);
+        v.query();
+        if (v.next()) {
+            listTable = txt(v.getValue('list_table')) || listTable;
+            qual = txt(v.getValue('reference_qual'));
+        }
+        if (/^javascript:/i.test(qual))
+            qual = ''; // a script qualifier cannot be evaluated here
+
+        var loc = new GlideRecord(listTable);
+        if (qual)
+            loc.addEncodedQuery(qual);
+        if (qual.indexOf('ORDERBY') < 0)
+            loc.orderBy('name');
+        loc.setLimit(OPTION_LIMIT);
+        loc.query();
+        while (loc.next())
+            out.push({ sys_id: loc.getUniqueValue(), name: txt(loc.getValue('name')) });
+        return out;
+    }
+
+    /* ── helpers ────────────────────────────────────────────────── */
+    function txt(value) {
+        if (value === null || value === undefined)
+            return '';
+        var raw = String(value).trim();
+        return raw === 'null' || raw === 'undefined' ? '' : raw;
+    }
+
+    function field(label, value, multiline) {
+        return { label: label, value: txt(value), multiline: !!multiline };
+    }
+
+    /* Keep only fields with data; drop the section when none remain. */
+    function addSection(target, key, title, fields, small) {
+        var kept = [];
+        for (var f = 0; f < fields.length; f++) {
+            if (fields[f].value)
+                kept.push(fields[f]);
+        }
+        if (!kept.length)
+            return;
+        target.push({ key: key, title: title, fields: kept, entries: [], small: !!small });
+    }
+
+    function addJournalSection(key, title, entries) {
+        if (!entries.length)
+            return;
+        data.sections.push({ key: key, title: title, fields: [], entries: entries, small: false });
+    }
+
+    function canReadField(gr, name) {
+        try {
+            return gr.isValidField(name) && gr[name].canRead();
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function readJournal(elementId, element) {
+        var out = [];
+        var names = {};
+        var jf = new GlideRecord('sys_journal_field');
+        jf.addQuery('element_id', elementId);
+        jf.addQuery('name', TABLE);
+        jf.addQuery('element', element);
+        jf.orderByDesc('sys_created_on');
+        jf.setLimit(JOURNAL_LIMIT);
+        jf.query();
+        while (jf.next()) {
+            var text = txt(jf.getValue('value'));
+            if (!text)
+                continue;
+            var by = txt(jf.getValue('sys_created_by'));
+            out.push({
+                id: jf.getUniqueValue(),
+                created: jf.getDisplayValue('sys_created_on'),
+                author: authorName(by, names),
+                text: text
+            });
+        }
+        return out;
+    }
+
+    function authorName(userName, cache) {
+        if (!userName)
+            return '';
+        if (cache.hasOwnProperty(userName))
+            return cache[userName];
+        var name = userName;
+        var u = new GlideRecord('sys_user');
+        u.addQuery('user_name', userName);
+        u.setLimit(1);
+        u.query();
+        if (u.next())
+            name = txt(u.getValue('name')) || userName;
+        cache[userName] = name;
+        return name;
+    }
+
+    function toDisplay(internal) {
+        var raw = txt(internal);
+        if (!raw)
+            return '';
+        try {
+            var gdt = new GlideDateTime();
+            gdt.setValue(raw);
+            return txt(gdt.getDisplayValue()) || raw;
+        } catch (e) {
+            return raw;
+        }
+    }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-25 08:33:16</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>248edfc0a55d41d18a18fcf93bf4a857</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash Record Detail</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_widget_248edfc0a55d41d18a18fcf93bf4a857</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-25 08:33:16</sys_updated_on>
+        <template><![CDATA[<div class="bell-flash-detail">
+  <div class="alert alert-info" role="status" ng-if="!c.data.found">
+    {{c.data.message}}
+  </div>
+
+  <article ng-if="c.data.found" aria-labelledby="bfrd-title">
+    <!-- STICKY header: number / title / badges on the left, the action
+         buttons top-right inline with the number (wrap on narrow
+         screens), and the validation errors directly underneath so
+         they are seen without scrolling. Buttons only when the user can
+         write (read-only and Executive records: unchanged, no buttons).
+         Enter in a form field submits via ng-submit = Save (no email). -->
+    <header class="bfrd-header">
+      <div class="bfrd-header-bar">
+        <div class="bfrd-header-main">
+          <div class="bfrd-header-top">
+            <h2 id="bfrd-title" class="bfrd-number">{{c.data.record.number}}</h2>
+            <span class="bfrd-badge bfrd-type">{{c.data.record.type_label}}</span>
+            <span class="bfrd-badge bfrd-status" ng-if="c.data.record.status" ng-class="c.data.record.status_class">{{c.data.record.status}}</span>
+          </div>
+          <p class="bfrd-title" ng-if="c.data.record.short_description">{{c.data.record.short_description}}</p>
+        </div>
+
+        <div class="bfrd-actions" role="group" aria-label="Actions for {{c.data.record.number}}"
+             ng-if="c.data.canWrite && c.model">
+          <button type="button" class="btn bfrd-btn-secondary" ng-click="c.reset()" ng-disabled="c.saving || !c.isDirty()">
+            Cancel changes
+          </button>
+          <button type="button" class="btn bfrd-btn-secondary bfrd-btn-save" ng-click="c.save('save')"
+                  ng-disabled="c.saving || !c.isDirty()"
+                  title="Save the changes without sending the update notification">
+            <span ng-if="c.savingMode === 'save'"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Saving…</span>
+            <span ng-if="c.savingMode !== 'save'">Save</span>
+          </button>
+          <button type="button" class="btn btn-primary bfrd-btn-send" ng-click="c.save('send')"
+                  ng-disabled="c.saving"
+                  title="Save any changes and send the update notification to the distribution lists">
+            <span ng-if="c.savingMode === 'send'"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Sending…</span>
+            <span ng-if="c.savingMode !== 'send'">Send</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="alert alert-danger bfrd-header-errors" role="alert" ng-if="c.data.canWrite && c.model && c.errors.length">
+        <ul class="list-unstyled bfrd-error-list">
+          <li ng-repeat="err in c.errors track by $index">{{err}}</li>
+        </ul>
+      </div>
+
+      <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{c.statusMessage}}</p>
+    </header>
+
+    <!-- Read-only: ticket information (NETS) and, when the user cannot
+         write, the populated producer fields exactly as before. -->
+    <section class="bfrd-section" ng-repeat="section in c.data.headSections track by section.key"
+             ng-class="{'bfrd-section-small': section.small}" aria-labelledby="bfrd-sec-{{section.key}}">
+      <h3 class="bfrd-section-title" id="bfrd-sec-{{section.key}}">{{section.title}}</h3>
+      <dl class="bfrd-fields">
+        <div class="bfrd-field" ng-repeat="f in section.fields track by $index" ng-class="{'bfrd-field-wide': f.multiline}">
+          <dt>{{f.label}}</dt>
+          <dd class="bfrd-text">{{f.value}}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Editable: the record-producer fields (only when canWrite). -->
+    <form name="bfrdForm" class="bfrd-form" ng-if="c.data.canWrite && c.model" ng-submit="c.save('save')" novalidate
+          aria-label="Edit {{c.data.record.number}}">
+
+      <section class="bfrd-section" aria-labelledby="bfrd-sec-edit-settings">
+        <h3 class="bfrd-section-title" id="bfrd-sec-edit-settings">Notification Settings</h3>
+        <div class="bfrd-edit-grid">
+          <div class="bfrd-edit-field">
+            <label for="bfrd-condition-level">Condition level <span class="bfrd-req" aria-hidden="true">*</span></label>
+            <select id="bfrd-condition-level" class="form-control" required aria-required="true"
+                    ng-model="c.model.flash_condition_level"
+                    ng-options="o.value as o.label for o in c.data.choices.condition_level">
+              <option value="">-- None --</option>
+            </select>
+          </div>
+
+          <div class="bfrd-edit-field">
+            <label for="bfrd-severity">Severity <span class="bfrd-req" aria-hidden="true">*</span></label>
+            <select id="bfrd-severity" class="form-control" required aria-required="true"
+                    ng-model="c.model.flash_severity"
+                    ng-options="o.value as o.label for o in c.data.choices.severity">
+              <option value="">-- None --</option>
+            </select>
+          </div>
+
+          <fieldset class="bfrd-edit-field bfrd-edit-wide bfrd-fieldset" aria-required="true">
+            <legend>Regions <span class="bfrd-req" aria-hidden="true">*</span></legend>
+            <div class="bfrd-check-grid">
+              <div class="checkbox bfrd-check" ng-repeat="r in c.data.regionOptions track by r.sys_id">
+                <label for="bfrd-region-{{$index}}">
+                  <input type="checkbox" id="bfrd-region-{{$index}}" ng-model="c.model.regions[r.sys_id]" />
+                  {{r.name}}
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="bfrd-edit-field bfrd-edit-wide">
+            <label for="bfrd-description">Description</label>
+            <textarea id="bfrd-description" class="form-control" rows="4" ng-model="c.model.flash_description"></textarea>
+          </div>
+
+          <div class="bfrd-edit-field">
+            <label for="bfrd-start">Notification start (EST) <span class="bfrd-req" aria-hidden="true">*</span></label>
+            <input type="text" id="bfrd-start" class="form-control" required aria-required="true"
+                   aria-describedby="bfrd-date-hint" ng-model="c.model.flash_notification_start" />
+          </div>
+
+          <div class="bfrd-edit-field">
+            <label for="bfrd-etr">ETR (EST)</label>
+            <input type="text" id="bfrd-etr" class="form-control"
+                   aria-describedby="bfrd-date-hint" ng-model="c.model.flash_etr" />
+          </div>
+
+          <p class="bfrd-hint bfrd-edit-wide" id="bfrd-date-hint" ng-if="c.data.dateHint">
+            Date/time format, e.g. {{c.data.dateHint}}
+          </p>
+        </div>
+      </section>
+
+      <section class="bfrd-section" aria-labelledby="bfrd-sec-edit-dist">
+        <h3 class="bfrd-section-title" id="bfrd-sec-edit-dist">Distribution Lists <span class="bfrd-req" aria-hidden="true">*</span></h3>
+        <fieldset class="bfrd-fieldset bfrd-edit-pad" aria-required="true">
+          <legend class="sr-only">Distribution lists (required, select at least one)</legend>
+          <div class="checkbox bfrd-check bfrd-check-all">
+            <label for="bfrd-dist-all">
+              <input type="checkbox" id="bfrd-dist-all" ng-checked="c.allDistTicked()" ng-click="c.toggleAllDist()" />
+              All
+            </label>
+          </div>
+          <div class="bfrd-check-grid">
+            <div class="checkbox bfrd-check" ng-repeat="d in c.data.distOptions track by d.name">
+              <label for="bfrd-{{d.name}}">
+                <input type="checkbox" id="bfrd-{{d.name}}" ng-model="c.model.dist[d.name]" />
+                {{d.label}}
+              </label>
+            </div>
+          </div>
+        </fieldset>
+      </section>
+
+      <section class="bfrd-section" aria-labelledby="bfrd-sec-edit-impacts">
+        <h3 class="bfrd-section-title" id="bfrd-sec-edit-impacts">Impacts</h3>
+        <div class="bfrd-edit-grid">
+          <div class="bfrd-edit-field">
+            <label for="bfrd-service-impact">Service impact</label>
+            <textarea id="bfrd-service-impact" class="form-control" rows="3" ng-model="c.model.flash_service_impact"></textarea>
+          </div>
+          <div class="bfrd-edit-field">
+            <label for="bfrd-voice-impact">Voice impact</label>
+            <textarea id="bfrd-voice-impact" class="form-control" rows="3" ng-model="c.model.flash_voice_impact"></textarea>
+          </div>
+          <div class="bfrd-edit-field">
+            <label for="bfrd-internet-impact">Internet impact</label>
+            <textarea id="bfrd-internet-impact" class="form-control" rows="3" ng-model="c.model.flash_internet_impact"></textarea>
+          </div>
+          <div class="bfrd-edit-field">
+            <label for="bfrd-circuits-impact">Circuits impact</label>
+            <textarea id="bfrd-circuits-impact" class="form-control" rows="3" ng-model="c.model.flash_circuits_impact"></textarea>
+          </div>
+          <div class="bfrd-edit-field">
+            <label for="bfrd-res-ftth">Residential FTTH</label>
+            <input type="text" id="bfrd-res-ftth" class="form-control" ng-model="c.model.flash_res_ftth" />
+          </div>
+          <div class="bfrd-edit-field">
+            <label for="bfrd-res-fttn">Residential FTTN</label>
+            <input type="text" id="bfrd-res-fttn" class="form-control" ng-model="c.model.flash_res_fttn" />
+          </div>
+          <div class="bfrd-edit-field">
+            <label for="bfrd-res-dsl">Residential DSL</label>
+            <input type="text" id="bfrd-res-dsl" class="form-control" ng-model="c.model.flash_res_dsl" />
+          </div>
+          <div class="bfrd-edit-field">
+            <label for="bfrd-res-total">Residential total</label>
+            <input type="text" id="bfrd-res-total" class="form-control" ng-model="c.model.flash_res_total" />
+          </div>
+        </div>
+      </section>
+
+      <section class="bfrd-section" aria-labelledby="bfrd-sec-edit-cause">
+        <h3 class="bfrd-section-title" id="bfrd-sec-edit-cause">Root Cause</h3>
+        <div class="bfrd-edit-grid">
+          <div class="bfrd-edit-field bfrd-edit-wide">
+            <label for="bfrd-root-cause">Root cause</label>
+            <textarea id="bfrd-root-cause" class="form-control" rows="3" ng-model="c.model.flash_root_cause"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="bfrd-section" aria-labelledby="bfrd-sec-edit-status">
+        <h3 class="bfrd-section-title" id="bfrd-sec-edit-status">Status</h3>
+        <div class="bfrd-edit-grid">
+          <div class="bfrd-edit-field bfrd-edit-wide">
+            <label for="bfrd-status-update">New status update</label>
+            <textarea id="bfrd-status-update" class="form-control" rows="3" ng-model="c.model.flash_status_update"></textarea>
+          </div>
+          <div class="bfrd-edit-field bfrd-edit-wide">
+            <label for="bfrd-comments">New comment</label>
+            <textarea id="bfrd-comments" class="form-control" rows="3" ng-model="c.model.flash_comments"></textarea>
+          </div>
+        </div>
+      </section>
+
+    </form>
+
+    <!-- Read-only: Executive Flash outage tables (NAS inbound API),
+         the newest [FLASH TABLES] entry. Never present on NETS/General. -->
+    <section class="bfrd-section" ng-if="c.data.tables && c.data.tables.length" aria-labelledby="bfrd-sec-outage-tables">
+      <h3 class="bfrd-section-title" id="bfrd-sec-outage-tables">Outage Tables</h3>
+      <div class="bfrd-edit-pad" ng-repeat="t in c.data.tables track by $index">
+        <div class="table-responsive">
+          <table class="table table-condensed table-striped">
+            <caption>{{t.title || ('Table ' + ($index + 1))}}</caption>
+            <thead ng-if="t.headers.length">
+              <tr>
+                <th scope="col" ng-repeat="h in t.headers track by $index">{{h}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in t.entries track by $index">
+                <td class="bfrd-text" ng-repeat="cell in row track by $index">{{cell}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Read-only: journal history and NETS details. -->
+    <section class="bfrd-section" ng-repeat="section in c.data.sections track by section.key"
+             ng-class="{'bfrd-section-small': section.small}" aria-labelledby="bfrd-sec-{{section.key}}">
+      <h3 class="bfrd-section-title" id="bfrd-sec-{{section.key}}">{{section.title}}</h3>
+
+      <dl class="bfrd-fields" ng-if="section.fields.length">
+        <div class="bfrd-field" ng-repeat="f in section.fields track by $index" ng-class="{'bfrd-field-wide': f.multiline}">
+          <dt>{{f.label}}</dt>
+          <dd class="bfrd-text">{{f.value}}</dd>
+        </div>
+      </dl>
+
+      <ol class="bfrd-entries" ng-if="section.entries.length">
+        <li class="bfrd-entry" ng-repeat="e in section.entries track by e.id">
+          <div class="bfrd-entry-meta">
+            <span class="bfrd-entry-time">{{e.created}}</span>
+            <span class="bfrd-entry-author" ng-if="e.author">{{e.author}}</span>
+          </div>
+          <div class="bfrd-text">{{e.text}}</div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Cancel changes / Save / Send and the error box MOVED to the
+         sticky header above (no longer duplicated at the bottom). -->
+  </article>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

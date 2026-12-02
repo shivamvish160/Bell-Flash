@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_container">
+  <sp_container action="DELETE" apply_defaults="true">
+    <sys_id>1ff0ccba2de60f900e2b1115792e1666</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sp_container_1ff0ccba2de60f900e2b1115792e1666</sys_update_name>
+    <background_color/>
+    <background_image/>
+    <background_style>default</background_style>
+    <bootstrap_alt>false</bootstrap_alt>
+    <class_name/>
+    <container_class_name/>
+    <name>NNOC Flash - Container 1</name>
+    <order>1</order>
+    <semantic_tag/>
+    <sp_page id="nnoc_flash">f26a3fa62da60f900e2b1115792e1640</sp_page>
+    <subheader>false</subheader>
+    <title/>
+    <width>container</width>
+  </sp_container>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sp_container_1ff0ccba2de60f900e2b1115792e1666</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_container">
+  <sp_container action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>1ff0ccba2de60f900e2b1115792e1666</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sp_container_1ff0ccba2de60f900e2b1115792e1666</sys_update_name>
+    <background_color/>
+    <background_image/>
+    <background_style>default</background_style>
+    <bootstrap_alt>false</bootstrap_alt>
+    <class_name/>
+    <container_class_name/>
+    <name>NNOC Flash - Container 1</name>
+    <order>1</order>
+    <semantic_tag/>
+    <sp_page id="nnoc_flash">f26a3fa62da60f900e2b1115792e1640</sp_page>
+    <subheader>false</subheader>
+    <title/>
+    <width>container</width>
+  </sp_container>
+</record_update>]]></payload>
+        <payload_hash>897183372</payload_hash>
+        <record_name>NNOC Flash - Container 1</record_name>
+        <reverted_from/>
+        <source>eb15e424358b0758df49cd0e087740a7</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-28 08:19:51</sys_created_on>
+        <sys_id>dc256824358b0758df49cd0e08774067</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a047742ce30000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-28 08:19:51</sys_updated_on>
+        <type>Container</type>
+        <update_guid>982568245a8b0758ab49538b427cab67</update_guid>
+        <update_guid_history>982568245a8b0758ab49538b427cab67:0,e21ed46415c707583e370570bd592f00:0,9bf0ccba14e60f906edb6e06b81f3f6a:1910619031</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="Record deleted 2026-09-11 04:12:31">59b9e8cdd5dbcb50df495429bf8bb7fb</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>abhishek.pandey_local</sys_created_by>
+        <sys_created_on>2026-09-11 08:12:32</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sp_container">sp_container</sys_db_object>
+        <sys_id>1e88d4d558a34a08890f76bd4befa810</sys_id>
+        <sys_metadata>1ff0ccba2de60f900e2b1115792e1666</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>NNOC Flash - Container 1</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sp_container_1ff0ccba2de60f900e2b1115792e1666</sys_update_name>
+        <sys_update_version display_value="sp_container_1ff0ccba2de60f900e2b1115792e1666">dc256824358b0758df49cd0e08774067</sys_update_version>
+        <sys_updated_by>abhishek.pandey_local</sys_updated_by>
+        <sys_updated_on>2026-09-11 08:12:32</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

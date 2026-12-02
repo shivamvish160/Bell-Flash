@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="catalog_ui_policy_action">
+    <catalog_ui_policy_action action="INSERT_OR_UPDATE">
+        <catalog_item display_value="Network Security-by-Design">b60a4fd1cabc41f9a48cad59b4e67878</catalog_item>
+        <catalog_variable>IO:ba5b50dfb6d848d49a3f4973159704cf</catalog_variable>
+        <cleared>false</cleared>
+        <disabled>ignore</disabled>
+        <field/>
+        <field_message/>
+        <field_message_type>none</field_message_type>
+        <mandatory>ignore</mandatory>
+        <order>100</order>
+        <sys_class_name>catalog_ui_policy_action</sys_class_name>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 12:54:03</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>ce42317353674e7c847d1d98de81e7dd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>asset_barcodes</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>catalog_ui_policy_action_ce42317353674e7c847d1d98de81e7dd</sys_update_name>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 12:54:03</sys_updated_on>
+        <table/>
+        <ui_policy display_value="NetSec SBD: hide asset barcodes and deployment model for Vendor RFP / Connectivity requests">3e3bdb40a0154d5aa58dd982dc6cc399</ui_policy>
+        <value/>
+        <value_action>ignore</value_action>
+        <variable>asset_barcodes</variable>
+        <variable_set/>
+        <visible>false</visible>
+    </catalog_ui_policy_action>
+</record_update>

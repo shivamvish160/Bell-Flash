@@ -1,0 +1,1197 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_bellc_bell_flash.FlashPreferenceDefaults</api_name>
+        <caller_access>1</caller_access>
+        <client_callable>false</client_callable>
+        <description>Owns Bell Flash user preference storage on the OOB sys_user_preference table: one JSON document per user under the key x_bellc_bell_flash.notification_prefs, written by save() through gs.getUser().savePreference() and read back as per-variable default values for the User Preference record producer (language, region sys_ids and one true/false per category/severity checkbox), backed by a short-TTL per-user cache so a form load costs ~1 read instead of ~400. Falls back to the pre-migration record_type=user row on x_bellc_bell_flash_flash_incident when no document exists yet. Called from javascript: default values, so it is sandboxCallable but never client callable. Also owns CATEGORIES, the authoritative category/slug table the pre-insert serialiser reads back.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>FlashPreferenceDefaults</name>
+        <sandbox_callable>true</sandbox_callable>
+        <script><![CDATA[/**
+ * Bell Flash -- the single owner of USER PREFERENCE STORAGE, plus the
+ * server-evaluated DEFAULT VALUES for the "User Preference" record
+ * producer and the AUTHORITATIVE group/category table that the
+ * pre-insert serialiser reads back.
+ *
+ * ── STORAGE: OOB sys_user_preference, ONE JSON DOCUMENT ───────────
+ * Preferences used to be a row on x_bellc_bell_flash_flash_incident
+ * with record_type=user -- a fake incident that needed a number and
+ * dummy impact/urgency/contact_type/state just to hold seven real
+ * values. They now live on the OOB `sys_user_preference` table as a
+ * SINGLE JSON document under PREF_KEY:
+ *
+ *   {
+ *     "v": 1,
+ *     "language": "French",
+ *     "regions": ["Ontario", "Quebec"],
+ *     "groups": {
+ *       "nnoc":    { "Broadband": ["Sev 1","Sev 2"],
+ *                    "Emergency Release": ["*"] },
+ *       "tmnsnoc": {}, "vso": {}, "edp": {}, "soa": {}
+ *     },
+ *     "updated_on": "2026-10-01 12:00:00",
+ *     "updated_by": "<sys_user sys_id>"
+ *   }
+ *
+ * WHY ONE KEY AND NOT SEVEN. Verified on this instance: DELETE
+ * against sys_user_preference from this scope is REFUSED by the
+ * table's cross-scope access policy. A multi-key layout would
+ * therefore strand stale keys forever whenever a group emptied out.
+ * One document is always overwritten wholesale by savePreference(),
+ * so nothing ever needs deleting. The `value` column is 65,000
+ * chars, which also retires the 4,000-char truncation the old
+ * *_preferences columns imposed.
+ *
+ * WHY savePreference() AND NOT GlideRecord. `gs.getUser()
+ * .savePreference(name, value)` is an upsert keyed on user+name, in
+ * the signed-in user's own session, with no cross-scope write and no
+ * elevation. That single fact deletes the entire former upsert
+ * apparatus: the Run-As-System merge, the "find the oldest row"
+ * query, and the delete-the-duplicate fallback.
+ *
+ * ── THE LEGACY FALLBACK ───────────────────────────────────────────
+ * _load() reads the JSON document first and falls back to the old
+ * record_type=user row when the user has no document yet. That keeps
+ * prefill correct for anyone who has not re-submitted since the
+ * migration, and it is also the safety net for a failed write: the
+ * pre-insert script writes the legacy columns and leaves its row
+ * behind if save() returns false, so a preference is never lost.
+ *
+ * ── WHY DEFAULT VALUES, NOT GlideAjax ─────────────────────────────
+ * The form must open with the saved choices already selected.
+ * Multi-row variable sets could not do that (a variable defaultValue
+ * fills a field *inside* a row, it cannot create rows) and the
+ * client-side alternative needs GlideAjax, which is unusable in this
+ * application. So the form is flattened to one checkbox per
+ * category x severity and each checkbox carries a `javascript:`
+ * default that calls into this class:
+ *
+ *   javascript:new x_bellc_bell_flash.FlashPreferenceDefaults()
+ *       .isChecked('nnoc','Broadband','sev_1')
+ *
+ * which is why the matching ScriptInclude sets `sandboxCallable:
+ * true`. This class does NOT extend AbstractAjaxProcessor and must
+ * never be made clientCallable.
+ *
+ * ⚠ THE PUBLIC READ API IS FROZEN. getLanguage, getRegionNames,
+ * getRegionIds, isChecked, getCategoryToken, getPreferences,
+ * hasSavedPreferences and toJson keep the exact signatures and
+ * return types they had when preferences lived on the scoped table.
+ * ~406 checkbox default values and two item-level defaults call
+ * them. The storage swap is entirely behind _load().
+ *
+ * ── DEFENSIVENESS ─────────────────────────────────────────────────
+ * Every public method is wrapped in try/catch and returns a benign
+ * value ('' or 'false') on failure. A throwing default value would
+ * break rendering of the whole form, which is far worse than a
+ * checkbox that starts unticked.
+ *
+ * ── COST, AND THE SHORT-TTL CACHE ─────────────────────────────────
+ * Each `javascript:` default is a separate sandbox evaluation, so a
+ * fresh instance per checkbox: ~408 instantiations per form load.
+ * The loaded document is held in a short-TTL cache on the
+ * constructor function (`_cache`), keyed by user sys_id, so a form
+ * load costs ~1 read instead of ~408. It is keyed by user so it can
+ * never leak another user's document; it expires after seconds;
+ * save() clears it immediately; forUser() bypasses it so
+ * verification always sees live data; and a miss simply falls
+ * through to a real read.
+ *
+ * ── THE MIRRORED CATEGORY TABLE ───────────────────────────────────
+ * ⚠ CATEGORIES below is ONE HALF OF A MIRRORED PAIR ⚠
+ * The other half is the literal variable list in
+ * `src/fluent/variable-sets-preferences-checkbox.now.ts`. THE TWO
+ * MUST STAY IN SYNC: the slug in a checkbox variable name is the
+ * only link between a ticked box and the category name written to
+ * the JSON document, and the pre-insert serialiser is plain JS that
+ * cannot import the TypeScript file. Add, rename or remove a
+ * category in one place and you MUST make the identical change in
+ * the other. The serialiser gs.warn()s on drift in either direction,
+ * so a mismatch is loud rather than silent data loss.
+ */
+var FlashPreferenceDefaults = Class.create()
+
+/** Lifetime of the cross-evaluation document cache, in milliseconds. */
+FlashPreferenceDefaults.CACHE_TTL_MS = 3000
+
+/** { userId, row, at } for the most recently loaded user, or null. */
+FlashPreferenceDefaults._cache = null
+
+/**
+ * Drop the short-TTL cache. Called by save() so a re-render on the
+ * same node cannot serve the pre-save document.
+ */
+FlashPreferenceDefaults.clearCache = function () {
+    FlashPreferenceDefaults._cache = null
+}
+
+FlashPreferenceDefaults.prototype = {
+    /* ── storage ──────────────────────────────────────────────────── */
+
+    /** The one and only sys_user_preference key. Max 100 chars. */
+    PREF_KEY: 'x_bellc_bell_flash.notification_prefs',
+
+    /** Schema version stamped into the document as `v`. */
+    SCHEMA_VERSION: 1,
+
+    /** OOB preference table. */
+    PREF_TABLE: 'sys_user_preference',
+
+    /** `value` column length -- the ceiling for one document. */
+    MAX_VALUE_LENGTH: 65000,
+
+    /**
+     * Pre-migration storage, still read as a fallback by _loadLegacy()
+     * for users who have not re-submitted yet.
+     */
+    LEGACY_TABLE: 'x_bellc_bell_flash_flash_incident',
+
+    /** Legacy group prefix -> column holding that group's string. */
+    LEGACY_PREFERENCE_FIELDS: {
+        nnoc: 'nnoc_preferences',
+        tmnsnoc: 'tmnsnoc_preferences',
+        vso: 'vso_preferences',
+        edp: 'edp_preferences',
+        soa: 'soa_preferences',
+    },
+
+    /* ── severities ───────────────────────────────────────────────── */
+
+    /**
+     * JSON marker for an all-or-nothing category (NNOC "Emergency
+     * Release"): `["*"]` instead of listing every severity. Expanded
+     * by getPreferences() so isChecked() needs no special case.
+     */
+    ALL_SEVERITIES_TOKEN: '*',
+
+    /**
+     * The LEGACY combined token for the same thing, written by the
+     * retired widget as a single slash-joined value. Only produced by
+     * _loadLegacy() now; isChecked() still recognises it.
+     */
+    EMERGENCY_TOKEN: 'Extreme/Sev 1/Sev 2/Sev 3/Sev 4',
+
+    /** Severity key used by the single Emergency Release checkbox. */
+    ALL_SEVERITIES_KEY: 'all',
+
+    /** Checkbox severity key -> label as stored in the document. */
+    SEVERITY_LABELS: {
+        extreme: 'Extreme',
+        sev_1: 'Sev 1',
+        sev_2: 'Sev 2',
+        sev_3: 'Sev 3',
+        sev_4: 'Sev 4',
+    },
+
+    /** Severity keys in canonical order. */
+    SEVERITY_ORDER: ['extreme', 'sev_1', 'sev_2', 'sev_3', 'sev_4'],
+
+    /** Group prefixes, in form order. */
+    GROUPS: ['nnoc', 'tmnsnoc', 'vso', 'edp', 'soa'],
+
+    /* ── the mirrored category table ──────────────────────────────
+     * ⚠ MUST STAY IN SYNC WITH
+     *   src/fluent/variable-sets-preferences-checkbox.now.ts ⚠
+     *
+     * `name` is the EXACT string stored in the JSON document --
+     * accents, spaced slashes, ampersands and the 'Maintenance - '
+     * prefixes included. `slug` is what appears in the checkbox
+     * variable name and is derived by slug() below. `all: true` marks
+     * the one all-or-nothing category, which has a single `_all`
+     * checkbox instead of five severity checkboxes. Order matches the
+     * form.
+     * ─────────────────────────────────────────────────────────────── */
+    CATEGORIES: {
+        nnoc: [
+            { name: 'Broadband', slug: 'broadband' },
+            { name: 'Broadcast', slug: 'broadcast' },
+            { name: 'Building', slug: 'building' },
+            { name: 'Embargo', slug: 'embargo' },
+            { name: 'Emergency Release', slug: 'emergency_release', all: true },
+            { name: 'Enhanced Services', slug: 'enhanced_services' },
+            { name: 'Fibe TV', slug: 'fibe_tv' },
+            { name: 'FTTH / FTTB', slug: 'ftth_fttb' },
+            { name: 'ICN & Application', slug: 'icn_application' },
+            { name: 'Internet', slug: 'internet' },
+            { name: 'IP', slug: 'ip' },
+            { name: 'NHS', slug: 'nhs' },
+            { name: 'Other', slug: 'other' },
+            { name: 'Switching & Access Cable', slug: 'switching_access_cable' },
+            { name: 'Transport', slug: 'transport' },
+            { name: 'VOIP / COE', slug: 'voip_coe' },
+            { name: 'TOC', slug: 'toc' },
+            { name: 'Cablevision', slug: 'cablevision' },
+            { name: 'IAAS Infrastructure Services', slug: 'iaas_infrastructure_services' },
+            { name: 'In Home Experience', slug: 'in_home_experience' },
+            { name: 'NASM', slug: 'nasm' },
+            { name: 'Q9', slug: 'q9' },
+            { name: 'Bell LET', slug: 'bell_let' },
+            { name: 'Test NNOC', slug: 'test_nnoc' },
+            { name: '911 Voice', slug: '911_voice' },
+            { name: 'Test', slug: 'test' },
+        ],
+        tmnsnoc: [
+            { name: 'NorthernTel', slug: 'northerntel' },
+            { name: 'Télébec', slug: 'telebec' },
+            { name: 'Ontera', slug: 'ontera' },
+            { name: 'Cablevision', slug: 'cablevision' },
+            { name: 'KMTS/DMTS', slug: 'kmts_dmts' },
+            { name: '807 Bell', slug: '807_bell' },
+            { name: 'Test', slug: 'test' },
+        ],
+        vso: [
+            { name: 'Bell IPSM', slug: 'bell_ipsm' },
+            { name: 'Bell ODCC', slug: 'bell_odcc' },
+            { name: 'Bell Voice FTTH & FTTB', slug: 'bell_voice_ftth_fttb' },
+            { name: 'Bell SIPT Service', slug: 'bell_sipt_service' },
+            { name: 'BTC - Bell Total Connect Voice', slug: 'btc_bell_total_connect_voice' },
+            { name: 'BTC - MASS', slug: 'btc_mass' },
+            { name: 'BTC - GOO', slug: 'btc_goo' },
+            {
+                name: 'BETC - Bell Enterprise Total Connect',
+                slug: 'betc_bell_enterprise_total_connect',
+            },
+            { name: 'Bell Hosted IP Voice', slug: 'bell_hosted_ip_voice' },
+            { name: 'Bell Conferencing', slug: 'bell_conferencing' },
+            { name: 'Bell Mobility WSM Sip Term', slug: 'bell_mobility_wsm_sip_term' },
+            { name: 'EAN / VoiceSelect', slug: 'ean_voiceselect' },
+            { name: 'Single Number Reach', slug: 'single_number_reach' },
+            { name: 'Bell MSP-IVR', slug: 'bell_msp_ivr' },
+            { name: 'Stentor / ISN Network', slug: 'stentor_isn_network' },
+            { name: 'NG-911', slug: 'ng_911' },
+            { name: 'E-911', slug: 'e_911' },
+            { name: 'MDR', slug: 'mdr' },
+            { name: 'MOC', slug: 'moc' },
+            { name: 'CCAI Platform', slug: 'ccai_platform' },
+            { name: 'Wholesale SIP Solutions', slug: 'wholesale_sip_solutions' },
+            { name: 'Toll Calling', slug: 'toll_calling' },
+            { name: 'Local Calling', slug: 'local_calling' },
+            { name: 'Megalink PRI', slug: 'megalink_pri' },
+            { name: 'Voice Lines (Copper)', slug: 'voice_lines_copper' },
+            { name: 'Toll Free', slug: 'toll_free' },
+            { name: 'TOPS', slug: 'tops' },
+        ],
+        edp: [
+            { name: 'Data Analytics Platforms', slug: 'data_analytics_platforms' },
+            { name: 'Data Products', slug: 'data_products' },
+            { name: 'Elastic', slug: 'elastic' },
+            { name: 'Infrastructure and Support Tools', slug: 'infrastructure_and_support_tools' },
+            { name: 'Kafka', slug: 'kafka' },
+            { name: 'NSO Services', slug: 'nso_services' },
+            { name: 'ONAP Platforms', slug: 'onap_platforms' },
+            { name: 'Probes', slug: 'probes' },
+            {
+                name: 'Maintenance - Data Analytics Platforms',
+                slug: 'maintenance_data_analytics_platforms',
+            },
+            { name: 'Maintenance - Data Products', slug: 'maintenance_data_products' },
+            { name: 'Maintenance - Elastic', slug: 'maintenance_elastic' },
+            {
+                name: 'Maintenance - Infrastructure and Support Tools',
+                slug: 'maintenance_infrastructure_and_support_tools',
+            },
+            { name: 'Maintenance - Kafka', slug: 'maintenance_kafka' },
+            { name: 'Maintenance - NSO Services', slug: 'maintenance_nso_services' },
+            { name: 'Maintenance - ONAP Platforms', slug: 'maintenance_onap_platforms' },
+            { name: 'Maintenance - Probes', slug: 'maintenance_probes' },
+            { name: 'GCP Services', slug: 'gcp_services' },
+            { name: 'Maintenance - GCP Services', slug: 'maintenance_gcp_services' },
+            { name: 'DaaS', slug: 'daas' },
+            { name: 'AI & GenAI', slug: 'ai_genai' },
+            { name: 'Maintenance - AI & GenAI', slug: 'maintenance_ai_genai' },
+        ],
+        soa: [{ name: 'TBC', slug: 'tbc' }],
+    },
+
+    /** Accent folding table used by slug(). */
+    ACCENT_FOLD: {
+        à: 'a',
+        á: 'a',
+        â: 'a',
+        ä: 'a',
+        ç: 'c',
+        è: 'e',
+        é: 'e',
+        ê: 'e',
+        ë: 'e',
+        ì: 'i',
+        í: 'i',
+        î: 'i',
+        ï: 'i',
+        ñ: 'n',
+        ò: 'o',
+        ó: 'o',
+        ô: 'o',
+        ö: 'o',
+        ù: 'u',
+        ú: 'u',
+        û: 'u',
+        ü: 'u',
+        ý: 'y',
+    },
+
+    initialize: function () {
+        this._row = undefined // undefined = not loaded yet, null = nothing saved
+        this._userId = ''
+        this._parsed = {}
+        this._slugIndex = {}
+    },
+
+    /* ── targeting ───────────────────────────────────────────────── */
+
+    /**
+     * Read another user's saved preferences instead of the signed-in
+     * user's. Used by the migration and by verification scripts; the
+     * form defaults always run as the signed-in user. Bypasses the
+     * short-TTL cache so callers always see live data.
+     * @param {string} userId sys_user sys_id
+     * @return {Object} this, for chaining
+     */
+    forUser: function (userId) {
+        this._userId = String(userId || '')
+        this._row = undefined
+        this._parsed = {}
+        return this
+    },
+
+    /* ── category / slug helpers (mirror of the TS half) ─────────── */
+
+    /**
+     * Category name -> lowercase ASCII slug: fold accents, collapse
+     * every run of non-alphanumerics into one underscore, trim
+     * underscores. MUST produce the same slug as the checkbox
+     * variable names in variable-sets-preferences-checkbox.now.ts.
+     * @param {string} name category name
+     * @return {string} slug ('' on failure)
+     */
+    slug: function (name) {
+        try {
+            var lower = String(name === null || name === undefined ? '' : name).toLowerCase()
+            var folded = ''
+            for (var i = 0; i < lower.length; i++) {
+                var ch = lower.charAt(i)
+                folded += this.ACCENT_FOLD[ch] === undefined ? ch : this.ACCENT_FOLD[ch]
+            }
+            return folded
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_+/, '')
+                .replace(/_+$/, '')
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] slug failed for ' + name + ': ' + e)
+            return ''
+        }
+    },
+
+    /**
+     * All categories of one group, in form order.
+     * @param {string} prefix group prefix
+     * @return {Array} array of {name, slug, all?}
+     */
+    categories: function (prefix) {
+        var key = String(prefix === null || prefix === undefined ? '' : prefix)
+            .trim()
+            .toLowerCase()
+        var list = this.CATEGORIES[key]
+        return list ? list : []
+    },
+
+    /**
+     * Reverse the slug in a checkbox variable name back to the EXACT
+     * stored category name.
+     * @param {string} prefix group prefix
+     * @param {string} slug category slug from the variable name
+     * @return {Object|null} the {name, slug, all?} entry, or null when
+     *         the slug is unknown (= the two lists have drifted)
+     */
+    categoryBySlug: function (prefix, slug) {
+        try {
+            var key = String(prefix === null || prefix === undefined ? '' : prefix)
+                .trim()
+                .toLowerCase()
+            if (!Object.prototype.hasOwnProperty.call(this._slugIndex, key)) {
+                var index = {}
+                var list = this.categories(key)
+                for (var i = 0; i < list.length; i++) {
+                    index[list[i].slug] = list[i]
+                }
+                this._slugIndex[key] = index
+            }
+
+            var wanted = String(slug === null || slug === undefined ? '' : slug)
+            var found = this._slugIndex[key][wanted]
+            return found ? found : null
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] categoryBySlug failed: ' + e)
+            return null
+        }
+    },
+
+    /* ── writing ─────────────────────────────────────────────────── */
+
+    /**
+     * Persist the signed-in user's preferences as the single JSON
+     * document. An upsert on user+name, so a re-submission overwrites
+     * in place -- there is no duplicate to merge or delete.
+     *
+     * CURRENT USER ONLY. savePreference() writes the session user's
+     * preference; it cannot write someone else's. The migration uses
+     * a GlideRecord insert instead (create and update on
+     * sys_user_preference are permitted from this scope -- only
+     * delete is refused).
+     *
+     * Never throws: returns false and logs, so the caller can fall
+     * back to the legacy columns rather than lose the submission.
+     *
+     * @param {Object} prefs {language: string, regions: string[],
+     *        groups: {prefix: {categoryName: severityLabel[]}}}
+     * @return {boolean} true when the document was written
+     */
+    save: function (prefs) {
+        try {
+            var input = prefs || {}
+
+            var groups = {}
+            for (var g = 0; g < this.GROUPS.length; g++) {
+                var prefix = this.GROUPS[g]
+                var incoming = (input.groups && input.groups[prefix]) || {}
+                var cleaned = {}
+
+                for (var category in incoming) {
+                    if (!Object.prototype.hasOwnProperty.call(incoming, category)) continue
+
+                    var severities = incoming[category]
+                    if (!severities || !severities.length) continue // unsubscribed
+
+                    cleaned[String(category)] = severities
+                }
+                groups[prefix] = cleaned
+            }
+
+            var doc = {
+                v: this.SCHEMA_VERSION,
+                language: String(input.language === undefined ? '' : input.language || ''),
+                regions: input.regions && input.regions.length ? input.regions : [],
+                groups: groups,
+                updated_on: new GlideDateTime().getValue(),
+                updated_by: gs.getUserID(),
+            }
+
+            var json = JSON.stringify(doc)
+
+            /* 65,000 chars is ~16x the worst realistic document, so
+             * this is a guard against a runaway bug, not a routine
+             * truncation. Refuse rather than store invalid JSON. */
+            if (json.length > this.MAX_VALUE_LENGTH) {
+                gs.error(
+                    '[FlashPreferenceDefaults] refusing to save: document is ' +
+                        json.length +
+                        ' chars, over the ' +
+                        this.MAX_VALUE_LENGTH +
+                        '-char sys_user_preference.value limit.'
+                )
+                return false
+            }
+
+            gs.getUser().savePreference(this.PREF_KEY, json)
+
+            /* The form may re-render on this node within the TTL. */
+            FlashPreferenceDefaults.clearCache()
+            this._row = undefined
+            this._parsed = {}
+
+            return true
+        } catch (e) {
+            gs.error('[FlashPreferenceDefaults] save failed: ' + e)
+            return false
+        }
+    },
+
+    /* ── loading ─────────────────────────────────────────────────── */
+
+    /**
+     * The target user's preferences, normalised, or null when nothing
+     * is saved anywhere. Cached for the lifetime of this instance,
+     * and -- for the signed-in user -- in the short-TTL
+     * cross-evaluation cache.
+     * @return {Object|null} {source, language, regions, groups}
+     */
+    _saved: function () {
+        if (this._row !== undefined) return this._row
+        this._row = null
+
+        try {
+            var explicit = !!this._userId
+            var userId = this._userId || gs.getUserID()
+            if (!userId) return this._row
+
+            if (!explicit) {
+                var cached = this._fromCache(userId)
+                if (cached !== undefined) {
+                    this._row = cached
+                    return this._row
+                }
+            }
+
+            this._row = this._load(userId)
+
+            if (!explicit) this._toCache(userId, this._row)
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] could not read saved preferences: ' + e)
+            this._row = null
+        }
+
+        return this._row
+    },
+
+    /**
+     * JSON document first, legacy row second.
+     * @param {string} userId sys_user sys_id
+     * @return {Object|null}
+     */
+    _load: function (userId) {
+        var raw = this._readPreferenceValue(userId)
+
+        if (raw) {
+            var doc = this._parseDoc(raw)
+            if (doc) return doc
+
+            gs.warn(
+                '[FlashPreferenceDefaults] preference "' +
+                    this.PREF_KEY +
+                    '" for user ' +
+                    userId +
+                    ' is not a usable document; falling back to the legacy row.'
+            )
+        }
+
+        return this._loadLegacy(userId)
+    },
+
+    /**
+     * Raw preference value for a user.
+     *
+     * The signed-in user goes through gs.getUser().getPreference(),
+     * which is the supported scoped accessor and needs no cross-scope
+     * read. Another user requires a GlideRecord read on the global
+     * table (permitted from this scope; delete is not).
+     *
+     * @param {string} userId sys_user sys_id
+     * @return {string} the stored value, or ''
+     */
+    _readPreferenceValue: function (userId) {
+        try {
+            if (userId === gs.getUserID()) {
+                var own = gs.getUser().getPreference(this.PREF_KEY)
+                return own === null || own === undefined ? '' : String(own)
+            }
+
+            var gr = new GlideRecord(this.PREF_TABLE)
+            gr.addQuery('user', userId)
+            gr.addQuery('name', this.PREF_KEY)
+            gr.orderByDesc('sys_updated_on')
+            gr.setLimit(1)
+            gr.query()
+
+            return gr.next() ? String(gr.getValue('value') || '') : ''
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] could not read ' + this.PREF_KEY + ': ' + e)
+            return ''
+        }
+    },
+
+    /**
+     * Parse and normalise the stored JSON document. Returns null when
+     * the value is not a usable document, which sends _load() to the
+     * legacy fallback rather than silently showing an empty form.
+     * @param {string} raw stored value
+     * @return {Object|null} {source:'preference', language, regions, groups}
+     */
+    _parseDoc: function (raw) {
+        try {
+            var doc = JSON.parse(raw)
+            if (!doc || typeof doc !== 'object' || doc instanceof Array) return null
+
+            var groups = {}
+            for (var g = 0; g < this.GROUPS.length; g++) {
+                var prefix = this.GROUPS[g]
+                var incoming = (doc.groups && doc.groups[prefix]) || {}
+                var normalised = {}
+
+                for (var category in incoming) {
+                    if (!Object.prototype.hasOwnProperty.call(incoming, category)) continue
+                    normalised[String(category)] = this._toLabelArray(incoming[category])
+                }
+                groups[prefix] = normalised
+            }
+
+            return {
+                source: 'preference',
+                version: doc.v === undefined ? 0 : doc.v,
+                language: String(doc.language || ''),
+                regions: this._toStringArray(doc.regions),
+                groups: groups,
+                updated_on: String(doc.updated_on || ''),
+                updated_by: String(doc.updated_by || ''),
+            }
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] could not parse the preference document: ' + e)
+            return null
+        }
+    },
+
+    /**
+     * Pre-migration storage: the oldest record_type=user row. Read
+     * only -- nothing writes here any more except the pre-insert
+     * script's save-failure fallback.
+     * @param {string} userId sys_user sys_id
+     * @return {Object|null}
+     */
+    _loadLegacy: function (userId) {
+        try {
+            var gr = new GlideRecord(this.LEGACY_TABLE)
+            gr.addQuery('record_type', 'user')
+            gr.addQuery('opened_by', userId)
+            gr.orderBy('sys_created_on')
+            gr.setLimit(1)
+            gr.query()
+
+            if (!gr.next()) return null
+
+            var groups = {}
+            for (var g = 0; g < this.GROUPS.length; g++) {
+                var prefix = this.GROUPS[g]
+                groups[prefix] = this._parseLegacyString(
+                    gr.getValue(this.LEGACY_PREFERENCE_FIELDS[prefix]) || ''
+                )
+            }
+
+            return {
+                source: 'legacy',
+                version: 0,
+                language: gr.getValue('language') || '',
+                regions: this._splitCsv(gr.getValue('region') || ''),
+                groups: groups,
+                legacy_sys_id: gr.getUniqueValue(),
+                legacy_number: gr.getValue('number') || '',
+            }
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] legacy fallback read failed: ' + e)
+            return null
+        }
+    },
+
+    /**
+     * Parse one legacy string `Category:Sev1,Sev2;Category2:Sev3`
+     * into {categoryName: severityLabel[]}. The slash-joined
+     * Emergency Release token becomes the full severity list.
+     * @param {string} raw stored legacy string
+     * @return {Object}
+     */
+    _parseLegacyString: function (raw) {
+        var out = {}
+        if (!raw) return out
+
+        var entries = String(raw).split(';')
+        for (var i = 0; i < entries.length; i++) {
+            var entry = String(entries[i]).trim()
+            if (!entry) continue
+
+            var colon = entry.indexOf(':')
+            if (colon < 1) continue
+
+            var name = entry.substring(0, colon).trim()
+            if (!name) continue
+
+            var token = entry.substring(colon + 1).trim()
+
+            /* The legacy all-severities token is slash-joined, not
+             * comma-joined. Treat it as every severity. */
+            out[name] = token.indexOf('/') > -1 ? this._allSeverityLabels() : this._splitCsv(token)
+        }
+        return out
+    },
+
+    /**
+     * Read the short-TTL cache.
+     * @param {string} userId sys_user sys_id
+     * @return {Object|null|undefined} the cached document (object or
+     *         null) on a hit, undefined on a miss
+     */
+    _fromCache: function (userId) {
+        try {
+            var entry = FlashPreferenceDefaults._cache
+            if (!entry || entry.userId !== userId) return undefined
+
+            var age = this._nowMs() - entry.at
+            if (age < 0 || age > FlashPreferenceDefaults.CACHE_TTL_MS) return undefined
+
+            return entry.row
+        } catch (e) {
+            return undefined
+        }
+    },
+
+    /**
+     * Populate the short-TTL cache. A null document is cached too: a
+     * first-time user would otherwise run ~400 reads that all find
+     * nothing.
+     */
+    _toCache: function (userId, row) {
+        try {
+            FlashPreferenceDefaults._cache = {
+                userId: userId,
+                row: row,
+                at: this._nowMs(),
+            }
+        } catch (e) {
+            /* a cache that cannot be written is not an error */
+        }
+    },
+
+    /** Current time in ms. GlideDateTime is the scoped-safe source. */
+    _nowMs: function () {
+        return new GlideDateTime().getNumericValue()
+    },
+
+    /** True when the target user already has saved preferences. */
+    hasSavedPreferences: function () {
+        try {
+            return this._saved() ? 'true' : 'false'
+        } catch (e) {
+            return 'false'
+        }
+    },
+
+    /**
+     * Where the loaded preferences came from. Verification helper.
+     * @return {string} 'preference' | 'legacy' | 'none'
+     */
+    storageSource: function () {
+        try {
+            var row = this._saved()
+            return row ? String(row.source) : 'none'
+        } catch (e) {
+            return 'none'
+        }
+    },
+
+    /* ── simple variable defaults ────────────────────────────────── */
+
+    /**
+     * Default for the `pref_language` select box.
+     * @return {string} 'English' | 'French' | '' when nothing is saved
+     */
+    getLanguage: function () {
+        try {
+            var row = this._saved()
+            return row && row.language ? String(row.language) : ''
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] getLanguage failed: ' + e)
+            return ''
+        }
+    },
+
+    /**
+     * Saved region NAMES.
+     * @return {string} CSV of names ('' when nothing is saved)
+     */
+    getRegionNames: function () {
+        try {
+            var row = this._saved()
+            if (!row || !row.regions.length) return ''
+            return row.regions.join(',')
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] getRegionNames failed: ' + e)
+            return ''
+        }
+    },
+
+    /**
+     * Default for the `pref_regions` list collector. Regions are
+     * stored as NAMES (legacy widget behaviour, carried into the JSON
+     * document) but a list collector default has to be sys_ids, so
+     * resolve them back through cmn_location. Unknown names are
+     * skipped.
+     * @return {string} CSV of cmn_location sys_ids ('' when none)
+     */
+    getRegionIds: function () {
+        try {
+            var row = this._saved()
+            if (!row || !row.regions.length) return ''
+
+            var ids = []
+            var loc = new GlideRecord('cmn_location')
+            loc.addQuery('name', 'IN', row.regions.join(','))
+            loc.query()
+            while (loc.next()) {
+                ids.push(loc.getUniqueValue())
+            }
+            return ids.join(',')
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] getRegionIds failed: ' + e)
+            return ''
+        }
+    },
+
+    /* ── checkbox defaults ───────────────────────────────────────── */
+
+    /**
+     * Default for one category x severity checkbox.
+     *
+     * @param {string} prefix  'nnoc' | 'tmnsnoc' | 'vso' | 'edp' | 'soa'
+     * @param {string} category category NAME as stored
+     * @param {string} sevKey  'extreme' | 'sev_1'..'sev_4' | 'all'
+     * @return {string} 'true' when subscribed, otherwise 'false'
+     */
+    isChecked: function (prefix, category, sevKey) {
+        try {
+            var token = this.getCategoryToken(prefix, category)
+            if (!token) return 'false'
+
+            /* A legacy slash-joined token covers every severity, so
+             * any severity question is a yes. JSON documents never
+             * contain one -- getPreferences() has already expanded
+             * the ["*"] marker into the full label list. */
+            if (token.indexOf('/') > -1) return 'true'
+
+            var key = String(sevKey === null || sevKey === undefined ? '' : sevKey)
+                .trim()
+                .toLowerCase()
+
+            // 'all' means "is this category subscribed at all".
+            if (key === this.ALL_SEVERITIES_KEY) return 'true'
+
+            var wanted = this.SEVERITY_LABELS[key]
+            if (!wanted) return 'false'
+            wanted = wanted.toLowerCase()
+
+            var labels = this._splitCsv(token)
+            for (var i = 0; i < labels.length; i++) {
+                if (labels[i].toLowerCase() === wanted) return 'true'
+            }
+            return 'false'
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] isChecked failed: ' + e)
+            return 'false'
+        }
+    },
+
+    /**
+     * The severity token stored for one category, e.g. 'Sev 1,Sev 2'.
+     * @param {string} prefix group prefix
+     * @param {string} category category NAME
+     * @return {string} '' when the category is not subscribed
+     */
+    getCategoryToken: function (prefix, category) {
+        try {
+            var wanted = String(category === null || category === undefined ? '' : category)
+                .trim()
+                .toLowerCase()
+            if (!wanted) return ''
+
+            var parsed = this.getPreferences(prefix)
+            return Object.prototype.hasOwnProperty.call(parsed, wanted) ? parsed[wanted] : ''
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] getCategoryToken failed: ' + e)
+            return ''
+        }
+    },
+
+    /**
+     * One group's subscriptions as a lookup keyed by lower-cased
+     * category name, with the severities comma-joined. Cached per
+     * instance per group.
+     *
+     * Shape is unchanged from when this parsed the legacy string, so
+     * isChecked() and getCategoryToken() did not have to change.
+     *
+     * @param {string} prefix group prefix
+     * @return {Object} lowercased category name -> 'Sev 1,Sev 2'
+     */
+    getPreferences: function (prefix) {
+        var key = String(prefix === null || prefix === undefined ? '' : prefix)
+            .trim()
+            .toLowerCase()
+
+        if (Object.prototype.hasOwnProperty.call(this._parsed, key)) {
+            return this._parsed[key]
+        }
+
+        var out = {}
+        this._parsed[key] = out
+
+        try {
+            if (!this.LEGACY_PREFERENCE_FIELDS[key]) return out
+
+            var row = this._saved()
+            if (!row) return out
+
+            var group = row.groups[key] || {}
+            for (var category in group) {
+                if (!Object.prototype.hasOwnProperty.call(group, category)) continue
+
+                var labels = group[category]
+                if (!labels || !labels.length) continue
+
+                out[String(category).trim().toLowerCase()] = labels.join(',')
+            }
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] getPreferences failed: ' + e)
+        }
+
+        return out
+    },
+
+    /* ── widget bridge: legacy wire format <-> JSON document ─────
+     * The `Bell Flash User preferences` Service Portal widget is the
+     * UI for these preferences. Its client script speaks the legacy
+     * `Category:Sev1,Sev2;Category2:Sev3` form natively: it parses
+     * that into a per-group selection map keyed by EXACT category
+     * name, and rebuilds it on save.
+     *
+     * ⚠ THAT STRING IS NO LONGER A STORAGE FORMAT. ⚠
+     * Storage is the JSON document on sys_user_preference. The string
+     * survives only as the wire format between the widget's own
+     * client and server halves, and these two methods are the only
+     * place it is produced or consumed. Keeping it means the widget's
+     * 657-line client -- with its 82 category definitions, group
+     * switcher and severity pills -- needs no changes at all.
+     * ───────────────────────────────────────────────────────────── */
+
+    /**
+     * Serialise one group of the saved document into the legacy
+     * string the widget client expects.
+     *
+     * ALL-OR-NOTHING CATEGORIES: a category flagged `all: true` in
+     * CATEGORIES (NNOC "Emergency Release") is emitted as the single
+     * combined EMERGENCY_TOKEN, never as a severity list, because the
+     * client models it as ONE pseudo-severity whose label IS that
+     * token. Emitting five separate labels would leave its pill
+     * unticked on reload.
+     *
+     * Iterates CATEGORIES rather than the stored keys so the output
+     * follows form order and the `all` flag stays authoritative. Any
+     * stored category NOT in CATEGORIES is still emitted, with a
+     * warning: that means the lists have drifted, and round-tripping
+     * the user's choice is better than silently dropping it.
+     *
+     * @param {string} prefix 'nnoc'|'tmnsnoc'|'vso'|'edp'|'soa',
+     *        case-insensitive so the widget's 'NNOC' also works
+     * @return {string} '' when nothing in that group is subscribed
+     */
+    getLegacyString: function (prefix) {
+        try {
+            var key = String(prefix === null || prefix === undefined ? '' : prefix)
+                .trim()
+                .toLowerCase()
+
+            var row = this._saved()
+            if (!row) return ''
+
+            var group = row.groups[key] || {}
+            var parts = []
+            var emitted = {}
+
+            var categories = this.categories(key)
+            for (var c = 0; c < categories.length; c++) {
+                var category = categories[c]
+                var severities = group[category.name]
+                if (!severities || !severities.length) continue
+
+                parts.push(
+                    category.name +
+                        ':' +
+                        (category.all ? this.EMERGENCY_TOKEN : severities.join(','))
+                )
+                emitted[category.name] = true
+            }
+
+            /* Drift guard: a subscription we hold but no longer know. */
+            for (var name in group) {
+                if (!Object.prototype.hasOwnProperty.call(group, name)) continue
+                if (emitted[name]) continue
+                if (!group[name] || !group[name].length) continue
+
+                gs.warn(
+                    '[FlashPreferenceDefaults] stored category "' +
+                        name +
+                        '" is not in CATEGORIES for group "' +
+                        key +
+                        '"; the category lists have drifted. Emitting it anyway so the ' +
+                        "user's saved choice is not lost."
+                )
+                parts.push(name + ':' + group[name].join(','))
+            }
+
+            return parts.join(';')
+        } catch (e) {
+            gs.warn('[FlashPreferenceDefaults] getLegacyString failed: ' + e)
+            return ''
+        }
+    },
+
+    /**
+     * Persist a widget submission expressed in the legacy wire
+     * format: parse each group's string back into the groups
+     * structure and hand it to save(), so the JSON document stays the
+     * single stored representation.
+     *
+     * CURRENT USER ONLY -- see save().
+     *
+     * @param {string} language 'English' | 'French'
+     * @param {string} regionCsv region NAMES, comma separated
+     * @param {Object} stringsByPrefix {nnoc: 'Cat:Sev 1;...', ...};
+     *        keys may be upper or lower case
+     * @return {boolean} true when the document was written
+     */
+    saveFromLegacy: function (language, regionCsv, stringsByPrefix) {
+        try {
+            var incoming = stringsByPrefix || {}
+            var groups = {}
+
+            for (var g = 0; g < this.GROUPS.length; g++) {
+                var prefix = this.GROUPS[g]
+
+                /* The widget client keys these 'NNOC'; this class
+                 * uses 'nnoc'. Accept either. */
+                var raw = incoming[prefix]
+                if (raw === undefined || raw === null) raw = incoming[prefix.toUpperCase()]
+
+                groups[prefix] = this._canonicaliseAllCategories(
+                    prefix,
+                    this._parseLegacyString(raw || '')
+                )
+            }
+
+            return this.save({
+                language: language || '',
+                regions: this._splitCsv(regionCsv),
+                groups: groups,
+            })
+        } catch (e) {
+            gs.error('[FlashPreferenceDefaults] saveFromLegacy failed: ' + e)
+            return false
+        }
+    },
+
+    /**
+     * Collapse any subscribed all-or-nothing category to the ['*']
+     * marker, so the document holds ONE canonical shape for it no
+     * matter how it arrived. _parseLegacyString() expands the legacy
+     * slash token to five labels, which is correct for reading but
+     * would otherwise store the same meaning two different ways.
+     *
+     * @param {string} prefix group prefix
+     * @param {Object} group {categoryName: severityLabel[]}
+     * @return {Object} the same object, mutated
+     */
+    _canonicaliseAllCategories: function (prefix, group) {
+        var categories = this.categories(prefix)
+
+        for (var c = 0; c < categories.length; c++) {
+            var category = categories[c]
+            if (!category.all) continue
+
+            var severities = group[category.name]
+            if (severities && severities.length) {
+                group[category.name] = [this.ALL_SEVERITIES_TOKEN]
+            }
+        }
+        return group
+    },
+
+    /* ── verification helper ─────────────────────────────────────── */
+
+    /**
+     * Everything that was loaded, as JSON. Only for background-script
+     * verification -- no form wiring depends on it.
+     * @return {string} JSON
+     */
+    toJson: function () {
+        try {
+            var row = this._saved()
+            return JSON.stringify(row === null ? {} : row)
+        } catch (e) {
+            return '{}'
+        }
+    },
+
+    /* ── internals ───────────────────────────────────────────────── */
+
+    /** Every severity label, in canonical order. */
+    _allSeverityLabels: function () {
+        var out = []
+        for (var i = 0; i < this.SEVERITY_ORDER.length; i++) {
+            out.push(this.SEVERITY_LABELS[this.SEVERITY_ORDER[i]])
+        }
+        return out
+    },
+
+    /**
+     * Normalise a stored severity list, expanding the ["*"]
+     * all-severities marker.
+     * @param {*} value array or CSV string
+     * @return {Array} severity labels
+     */
+    _toLabelArray: function (value) {
+        var list = this._toStringArray(value)
+
+        for (var i = 0; i < list.length; i++) {
+            if (list[i] === this.ALL_SEVERITIES_TOKEN) return this._allSeverityLabels()
+        }
+        return list
+    },
+
+    /**
+     * Coerce a stored value to an array of trimmed, non-empty
+     * strings. Accepts an array or a CSV string so a hand-edited
+     * document still loads.
+     * @param {*} value
+     * @return {Array}
+     */
+    _toStringArray: function (value) {
+        if (value === null || value === undefined) return []
+        if (!(value instanceof Array)) return this._splitCsv(String(value))
+
+        var out = []
+        for (var i = 0; i < value.length; i++) {
+            var item = String(value[i] === null || value[i] === undefined ? '' : value[i]).trim()
+            if (item) out.push(item)
+        }
+        return out
+    },
+
+    /** Split a CSV string into trimmed, non-empty parts. */
+    _splitCsv: function (value) {
+        var out = []
+        if (value === null || value === undefined) return out
+
+        var raw = String(value).split(',')
+        for (var i = 0; i < raw.length; i++) {
+            var item = String(raw[i]).trim()
+            if (item) out.push(item)
+        }
+        return out
+    },
+
+    type: 'FlashPreferenceDefaults',
+}
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-16 12:46:09</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>38889d54f77d4113ba640a5920f6e65a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>FlashPreferenceDefaults</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_script_include_38889d54f77d4113ba640a5920f6e65a</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-16 12:46:09</sys_updated_on>
+    </sys_script_include>
+</record_update>

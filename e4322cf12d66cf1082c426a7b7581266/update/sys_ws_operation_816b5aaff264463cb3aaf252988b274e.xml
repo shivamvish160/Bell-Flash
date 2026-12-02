@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_operation">
+    <sys_ws_operation action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <consumes>application/json</consumes>
+        <consumes_customized>false</consumes_customized>
+        <default_operation_uri/>
+        <enforce_acl>f59e980ff1f94a89b5198cc0b42ecffe</enforce_acl>
+        <http_method>PUT</http_method>
+        <name>Update or clear Executive Flash</name>
+        <operation_script><![CDATA[
+(function process(/*RESTAPIRequest*/ request, /*RESTAPIResponse*/ response) {
+    new FlashInboundApi().handle(request, response, 'PUT')
+})(request, response)
+]]></operation_script>
+        <operation_uri>/api/x_bellc_bell_flash/flash/{flash_id}</operation_uri>
+        <produces>application/json</produces>
+        <produces_customized>false</produces_customized>
+        <relative_path>/{flash_id}</relative_path>
+        <request_example>{"flashType":"Executive","conditionLevel":"SERVICE RESTORED","endTime":"2026-11-18 09:02:10","rootCause":"TBD","comment":"Service restored"}</request_example>
+        <requires_acl_authorization>true</requires_acl_authorization>
+        <requires_authentication>true</requires_authentication>
+        <requires_snc_internal_role>true</requires_snc_internal_role>
+        <short_description>Updates or clears the Executive Flash notification identified by flash_id (the s</short_description>
+        <support_trailing_slash>false</support_trailing_slash>
+        <sys_class_name>sys_ws_operation</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-26 15:06:36</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>816b5aaff264463cb3aaf252988b274e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Update or clear Executive Flash</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_ws_operation_816b5aaff264463cb3aaf252988b274e</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-26 15:06:36</sys_updated_on>
+        <web_service_definition display_value="Bell Flash Inbound API">cf1f1c8963264b8193a6a7ab00745305</web_service_definition>
+        <web_service_version/>
+    </sys_ws_operation>
+</record_update>

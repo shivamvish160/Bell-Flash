@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role">
+    <sys_security_acl_role action="INSERT_OR_UPDATE">
+        <sys_class_name>sys_security_acl_role</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-26 15:06:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>e2318f47cfd144c881f8ae335ae90029</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash Inbound API.x_bellc_bell_flash.flash_api</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_security_acl display_value="Bell Flash Inbound API">f59e980ff1f94a89b5198cc0b42ecffe</sys_security_acl>
+        <sys_update_name>sys_security_acl_role_e2318f47cfd144c881f8ae335ae90029</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-26 15:06:29</sys_updated_on>
+        <sys_user_role display_value="x_bellc_bell_flash.flash_api" name="x_bellc_bell_flash.flash_api">4f7d444b9879418b94cc86389e95905f</sys_user_role>
+    </sys_security_acl_role>
+</record_update>

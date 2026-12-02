@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="one_api_feature_provider">
+  <one_api_feature_provider action="DELETE" apply_defaults="true">
+    <sys_id>23f6b83d2da2035082c426a7b758121c</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>one_api_feature_provider_23f6b83d2da2035082c426a7b758121c</sys_update_name>
+    <active>true</active>
+    <feature>6ff6b83d2da2035082c426a7b758121a</feature>
+    <feature_service>5233278353111110c271ddeeff7b129b</feature_service>
+    <feature_service_factory>(function() { return new global.OneExtendGenericProvider(); })()</feature_service_factory>
+    <name>Multi-context Synthesized QnA provider</name>
+    <short_description>Auto Generated</short_description>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+    <type>FDIH Subflow</type>
+    <type_document>a55c1c6f530221106b38ddeeff7b12b1</type_document>
+  </one_api_feature_provider>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>one_api_feature_provider_23f6b83d2da2035082c426a7b758121c</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="one_api_feature_provider">
+  <one_api_feature_provider action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>23f6b83d2da2035082c426a7b758121c</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>one_api_feature_provider_23f6b83d2da2035082c426a7b758121c</sys_update_name>
+    <active>true</active>
+    <feature>6ff6b83d2da2035082c426a7b758121a</feature>
+    <feature_service>5233278353111110c271ddeeff7b129b</feature_service>
+    <feature_service_factory>(function() { return new global.OneExtendGenericProvider(); })()</feature_service_factory>
+    <name>Multi-context Synthesized QnA provider</name>
+    <short_description>Auto Generated</short_description>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+    <type>FDIH Subflow</type>
+    <type_document>a55c1c6f530221106b38ddeeff7b12b1</type_document>
+  </one_api_feature_provider>
+</record_update>]]></payload>
+        <payload_hash>1571241615</payload_hash>
+        <record_name>Multi-context Synthesized QnA provider</record_name>
+        <reverted_from/>
+        <source>eef925f98cdfc710ae0ba682b265002e</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-13 20:48:52</sys_created_on>
+        <sys_id>500a69f98cdfc710ae0ba682b265002e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a09c87ace50000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-13 20:48:52</sys_updated_on>
+        <type>One API Feature Provider</type>
+        <update_guid>1c0a69f9eddfc7109b386fb73987642d</update_guid>
+        <update_guid_history>1c0a69f9eddfc7109b386fb73987642d:0,14252824148b0758c66101db43bd06dc:0,521e54640dc7075878bc48445a3a5eb0:0,e68d70b917e6c3905987e075f7f22878:999584185</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:24:09</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="one_api_feature_provider">one_api_feature_provider</sys_db_object>
+        <sys_id>1e7f092c3abb426e8bd16df490eaa8e4</sys_id>
+        <sys_metadata>23f6b83d2da2035082c426a7b758121c</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Multi-context Synthesized QnA provider</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>one_api_feature_provider_23f6b83d2da2035082c426a7b758121c</sys_update_name>
+        <sys_update_version display_value="one_api_feature_provider_23f6b83d2da2035082c426a7b758121c">500a69f98cdfc710ae0ba682b265002e</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:24:09</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

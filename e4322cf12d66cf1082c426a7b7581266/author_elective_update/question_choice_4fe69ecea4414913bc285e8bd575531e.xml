@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+  <question_choice action="DELETE" apply_defaults="true">
+    <sys_id>4fe69ecea4414913bc285e8bd575531e</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>question_choice_4fe69ecea4414913bc285e8bd575531e</sys_update_name>
+    <inactive>false</inactive>
+    <order>5</order>
+    <question cat_item="b60a4fd1cabc41f9a48cad59b4e67878" name="request_type" variable_set="NULL">b657c4894ec84dedb30886cbebafd060</question>
+    <text>Connectivity Request</text>
+    <value>[REQUEST_TYPE.connectivity]</value>
+  </question_choice>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>question_choice_4fe69ecea4414913bc285e8bd575531e</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+  <question_choice action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>4fe69ecea4414913bc285e8bd575531e</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>question_choice_4fe69ecea4414913bc285e8bd575531e</sys_update_name>
+    <inactive>false</inactive>
+    <order>5</order>
+    <question cat_item="b60a4fd1cabc41f9a48cad59b4e67878" name="request_type" variable_set="NULL">b657c4894ec84dedb30886cbebafd060</question>
+    <text>Connectivity Request</text>
+    <value>[REQUEST_TYPE.connectivity]</value>
+  </question_choice>
+</record_update>]]></payload>
+        <payload_hash>1116760674</payload_hash>
+        <record_name>Connectivity Request</record_name>
+        <reverted_from/>
+        <source>8997fd70ed505f9012ca0d4d1d0d45bc</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 12:18:21</sys_created_on>
+        <sys_id>20e73d74ed505f9012ca0d4d1d0d4559</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a18cbf2dbe0000001</sys_recorded_at>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 12:18:21</sys_updated_on>
+        <type>Question Choice</type>
+        <update_guid>ece73d746a505f90ecc72744eece3a58</update_guid>
+        <update_guid_history>ece73d746a505f90ecc72744eece3a58:1116760674</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10641</sys_created_by>
+        <sys_created_on>2026-10-30 12:48:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="question_choice">question_choice</sys_db_object>
+        <sys_id>0045aaf0cd1040338004dba1f3bfe291</sys_id>
+        <sys_metadata>4fe69ecea4414913bc285e8bd575531e</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Connectivity Request</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>question_choice_4fe69ecea4414913bc285e8bd575531e</sys_update_name>
+        <sys_update_version display_value="question_choice_4fe69ecea4414913bc285e8bd575531e">20e73d74ed505f9012ca0d4d1d0d4559</sys_update_version>
+        <sys_updated_by>GI10641</sys_updated_by>
+        <sys_updated_on>2026-10-30 12:48:35</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

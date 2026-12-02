@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_instance">
+  <sp_instance action="DELETE" apply_defaults="true">
+    <sys_id>d84104ba2de60f900e2b1115792e1692</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sp_instance_d84104ba2de60f900e2b1115792e1692</sys_update_name>
+    <active>true</active>
+    <advanced_placeholder_dimensions>false</advanced_placeholder_dimensions>
+    <async_load>false</async_load>
+    <async_load_device_type>desktop,tablet,mobile</async_load_device_type>
+    <async_load_trigger>viewport</async_load_trigger>
+    <class_name/>
+    <color>default</color>
+    <css/>
+    <glyph>empty</glyph>
+    <id/>
+    <order>1</order>
+    <placeholder_dimensions>{"mobile":{"height":"250px","width":"100%"},"desktop":{"height":"250px","width":"100%"},"tablet":{"height":"250px","width":"100%"}}</placeholder_dimensions>
+    <placeholder_dimensions_script>function evaluateConfig(options) { return {	"mobile": {		"height": "250px",		"width": "100%"	},	"desktop": {		"height": "250px",		"width": "100%"	},	"tablet": {		"height": "250px",		"width": "100%"	}}; }</placeholder_dimensions_script>
+    <placeholder_template>&lt;!-- 
+	AngularJS template with configurable options.
+	Use the `options` object to control dynamic behavior.
+	Example: Display an element when max row count is 10:
+	&lt;div ng-if="options.maxRowCount === 10"&gt;&lt;/div&gt;
+	The `skeleton-container` class is used for loading placeholders.
+--&gt;
+	&lt;div class="skeleton-container"&gt;
+	&lt;!-- Header Skeleton --&gt;
+	&lt;div class="skeleton-box skeleton-header"&gt;&lt;/div&gt;
+	&lt;!-- Body Skeleton --&gt;
+	&lt;div class="skeleton-box skeleton-line"&gt;&lt;/div&gt;
+	&lt;div class="skeleton-box skeleton-line small"&gt;&lt;/div&gt;
+	&lt;div class="skeleton-box skeleton-line medium"&gt;&lt;/div&gt;
+&lt;/div&gt;</placeholder_template>
+    <preserve_placeholder_size>false</preserve_placeholder_size>
+    <roles/>
+    <short_description/>
+    <size>md</size>
+    <sp_column>8c2144fa2de60f900e2b1115792e1686</sp_column>
+    <sp_widget>ea7194be2d224f900e2b1115792e167a</sp_widget>
+    <title/>
+    <url/>
+    <widget_parameters/>
+  </sp_instance>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>sp_instance_d84104ba2de60f900e2b1115792e1692</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_instance">
+  <sp_instance action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>d84104ba2de60f900e2b1115792e1692</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>sp_instance_d84104ba2de60f900e2b1115792e1692</sys_update_name>
+    <active>true</active>
+    <advanced_placeholder_dimensions>false</advanced_placeholder_dimensions>
+    <async_load>false</async_load>
+    <async_load_device_type>desktop,tablet,mobile</async_load_device_type>
+    <async_load_trigger>viewport</async_load_trigger>
+    <class_name/>
+    <color>default</color>
+    <css/>
+    <glyph>empty</glyph>
+    <id/>
+    <order>1</order>
+    <placeholder_dimensions>{"mobile":{"height":"250px","width":"100%"},"desktop":{"height":"250px","width":"100%"},"tablet":{"height":"250px","width":"100%"}}</placeholder_dimensions>
+    <placeholder_dimensions_script>function evaluateConfig(options) { return {	"mobile": {		"height": "250px",		"width": "100%"	},	"desktop": {		"height": "250px",		"width": "100%"	},	"tablet": {		"height": "250px",		"width": "100%"	}}; }</placeholder_dimensions_script>
+    <placeholder_template>&lt;!-- 
+	AngularJS template with configurable options.
+	Use the `options` object to control dynamic behavior.
+	Example: Display an element when max row count is 10:
+	&lt;div ng-if="options.maxRowCount === 10"&gt;&lt;/div&gt;
+	The `skeleton-container` class is used for loading placeholders.
+--&gt;
+	&lt;div class="skeleton-container"&gt;
+	&lt;!-- Header Skeleton --&gt;
+	&lt;div class="skeleton-box skeleton-header"&gt;&lt;/div&gt;
+	&lt;!-- Body Skeleton --&gt;
+	&lt;div class="skeleton-box skeleton-line"&gt;&lt;/div&gt;
+	&lt;div class="skeleton-box skeleton-line small"&gt;&lt;/div&gt;
+	&lt;div class="skeleton-box skeleton-line medium"&gt;&lt;/div&gt;
+&lt;/div&gt;</placeholder_template>
+    <preserve_placeholder_size>false</preserve_placeholder_size>
+    <roles/>
+    <short_description/>
+    <size>md</size>
+    <sp_column>8c2144fa2de60f900e2b1115792e1686</sp_column>
+    <sp_widget>ea7194be2d224f900e2b1115792e167a</sp_widget>
+    <title/>
+    <url/>
+    <widget_parameters/>
+  </sp_instance>
+</record_update>]]></payload>
+        <payload_hash>-1782940338</payload_hash>
+        <record_name/>
+        <reverted_from/>
+        <source>eb15e424358b0758df49cd0e087740a7</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-08-28 08:19:55</sys_created_on>
+        <sys_id>e925e824358b0758df49cd0e0877401d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a047743de00000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-08-28 08:19:55</sys_updated_on>
+        <type>Instance</type>
+        <update_guid>a525e824e48b0758cd42041378e5ea1d</update_guid>
+        <update_guid_history>a525e824e48b0758cd42041378e5ea1d:0,cc2ed864a3c70758754e15cf79a02bac:0,26d11cb2a5624f906ff302813402f6d2:969259207,76a19c32e2624f90b9c60050303d7913:0,144104baf2e60f9093f6c7d4f2654597:1463921491</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="Record deleted 2026-09-11 04:12:31">6db96ccdd5dbcb50df495429bf8bb780</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>abhishek.pandey_local</sys_created_by>
+        <sys_created_on>2026-09-11 08:12:31</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="sp_instance">sp_instance</sys_db_object>
+        <sys_id>0a9c221bc96f46fc841ae780c740bf10</sys_id>
+        <sys_metadata>d84104ba2de60f900e2b1115792e1692</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>sp_instance_d84104ba2de60f900e2b1115792e1692</sys_update_name>
+        <sys_update_version display_value="sp_instance_d84104ba2de60f900e2b1115792e1692">e925e824358b0758df49cd0e0877401d</sys_update_version>
+        <sys_updated_by>abhishek.pandey_local</sys_updated_by>
+        <sys_updated_on>2026-09-11 08:12:31</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

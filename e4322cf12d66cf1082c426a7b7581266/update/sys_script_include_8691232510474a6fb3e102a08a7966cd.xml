@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_bellc_bell_flash.FlashPromotion</api_name>
+        <caller_access>1</caller_access>
+        <client_callable>false</client_callable>
+        <description>Enriches a submitted Bell Flash incident in place as System User: group_list from the distribution lists, the business_impact JSON payload, work_notes, comments, cause and the impact/urgency pair, then fires the nnoc.flash.sent event. Idempotent on the business_impact payload. All payload access goes through FlashPayload. No incident schema changes.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>FlashPromotion</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var FlashPromotion = Class.create()
+
+FlashPromotion.prototype = {
+    initialize: function () {
+        this.flash = new FlashPayload()
+    },
+
+    /* ──────────────────────────────────────────────────────────────
+     * IN-PLACE ENRICHMENT of a submitted Bell Flash incident.
+     *
+     * ⚠️ NO LONGER THE AUTHORITATIVE DATA PATH -- SAFETY NET ONLY. ⚠️
+     *
+     * ── WHO WRITES THE FLASH DATA NOW ────────────────────────────
+     * Both record-producer PRE-INSERT scripts
+     * (flash-general-pre-insert.js / flash-nets-pre-insert.js) now
+     * write the COMPLETE dataset themselves, at create time, in the
+     * submitting user's session: the business_impact payload,
+     * group_list, cause and the work_notes / comments journals.
+     *
+     * They had to take it over because the reads in this class do
+     * not work. `_varValue()` reads `gr.variables.<name>` on the
+     * INSERTED incident and every read returns '' -- the incident
+     * row shows `variables: null, variable_pool: null`. The result
+     * was a structurally complete but entirely BLANK payload
+     * (`regions: []`, `condition_level: ''`, `severity: ''`, every
+     * impact ''), with group_list and cause left null, so the
+     * notification email rendered as a table of dashes. `producer.*`
+     * in the pre-insert script, by contrast, is reliable -- the
+     * generated short_description built from it has always been
+     * correct.
+     *
+     * ── WHY THIS CLASS AND THE TWO FLOWS ARE KEPT ────────────────
+     * enrich() is IDEMPOTENT: it skips any incident that already
+     * carries a business_impact payload. A normal submission now
+     * always arrives with one, so both submission flows simply SKIP
+     * -- which is the desired outcome and is what prevents a second
+     * set of journal entries being appended. What remains is a
+     * genuine safety net: should an incident ever reach `incident`
+     * with the Bell Flash marker but NO payload (a scripted insert,
+     * an import, a replayed transaction), this class still performs
+     * the System-User enrichment it always did.
+     *
+     * The mapping logic is therefore deliberately UNCHANGED. Nothing
+     * here is deleted either: removing a Fluent metadata definition
+     * propagates through src/fluent/generated/keys.ts.
+     *
+     * ── THE EVENT IS NOT THE NOTIFICATION TRIGGER ANY MORE ───────
+     * `_fireSentEvent()` below still queues
+     * x_bellc_bell_flash.nnoc.flash.sent, but NOTHING listens for it.
+     * gs.eventQueue() never persisted a sysevent row from this
+     * scoped app, so the "NNOC Flash Notification" email is now
+     * ENGINE-generated on incident INSERT with the condition
+     * `correlation_displaySTARTSWITHBell Flash`. The event call is
+     * retained as a harmless no-op hook rather than ripped out.
+     *
+     * ── WHY THIS STILL EXISTS AS A SCRIPT INCLUDE ────────────────
+     * The whole mapping, the record-producer variable-pool reads and
+     * the JSON payload assembly live here instead of being scattered
+     * across declarative flow steps, so that every read and write of
+     * the payload still goes through FlashPayload and the blob layout
+     * stays changeable in exactly one place.
+     *
+     * ── WHY A FLOW STILL WRAPS IT ────────────────────────────────
+     * A record producer inserts in the SUBMITTING USER's session.
+     * On the safety-net path there is no user session at all by the
+     * time this runs, and a post-insert write needs elevation --
+     * journals and the restricted fields would otherwise be silently
+     * dropped. The two submission flows (Run As = System User)
+     * supply that elevation; this class supplies the mapping.
+     *
+     * ── DIVISION OF LABOUR ───────────────────────────────────────
+     * Written by the PRODUCER pre-insert script (user session) --
+     * AUTHORITATIVE for every normal submission:
+     *   correlation_id        NETS / Jira ticket number
+     *   correlation_display   'Bell Flash - General' | '... - NETS'
+     *   short_description     generated title (FlashPayload.buildTitle)
+     *   description           Description answer
+     *   work_start            Notification start date
+     *   due_date              ETR date
+     *   impact + urgency      from Severity 1-5
+     *   contact_type          'self-service'
+     *   state                 1
+     *   opened_by + caller_id the submitter
+     *   group_list            Distribution Lists (ticked checkboxes)
+     *   business_impact       the single JSON payload
+     *   work_notes            Status Updates   (journal -> history)
+     *   comments              Comments         (journal)
+     *   cause                 Root Cause
+     *
+     * Written HERE as System User -- ONLY when the payload is absent:
+     *   group_list            Distribution Lists (ticked checkboxes)
+     *   business_impact       the single JSON payload -- regions and
+     *                         everything else with no column
+     *   work_notes            Status Updates   (journal -> history)
+     *   comments              Comments         (journal)
+     *   cause                 Root Cause
+     *   impact + urgency      re-asserted from the Severity answer
+     *
+     * ── WHY opened_by / caller_id MATTER ─────────────────────────
+     * Every active OOB read ACL on `incident` requires a role:
+     *   - itil                -> reads everything
+     *   - snc_internal        -> reads ONLY rows where it is the
+     *                            opened_by / caller_id / watch_list
+     * So a non-itil Flash contributor can only ever see the
+     * notification they submitted because the producer attributed it
+     * to them. This class must never clear those fields.
+     *
+     * `priority` is NEVER set (read-only / derived from impact+urgency).
+     * `severity` is NEVER set (OOB allows 1-3 only; Flash is 1-5, so
+     * the Flash value is kept verbatim in the payload).
+     * No schema change is made to `incident`.
+     * ────────────────────────────────────────────────────────────── */
+
+    TARGET_TABLE: 'incident',
+
+    /**
+     * Event queued once a submission has been enriched.
+     *
+     * ⚠️ NOTHING LISTENS FOR THIS ANY MORE. ⚠️
+     * The "NNOC Flash Notification" email USED to be generated by
+     * it, resolving its record from event.parm1. It no longer is:
+     * gs.eventQueue() never persisted a sysevent row from this
+     * scoped app (zero rows, zero emails), so the notification is
+     * now ENGINE-generated on incident INSERT with the condition
+     * `correlation_displaySTARTSWITHBell Flash`.
+     *
+     * The call is kept as a harmless no-op hook -- parm1 still
+     * carries the incident sys_id -- so any future listener can be
+     * attached without re-plumbing this class, and so the retained
+     * sysevent_register registration stays meaningful.
+     */
+    SENT_EVENT: 'x_bellc_bell_flash.nnoc.flash.sent',
+
+    /**
+     * Enrich one submitted Bell Flash incident in place.
+     *
+     * Never throws -- every failure path is logged and reported back
+     * so the flow can branch on it.
+     *
+     * IDEMPOTENT. There is no `parent` link to test any more, so the
+     * marker is the business_impact payload: this method writes it on
+     * every successful run and skips any incident that already has
+     * one. That keeps a re-triggered or replayed flow from appending
+     * a second set of journal entries.
+     *
+     * @param {string|GlideRecord} incident sys_id of, or a record /
+     *        reference to, the incident to enrich
+     * @return {{success: boolean, skipped: boolean, incident: string, number: string, message: string}}
+     */
+    enrich: function (incident) {
+        var id = this._toSysId(incident)
+        if (!id) {
+            return this._result(false, false, '', '', 'No incident sys_id was supplied.')
+        }
+
+        var gr = new GlideRecord(this.TARGET_TABLE)
+        if (!gr.get(id)) {
+            gs.error('[FlashPromotion] incident ' + id + ' not found or not readable.')
+            return this._result(false, false, '', '', 'Incident ' + id + ' not found.')
+        }
+
+        var number = gr.getValue('number') || ''
+
+        /* Second line of defence. Both flow triggers already filter
+         * on correlation_display, so a non-Flash incident should
+         * never reach this class. */
+        if (!this.flash.isFlash(gr)) {
+            return this._result(
+                true,
+                true,
+                id,
+                number,
+                'Skipped: correlation_display is not a Bell Flash marker.'
+            )
+        }
+
+        /* Idempotency -- the payload is the marker. */
+        if (gr.getValue(this.flash.PAYLOAD_FIELD)) {
+            return this._result(
+                true,
+                true,
+                id,
+                number,
+                'Skipped: ' + number + ' already carries a Bell Flash payload.'
+            )
+        }
+
+        try {
+            return this._enrichIncident(gr)
+        } catch (e) {
+            var message = 'Enrichment of ' + (number || id) + ' failed: ' + e
+            gs.error('[FlashPromotion] ' + message)
+            return this._result(false, false, id, number, message)
+        }
+    },
+
+    /* ── mapping ─────────────────────────────────────────────────── */
+
+    /**
+     * Apply the System-User half of the storage map to an already
+     * inserted Flash incident, then fire the sent event.
+     */
+    _enrichIncident: function (gr) {
+        var flash = this.flash
+
+        var incidentId = gr.getUniqueValue()
+        var number = gr.getValue('number') || ''
+
+        var flashType = this._flashType(gr)
+        var ticket = gr.getValue('correlation_id') || ''
+
+        /* Regions live ONLY in the variable pool now -- `inc_region`
+         * was a staging column and does not exist on incident. Names
+         * are stored in the payload (and are what the notification
+         * mail script prints), with the raw sys_ids as the fallback
+         * when a location cannot be resolved. */
+        var regions = flash.toArray(this._varValue(gr, 'flash_regions'))
+        var regionNames = flash.getRegionNames(regions)
+
+        var conditionLabel = this._varLabel(gr, 'flash_condition_level')
+        var severity = this._varValue(gr, 'flash_severity')
+
+        /* ── field RENAME: Distribution Lists -> group_list ──────
+         * The answers are checkbox booleans, so FlashPayload resolves
+         * them back to sys_user_group sys_ids by name. It owns the
+         * single variable -> group-name map. */
+        var distLists = this._distListsFromPool(gr)
+        if (distLists) gr.setValue(flash.LIST_FIELD, distLists)
+
+        /* ── journals -- the whole reason for the elevation ────── */
+        var statusUpdate = this._varValue(gr, 'flash_status_update')
+        if (statusUpdate) gr.work_notes = statusUpdate
+
+        var comments = this._varValue(gr, 'flash_comments')
+        if (comments) gr.comments = comments
+
+        /* Root Cause -> Probable cause. */
+        var rootCause = this._varValue(gr, 'flash_root_cause')
+        if (rootCause) gr.setValue('cause', rootCause)
+
+        /* ── Severity 1-5 -> mandatory impact + urgency ──────────
+         * Re-asserted rather than assumed: the producer already set
+         * the pair in the user's session, but a data policy or an
+         * assignment rule may have overwritten it, and the pair is
+         * what OOB priority is derived from. priority itself is never
+         * touched. */
+        if (severity) {
+            var pair = flash.severityToImpactUrgency(severity)
+            if (gr.getValue('impact') !== pair.impact) gr.setValue('impact', pair.impact)
+            if (gr.getValue('urgency') !== pair.urgency) gr.setValue('urgency', pair.urgency)
+        }
+
+        /* ── the single JSON payload, written only via FlashPayload ──
+         * This is also the idempotency marker, so it must always be
+         * written on a successful run. */
+        flash.set(gr, {
+            flash_type: flashType,
+            /* The label is stored, not the 1000-1007 choice value:
+             * the choice set backing those values belongs to the
+             * retired staging table and cannot be resolved from an
+             * incident. */
+            condition_level: conditionLabel,
+            severity: severity,
+            nets_ticket: ticket,
+            nets_reference: this._varValue(gr, 'flash_nets_reference'),
+            tm_reference: this._varValue(gr, 'flash_tm_reference'),
+            technology: this._varValue(gr, 'flash_technology'),
+            region_affected: this._varValue(gr, 'flash_region_affected'),
+            regions: regionNames.length ? regionNames : regions,
+            impacts: {
+                service: this._varValue(gr, 'flash_service_impact'),
+                voice: this._varValue(gr, 'flash_voice_impact'),
+                internet: this._varValue(gr, 'flash_internet_impact'),
+                circuits: this._varValue(gr, 'flash_circuits_impact'),
+            },
+            residential: {
+                ftth: this._varValue(gr, 'flash_res_ftth'),
+                fttn: this._varValue(gr, 'flash_res_fttn'),
+                dsl: this._varValue(gr, 'flash_res_dsl'),
+                total: this._varValue(gr, 'flash_res_total'),
+            },
+        })
+
+        if (!gr.update()) {
+            var message =
+                'Enrichment of ' +
+                (number || incidentId) +
+                ' failed: the incident update was rejected. The flow is ' +
+                'probably not running as System User, or a data policy / ' +
+                'business rule refused the record.'
+            gs.error('[FlashPromotion] ' + message)
+            return this._result(false, false, incidentId, number, message)
+        }
+
+        this._fireSentEvent(incidentId)
+
+        gs.info(
+            '[FlashPromotion] incident ' +
+                number +
+                ' (' +
+                incidentId +
+                ') enriched with its Bell Flash ' +
+                flashType +
+                ' payload.'
+        )
+
+        return this._result(true, false, incidentId, number, 'Enriched ' + number + '.')
+    },
+
+    /**
+     * Flash type of the incident, derived from the marker the
+     * producer stamped on correlation_display.
+     *
+     * Reading it back from the record (rather than from a variable)
+     * keeps the two flows interchangeable: whichever one picked the
+     * record up, the payload records the type the submission form
+     * actually declared.
+     */
+    _flashType: function (gr) {
+        var display = gr.getValue('correlation_display') || ''
+        var prefix = this.flash.DISPLAY_PREFIX
+        if (display.indexOf(prefix) === 0) {
+            var type = this._clean(display.substring(prefix.length))
+            if (type) return type
+        }
+        return this.flash.TYPE_GENERAL
+    },
+
+    /**
+     * Resolve the ticked distribution-list checkboxes from the
+     * variable pool into a CSV of sys_user_group sys_ids.
+     *
+     * FlashPayload.distListsFromProducer() expects the record
+     * producer's `producer` object, which does not exist by the time
+     * the flow runs. The pool answers are shaped into the same
+     * `{variable: answer}` form so the resolution logic -- and the
+     * variable -> group-name map -- stays in exactly one place.
+     */
+    _distListsFromPool: function (gr) {
+        var map = this.flash.DIST_LIST_CHECKBOXES
+        var answers = {}
+
+        for (var name in map) {
+            if (!Object.prototype.hasOwnProperty.call(map, name)) continue
+            answers[name] = this._varValue(gr, name)
+        }
+
+        return this.flash.distListsFromProducer(answers)
+    },
+
+    /**
+     * Queue the "flash sent" event for the enriched incident.
+     *
+     * The record is re-queried rather than reusing the update handle
+     * so the journal fields written during the update (work_notes)
+     * are readable by the notification's mail script.
+     *
+     * parm1 = incident sys_id. It used to matter because the
+     * notification's Item was `event.parm1`; the notification is now
+     * engine-generated on insert and no longer reads the event at
+     * all, so this is kept purely for any future listener. parm2 is
+     * unused: there is no staging row to reference any more.
+     *
+     * Never throws: a notification problem must not fail an
+     * enrichment that already succeeded.
+     */
+    _fireSentEvent: function (incidentId) {
+        try {
+            var sent = new GlideRecord(this.TARGET_TABLE)
+            if (!sent.get(incidentId)) {
+                gs.warn(
+                    '[FlashPromotion] incident ' +
+                        incidentId +
+                        ' is not readable; ' +
+                        this.SENT_EVENT +
+                        ' was not queued.'
+                )
+                return
+            }
+
+            gs.eventQueue(this.SENT_EVENT, sent, incidentId, '')
+        } catch (e) {
+            gs.error('[FlashPromotion] could not queue ' + this.SENT_EVENT + ': ' + e)
+        }
+    },
+
+    /* ── variable pool ───────────────────────────────────────────── */
+
+    /**
+     * Read a record-producer answer from the variable pool
+     * (`gr.variables.<name>`). Record producer answers are stored on
+     * the GENERATED record, so this works on `incident` exactly as it
+     * did on the old staging table -- and for most Flash answers it
+     * is the ONLY place the value exists, because incident has no
+     * column for them.
+     *
+     * Returns the stored VALUE. Defensive by design: a missing
+     * variable, an empty answer or a pool that cannot be read all
+     * come back as ''. Multi-value answers are normalised to a CSV
+     * string through FlashPayload.toList().
+     *
+     * @return {string}
+     */
+    _varValue: function (gr, name) {
+        var raw = this._var(gr, name)
+        if (raw === null || raw === undefined) return ''
+
+        if (Array.isArray(raw)) return this.flash.toList(raw)
+
+        var value = ''
+        try {
+            value = String(raw)
+        } catch (e) {
+            return ''
+        }
+
+        return this._clean(value)
+    },
+
+    /**
+     * Read a record-producer answer as its DISPLAY value -- the choice
+     * label rather than the stored key. Used for the condition level,
+     * which is shown in the generated title and stored as a label in
+     * the payload.
+     *
+     * @return {string}
+     */
+    _varLabel: function (gr, name) {
+        var raw = this._var(gr, name)
+        if (raw === null || raw === undefined) return ''
+
+        try {
+            if (typeof raw.getDisplayValue === 'function') {
+                var label = this._clean(String(raw.getDisplayValue()))
+                if (label) return label
+            }
+        } catch (e) {
+            gs.warn('[FlashPromotion] display value of variable ' + name + ' is unreadable: ' + e)
+        }
+
+        return this._varValue(gr, name)
+    },
+
+    /** Raw variable-pool accessor. Returns null when unavailable. */
+    _var: function (gr, name) {
+        try {
+            var pool = gr.variables
+            if (!pool) return null
+
+            var value = pool[name]
+            return value === undefined ? null : value
+        } catch (e) {
+            gs.warn('[FlashPromotion] variable pool read of ' + name + ' failed: ' + e)
+            return null
+        }
+    },
+
+    /** Normalise the string forms an empty variable can come back as. */
+    _clean: function (value) {
+        var trimmed = String(value === null || value === undefined ? '' : value).trim()
+        if (!trimmed || trimmed === 'null' || trimmed === 'undefined') return ''
+        return trimmed
+    },
+
+    /* ── internals ───────────────────────────────────────────────── */
+
+    /**
+     * Normalise whatever the caller passed into a sys_id string.
+     *
+     * Both submission flows pass the WHOLE trigger record as a
+     * reference data pill (column-level dot-walk on a data pill was
+     * not resolvable at build time), so this accepts a sys_id string,
+     * a GlideRecord, or a reference element.
+     *
+     * @return {string} sys_id, or '' when nothing usable was supplied
+     */
+    _toSysId: function (incident) {
+        if (incident === null || incident === undefined || incident === '') return ''
+
+        if (typeof incident === 'string') return this._clean(incident)
+
+        try {
+            if (typeof incident.getUniqueValue === 'function') {
+                var unique = this._clean(String(incident.getUniqueValue()))
+                if (unique) return unique
+            }
+        } catch (e) {
+            /* fall through to toString() */
+        }
+
+        try {
+            return this._clean(String(incident))
+        } catch (e) {
+            gs.warn('[FlashPromotion] input could not be resolved to a sys_id: ' + e)
+            return ''
+        }
+    },
+
+    _result: function (success, skipped, incident, number, message) {
+        return {
+            success: !!success,
+            skipped: !!skipped,
+            incident: incident || '',
+            number: number || '',
+            message: message || '',
+        }
+    },
+
+    type: 'FlashPromotion',
+}
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-10-15 19:27:52</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8691232510474a6fb3e102a08a7966cd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>FlashPromotion</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_script_include_8691232510474a6fb3e102a08a7966cd</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-10-15 19:27:52</sys_updated_on>
+    </sys_script_include>
+</record_update>

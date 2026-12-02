@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="one_api_feature">
+  <one_api_feature action="DELETE" apply_defaults="true">
+    <sys_id>6ff6b83d2da2035082c426a7b758121a</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>one_api_feature_6ff6b83d2da2035082c426a7b758121a</sys_update_name>
+    <input_processor>a7eb538353111110c271ddeeff7b12a8</input_processor>
+    <name>1f568ee33b6912107098b72916e45a79</name>
+    <output_processor>3a90ff027f50121032d293f10d866518</output_processor>
+    <short_description>Auto Generated</short_description>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+  </one_api_feature>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</application>
+        <file_path/>
+        <instance_id>029fa9004f8f1e409211220f0310c705</instance_id>
+        <instance_name>bellshareddev</instance_name>
+        <name>one_api_feature_6ff6b83d2da2035082c426a7b758121a</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="one_api_feature">
+  <one_api_feature action="INSERT_OR_UPDATE" apply_defaults="true">
+    <sys_id>6ff6b83d2da2035082c426a7b758121a</sys_id>
+    <sys_scope display_value="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+    <sys_update_name>one_api_feature_6ff6b83d2da2035082c426a7b758121a</sys_update_name>
+    <input_processor>a7eb538353111110c271ddeeff7b12a8</input_processor>
+    <name>1f568ee33b6912107098b72916e45a79</name>
+    <output_processor>3a90ff027f50121032d293f10d866518</output_processor>
+    <short_description>Auto Generated</short_description>
+    <sys_customer_update>false</sys_customer_update>
+    <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+  </one_api_feature>
+</record_update>]]></payload>
+        <payload_hash>-1705226701</payload_hash>
+        <record_name>1f568ee33b6912107098b72916e45a79</record_name>
+        <reverted_from/>
+        <source>eef925f98cdfc710ae0ba682b265002e</source>
+        <source_table>sys_upgrade_history</source_table>
+        <state>previous</state>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-13 20:48:52</sys_created_on>
+        <sys_id>5c0a69f98cdfc710ae0ba682b2650027</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a09c87ac760000001</sys_recorded_at>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-13 20:48:52</sys_updated_on>
+        <type>One API Feature</type>
+        <update_guid>180a69f90fdfc7106c792d83b383e927</update_guid>
+        <update_guid_history>180a69f90fdfc7106c792d83b383e927:0,4c252824228b07588334c56eac1092ba:0,521e546409c70758dffe3bcd5c82bca8:0,268d70b95ee6c3900ae0298a27d18773:1166865043</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-11-23 11:24:09</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_db_object display_value="" name="one_api_feature">one_api_feature</sys_db_object>
+        <sys_id>27c6e772e9e943929e52c5e7aafc0be9</sys_id>
+        <sys_metadata>6ff6b83d2da2035082c426a7b758121a</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>1f568ee33b6912107098b72916e45a79</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_scope_delete display_value="">51eb1ab3dd1b4e5d9efa268824bcbf79</sys_scope_delete>
+        <sys_update_name>one_api_feature_6ff6b83d2da2035082c426a7b758121a</sys_update_name>
+        <sys_update_version display_value="one_api_feature_6ff6b83d2da2035082c426a7b758121a">5c0a69f98cdfc710ae0ba682b2650027</sys_update_version>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-11-23 11:24:09</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

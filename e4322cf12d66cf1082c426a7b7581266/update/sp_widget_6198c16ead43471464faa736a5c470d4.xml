@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function() {
+    /* widget controller */
+    var c = this;
+
+    c.dismissed = false;
+
+    c.dismiss = function() {
+        c.dismissed = true;
+    };
+
+
+
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.flash-guidance-banner {
+  width: 100%;
+  background: #FEF7E7;
+  border: 1px solid #C27F1F;
+  border-radius: 8px;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  margin-bottom:30px;
+}
+
+.banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.banner-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.info-icon {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border-radius: 50%;
+  background: #d68112;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  margin-right: 14px;
+}
+
+.banner-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  color: #1f1f1f;
+}
+
+.banner-text .title {
+  font-family: "Segoe UI", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.banner-text .description {
+  font-family: "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 22px;
+  color: #333;
+}
+
+.banner-text a {
+  color: #015cda;
+  text-decoration: underline;
+}
+
+.banner-text a:hover {
+  color: #0048ac;
+}
+
+.close-btn {
+  border: 0;
+  background: transparent;
+  color: #555;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.close-btn:hover {
+  color: #000;
+}
+
+/* Tablet */
+@media (max-width: 991px) {
+  .flash-guidance-banner {
+    padding: 12px 15px;
+  }
+
+  .banner-text .title,
+  .banner-text .description {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+
+  .banner-content {
+    align-items: flex-start;
+  }
+
+  .banner-left {
+    align-items: flex-start;
+  }
+
+  .banner-text {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .banner-text .title {
+    white-space: normal;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .banner-text .description {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .info-icon {
+    margin-top: 2px;
+  }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id/>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) { 
+
+ }]]></link>
+        <name>Flash How to use flash text and link</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+  /* populate the 'data' object */
+  /* e.g., data.table = $sp.getValue('table'); */
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-09-03 16:04:52</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>6198c16ead43471464faa736a5c470d4</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Flash How to use flash text and link</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_widget_6198c16ead43471464faa736a5c470d4</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-09-03 16:52:43</sys_updated_on>
+        <template><![CDATA[<div class="flash-guidance-banner" ng-if="!c.dismissed">
+  <div class="banner-content">
+    
+    <div class="banner-left">
+      <div class="info-icon">
+        <i class="fa fa-exclamation"></i>
+      </div>
+
+      <div class="banner-text">
+        <span class="title">${Need some guidance and support?}</span>
+        <span class="description">
+          ${Let's start learning}
+          <a href="">${how to use Flash tool}</a>,
+          ${and what you can achieve with this tool.}
+        </span>
+      </div>
+    </div>
+
+    <button class="close-btn" ng-click="c.dismiss()">
+      <i class="fa fa-times"></i>
+    </button>
+
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>
