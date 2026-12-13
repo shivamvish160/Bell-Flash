@@ -50,12 +50,12 @@
         <name>flash_dist_ftth_fttn</name>
         <no_auto_populate_also_request_for>false</no_auto_populate_also_request_for>
         <not_available_conversation>false</not_available_conversation>
-        <order>1000</order>
+        <order>900</order>
         <post_insert_script/>
         <price_if_checked>0</price_if_checked>
         <pricing_implications>false</pricing_implications>
         <published_ref/>
-        <question_text>FTTH / FTTN</question_text>
+        <question_text>FTTH / FTTB</question_text>
         <read_only>false</read_only>
         <read_roles/>
         <read_script/>

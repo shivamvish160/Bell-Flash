@@ -80,7 +80,7 @@ function onChange(control, oldValue, newValue, isLoading) {
         <table/>
         <type>onChange</type>
         <ui_type>10</ui_type>
-        <va_supported>true</va_supported>
+        <va_supported>false</va_supported>
         <variable_set display_value="Notification Settings">8bf80f4cfa664fc98cc80a69947084d3</variable_set>
         <view/>
     </catalog_script_client>

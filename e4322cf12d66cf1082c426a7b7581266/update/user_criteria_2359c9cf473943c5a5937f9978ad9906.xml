@@ -16,6 +16,7 @@ if (flashUser.get(user_id)) {
     answer = false;
 }
 ]]></script>
+        <script_result_type/>
         <short_description>Any active user. Controls who can see and submit the Flash notification preferences producer.</short_description>
         <sys_class_name>user_criteria</sys_class_name>
         <sys_created_by>GI10154</sys_created_by>

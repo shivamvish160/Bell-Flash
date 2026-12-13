@@ -26,6 +26,16 @@
  * server round-trip to fail (the previous list-collector version
  * depended on one and broke).
  *
+ * ONE SCRIPT FOR EVERY NOC: the same file is registered against each
+ * NOC's Distribution Lists set (NNOC, TMNSNOC, VSO, EDP, SOA). A
+ * Flash form carries exactly one of those sets, so the right list is
+ * the one whose "All" variable exists on the form.
+ *
+ * ⚠ FLASH_DIST_SETS mirrors FlashPayload.DIST_LIST_CHECKBOXES (which
+ * resolves these to sys_user_group records on submit) and
+ * src/fluent/flash-noc-config.ts. Catalog client scripts cannot
+ * import, so the same block also appears in flash-dist-required.js.
+ *
  * g_form only; never touches the DOM. Each field is guarded with
  * hasField() so the script is harmless if the set is ever attached
  * to an item that hides some of the boxes.
@@ -33,29 +43,117 @@
 function onChange(control, oldValue, newValue, isLoading) {
     if (isLoading) return
 
-    /* Must stay in sync with FlashPayload.DIST_LIST_CHECKBOXES,
-     * which resolves these to sys_user_group records on submit. */
-    var DIST_LISTS = [
-        'flash_dist_broadband',
-        'flash_dist_broadcast',
-        'flash_dist_building',
-        'flash_dist_cablevision',
-        'flash_dist_embargo',
-        'flash_dist_emergency_release',
-        'flash_dist_enhanced_services',
-        'flash_dist_fibe_tv',
-        'flash_dist_ftth_fttn',
-        'flash_dist_internet',
-        'flash_dist_ip',
-        'flash_dist_ip_application',
-        'flash_dist_nits',
-        'flash_dist_other',
-        'flash_dist_switching_access_cable',
-        'flash_dist_toc',
-        'flash_dist_transport',
-        'flash_dist_voip_core',
-    ]
+    var FLASH_DIST_SETS = {
+        flash_dist_all: [
+            'flash_dist_broadband',
+            'flash_dist_broadcast',
+            'flash_dist_building',
+            'flash_dist_embargo',
+            'flash_dist_emergency_release',
+            'flash_dist_enhanced_services',
+            'flash_dist_fibe_tv',
+            'flash_dist_ftth_fttn',
+            'flash_dist_ip_application',
+            'flash_dist_internet',
+            'flash_dist_ip',
+            'flash_dist_nhs',
+            'flash_dist_other',
+            'flash_dist_switching_access_cable',
+            'flash_dist_transport',
+            'flash_dist_voip_core',
+            'flash_dist_toc',
+            'flash_dist_cablevision',
+            'flash_dist_iaas_infrastructure_services',
+            'flash_dist_in_home_experience',
+            'flash_dist_nasm',
+            'flash_dist_q9',
+            'flash_dist_bell_let',
+            'flash_dist_test_nnoc',
+            'flash_dist_911_voice',
+            'flash_dist_test',
+        ],
+        flash_dist_tmnsnoc_all: [
+            'flash_dist_tmnsnoc_northerntel',
+            'flash_dist_tmnsnoc_telebec',
+            'flash_dist_tmnsnoc_ontera',
+            'flash_dist_tmnsnoc_cablevision',
+            'flash_dist_tmnsnoc_kmts_dmts',
+            'flash_dist_tmnsnoc_807_bell',
+            'flash_dist_tmnsnoc_test',
+        ],
+        flash_dist_vso_all: [
+            'flash_dist_vso_bell_ipsm',
+            'flash_dist_vso_bell_odcc',
+            'flash_dist_vso_bell_voice_ftth_fttb',
+            'flash_dist_vso_bell_sipt_service',
+            'flash_dist_vso_btc_bell_total_connect_voice',
+            'flash_dist_vso_btc_mass',
+            'flash_dist_vso_btc_goo',
+            'flash_dist_vso_betc_bell_enterprise_total_connect',
+            'flash_dist_vso_bell_hosted_ip_voice',
+            'flash_dist_vso_bell_conferencing',
+            'flash_dist_vso_bell_mobility_wsm_sip_term',
+            'flash_dist_vso_ean_voiceselect',
+            'flash_dist_vso_single_number_reach',
+            'flash_dist_vso_bell_msp_ivr',
+            'flash_dist_vso_stentor_isn_network',
+            'flash_dist_vso_ng_911',
+            'flash_dist_vso_e_911',
+            'flash_dist_vso_mdr',
+            'flash_dist_vso_moc',
+            'flash_dist_vso_ccai_platform',
+            'flash_dist_vso_wholesale_sip_solutions',
+            'flash_dist_vso_toll_calling',
+            'flash_dist_vso_local_calling',
+            'flash_dist_vso_megalink_pri',
+            'flash_dist_vso_voice_lines_copper',
+            'flash_dist_vso_toll_free',
+            'flash_dist_vso_tops',
+        ],
+        flash_dist_edp_all: [
+            'flash_dist_edp_data_analytics_platforms',
+            'flash_dist_edp_data_products',
+            'flash_dist_edp_elastic',
+            'flash_dist_edp_infrastructure_and_support_tools',
+            'flash_dist_edp_kafka',
+            'flash_dist_edp_nso_services',
+            'flash_dist_edp_onap_platforms',
+            'flash_dist_edp_probes',
+            'flash_dist_edp_maintenance_data_analytics_platforms',
+            'flash_dist_edp_maintenance_data_products',
+            'flash_dist_edp_maintenance_elastic',
+            'flash_dist_edp_maintenance_infrastructure_and_support_tools',
+            'flash_dist_edp_maintenance_kafka',
+            'flash_dist_edp_maintenance_nso_services',
+            'flash_dist_edp_maintenance_onap_platforms',
+            'flash_dist_edp_maintenance_probes',
+            'flash_dist_edp_gcp_services',
+            'flash_dist_edp_maintenance_gcp_services',
+            'flash_dist_edp_daas',
+            'flash_dist_edp_ai_genai',
+            'flash_dist_edp_maintenance_ai_genai',
+        ],
+        flash_dist_soa_all: ['flash_dist_soa_tbc'],
+    }
 
+    /* The "All" box that changed, or -- defensively, when the control
+     * name is not available -- the one set present on this form. */
+    var allField = ''
+    var changed = control && control.name ? String(control.name) : ''
+    if (Object.prototype.hasOwnProperty.call(FLASH_DIST_SETS, changed)) {
+        allField = changed
+    } else {
+        for (var candidate in FLASH_DIST_SETS) {
+            if (!Object.prototype.hasOwnProperty.call(FLASH_DIST_SETS, candidate)) continue
+            if (g_form.hasField(candidate)) {
+                allField = candidate
+                break
+            }
+        }
+    }
+    if (!allField) return
+
+    var DIST_LISTS = FLASH_DIST_SETS[allField]
     var ticked = newValue === 'true' || newValue === true
     var value = ticked ? 'true' : 'false'
 
@@ -86,7 +184,7 @@ function onChange(control, oldValue, newValue, isLoading) {
         <table/>
         <type>onChange</type>
         <ui_type>10</ui_type>
-        <va_supported>true</va_supported>
+        <va_supported>false</va_supported>
         <variable_set display_value="Distribution Lists">7f08ede098134d5e906f410abc852347</variable_set>
         <view/>
     </catalog_script_client>

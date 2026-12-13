@@ -1219,7 +1219,10 @@ textarea{
     data.netsDistributionLists = [];
 
     var grGroup = new GlideRecord('sys_user_group');
-    grGroup.addQuery('name', 'IN', 'Broadband,Broadcast,Building,Embargo,Emergency Release,Enhanced Services,Fibe TV,FTTH / FTTN,IP Application,Internet,IP,NITS,Other,Switching & Access Cable,Transport,VOIP / Core,TOC,Cablevision');
+    /* The 26 NNOC distribution groups ('Flash NNOC <Category>'), kept in
+     * sync with FlashPayload.DIST_LIST_CHECKBOXES / records-groups.now.ts
+     * (source of truth: src/fluent/flash-noc-config.ts). */
+    grGroup.addQuery('name', 'IN', 'Flash NNOC Broadband,Flash NNOC Broadcast,Flash NNOC Building,Flash NNOC Embargo,Flash NNOC Emergency Release,Flash NNOC Enhanced Services,Flash NNOC Fibe TV,Flash NNOC FTTH / FTTB,Flash NNOC ICN & Application,Flash NNOC Internet,Flash NNOC IP,Flash NNOC NHS,Flash NNOC Other,Flash NNOC Switching & Access Cable,Flash NNOC Transport,Flash NNOC VOIP / COE,Flash NNOC TOC,Flash NNOC Cablevision,Flash NNOC IAAS Infrastructure Services,Flash NNOC In Home Experience,Flash NNOC NASM,Flash NNOC Q9,Flash NNOC Bell LET,Flash NNOC Test NNOC,Flash NNOC 911 Voice,Flash NNOC Test');
     grGroup.addQuery('active', true);
     grGroup.orderBy('name');
     grGroup.setLimit(100);

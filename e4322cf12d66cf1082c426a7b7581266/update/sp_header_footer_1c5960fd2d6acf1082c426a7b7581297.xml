@@ -275,6 +275,57 @@ nav {
     overflow: hidden;
 }
 
+/* ── NESTED SUBMENUS (Flash &gt; General Flash &gt; NOCs) ───────────
+ * Opened/closed by link.js (.open on the nested &lt;li&gt;).
+ *
+ * Rendered INLINE (stacked + indented under its parent), never as an
+ * absolute flyout: the parent dropdown is a `.scrollable-dropdown`
+ * (overflow:auto, sized to its own rows), which CLIPS any absolutely
+ * positioned child -- a flyout showed only its first item ("NNOC
+ * Flash"). Inline, the dropdown simply grows and keeps scrolling. */
+.dropdown-menu &gt; li &gt; .dropdown-menu {
+  display: none;
+  position: static;
+  float: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 4px 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.dropdown-menu &gt; li.open &gt; .dropdown-menu {
+  display: block;
+}
+
+/* indent the nested options so the hierarchy is visible */
+.dropdown-menu &gt; li &gt; .dropdown-menu &gt; li &gt; a {
+  padding-left: 32px;
+}
+
+/* caret on items that own a submenu: down when closed, up when open */
+.dropdown-menu &gt; li &gt; a[data-toggle="dropdown"]::after,
+.dropdown-menu &gt; li &gt; a.sp-menu-has-items::after {
+  content: "\25BE";
+  float: right;
+  margin-left: 12px;
+}
+
+.dropdown-menu &gt; li.open &gt; a[data-toggle="dropdown"]::after,
+.dropdown-menu &gt; li.open &gt; a.sp-menu-has-items::after {
+  content: "\25B4";
+}
+
+/* The header menu template (OOB menuTemplate) also renders a
+ * `fa fa-caret-down` right after the label of every item that has
+ * children. On NESTED items (e.g. "General Flash") that duplicated the
+ * caret above, so hide it there only; top-level items ("Flash") keep it. */
+.dropdown-menu &gt; li &gt; a.sp-menu-has-items &gt; .fa-caret-down {
+  display: none;
+}
+
 /* PRB923910: Fix for Service Portal - Header Poorly Aligned in Safari */
 @media screen and (min-width: 768px) {
   .navbar-right {
@@ -360,6 +411,50 @@ nav {
 			$(event.target).parent(".dropdown.open").find("ul.dropdown-menu li:first-child a").focus();
 	});
 
+	/* NESTED SUBMENUS (e.g. Flash > General Flash > NNOC / TMNSNOC / ...).
+	 * Bootstrap 3 has no nested dropdowns: clicking a toggle INSIDE an
+	 * open dropdown runs its close-all handler on document, which shuts
+	 * the parent menu before the submenu can open. This delegated
+	 * handler sits on the header element, below document, so it runs
+	 * first: it stops the event reaching Bootstrap and toggles only the
+	 * nested item, leaving the parent dropdown open. */
+	$(element).on('click.flashSubmenu', '.dropdown-menu li > a[data-toggle="dropdown"], .dropdown-menu li > a.sp-menu-has-items', function(e) {
+		e.preventDefault();
+		e.stopPropagation();
+		var li = $(this).parent('li');
+		var willOpen = !li.hasClass('open');
+		/* only one submenu open per level */
+		li.siblings('.open').removeClass('open')
+			.children('a').attr('aria-expanded', 'false');
+		li.toggleClass('open', willOpen);
+		$(this).attr('aria-expanded', willOpen ? 'true' : 'false');
+		if (willOpen) li.children('ul.dropdown-menu').find('li a').first().focus();
+	});
+
+	/* Keyboard: Right arrow opens a focused submenu, Left closes it. */
+	$(element).on('keydown.flashSubmenu', '.dropdown-menu li > a[data-toggle="dropdown"], .dropdown-menu li > a.sp-menu-has-items', function(e) {
+		if (e.which === 39 && !$(this).parent('li').hasClass('open')) {
+			e.preventDefault();
+			e.stopPropagation();
+			$(this).trigger('click');
+		}
+	});
+	$(element).on('keydown.flashSubmenu', '.dropdown-menu .dropdown-menu li > a', function(e) {
+		if (e.which === 37) {
+			e.preventDefault();
+			e.stopPropagation();
+			var owner = $(this).closest('ul.dropdown-menu').parent('li');
+			owner.removeClass('open').children('a').attr('aria-expanded', 'false').focus();
+		}
+	});
+
+	/* When the top-level dropdown closes, close its submenus too, so it
+	 * reopens collapsed. */
+	$(element).on('hidden.bs.dropdown', function(e) {
+		$(e.target).find('.dropdown-menu li.open').removeClass('open')
+			.children('a').attr('aria-expanded', 'false');
+	});
+
 	$(element).on('click.nav','.navbar-collapse.in',function(e) {
 		var target = $(e.target);
 		if (target.is('a')) {
@@ -420,7 +515,7 @@ data.loginWidget = $sp.getWidgetFromInstance('login-modal');]]></script>
         <sys_created_on>2026-08-07 09:19:08</sys_created_on>
         <sys_customer_update>false</sys_customer_update>
         <sys_id>1c5960fd2d6acf1082c426a7b7581297</sys_id>
-        <sys_mod_count>5</sys_mod_count>
+        <sys_mod_count>6</sys_mod_count>
         <sys_name>Bell Flash Stock Header New</sys_name>
         <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
         <sys_policy/>
@@ -428,7 +523,7 @@ data.loginWidget = $sp.getWidgetFromInstance('login-modal');]]></script>
         <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
         <sys_update_name>sp_header_footer_1c5960fd2d6acf1082c426a7b7581297</sys_update_name>
         <sys_updated_by>GI10154</sys_updated_by>
-        <sys_updated_on>2026-08-13 07:51:02</sys_updated_on>
+        <sys_updated_on>2026-12-03 14:57:50</sys_updated_on>
         <template><![CDATA[<div class="navbar-container">
   <nav class="navbar-inverse" style="background: linear-gradient(135deg, #00549F 0%, #003E7E 100%) !important;" ng-class="::{'navbar':!isViewNative, 'is-native': isViewNative}"
        role="navigation" aria-label="${Primary}">
@@ -464,7 +559,7 @@ data.loginWidget = $sp.getWidgetFromInstance('login-modal');]]></script>
             </a>
             <ul class="dropdown-menu" role="menu" aria-label="{{::data.profileBtnMsg}}">
               <!--<li role="presentation"><a tabindex="-1" ng-href="?id=user_profile&sys_id={{::user.sys_id}}" role="menuitem">${Profile}</a></li>-->
-              <li role="presentation"><a tabindex="-1" ng-href="?id=bell_esc_user_profile&sys_id={{::user.sys_id}}" role="menuitem">${Profile}</a></li>
+              <li role="presentation"><a tabindex="-1" ng-href="?id=user_profile&sys_id={{::user.sys_id}}" role="menuitem">${Profile}</a></li>
               <li ng-if="::!(isViewNative || isViewNativeTablet)" role="presentation"><a tabindex="-1" href="{{::portal.logoutUrl}}" role="menuitem">${Logout}</a></li>
             </ul>
           </li>

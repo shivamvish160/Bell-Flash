@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[/**
+ * Bell Flash -- apply PENDING answers after insert (async).
+ *
+ * A Flash incident created by a record producer (or any script that
+ * calls FlashPayload.set / FlashAnswers.write BEFORE the insert) may
+ * have FORM-variable answers that could not be written yet: the
+ * platform creates its own question_answer row for every active
+ * form variable AFTER the insert, so writing one beforehand would
+ * produce a duplicate (and question_answer rows cannot be deleted
+ * from this scope). FlashAnswers.write() therefore parks those
+ * values in the inactive flash_sys_pending_answers answer.
+ *
+ * This rule runs ASYNC after insert -- after the producer
+ * transaction has committed and the platform rows exist -- and
+ * applies them IN PLACE (update the platform row, insert only when
+ * none exists, e.g. for a scripted insert), then clears the stash.
+ *
+ * Readers never depend on this having run: FlashAnswers.read()
+ * overlays pending values. See docs/flash-answers-design.md.
+ */
+;(function executeRule(current, previous /*null when async*/) {
+    try {
+        var applied = new FlashAnswers().applyPending(current.getUniqueValue())
+        if (applied) {
+            gs.info(
+                '[FlashAnswers] applied ' + applied + ' pending answer(s) to ' + current.getValue('number')
+            )
+        }
+    } catch (e) {
+        gs.error('[FlashAnswers] applying pending answers to ' + current.getValue('number') + ' failed: ' + e)
+    }
+})(current, previous)
+]]></content>
+        <external_source>false</external_source>
+        <path>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/business-rules/flash-apply-pending-answers.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-04 13:15:06</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3b980b8f7a574b3bb92ebddb64ac2bba</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/business-rules/flash-apply-pending-answers.js</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_module_3b980b8f7a574b3bb92ebddb64ac2bba</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-04 13:15:06</sys_updated_on>
+    </sys_module>
+</record_update>

@@ -23,9 +23,9 @@
  * `flash_lookup_trigger`).
  *
  * Opens a dialog, takes a NETS ticket number, and prefills
- * everything NETS can supply -- including the condition level,
- * which the server DERIVES from the NETS ticket state -- so the
- * submitter only has to provide regions and distribution lists.
+ * everything NETS can supply -- including the condition level
+ * (NETS MISC_INFO_3_EN only) -- STRICTLY from each field's single
+ * NETS source: an empty source clears the field.
  *
  * ── WHY THIS IS NO LONGER onLoad ──────────────────────────────
  * It used to be an onLoad, which meant it interrogated EVERY
@@ -239,38 +239,51 @@ function applyFields(result) {
 
     /* Ticket Information (read-only on the form -- setValue still
      * writes them, which is how they are ever populated). */
-    fillField('flash_nets_reference', fields.nets_reference)
+    /* STRICT MAPPING: every NETS-mapped variable mirrors its single
+     * NETS source (NetsTicketSync.map()). An EMPTY source CLEARS the
+     * variable (setField), so a value from a previously looked-up
+     * ticket is never left behind. No client-side fallbacks. */
+    setField('flash_nets_reference', fields.nets_reference)
+    /* tm_reference has no NETS source at all (always ''), so it is
+     * fill-only and never cleared here. */
     fillField('flash_tm_reference', fields.tm_reference)
-    fillField('flash_technology', fields.technology)
-    fillField('flash_region_affected', fields.region_affected)
+    setField('flash_technology', fields.technology)
+    /* Same single source as site (resourceLocation.locationClli). */
+    setField('flash_region_affected', fields.region_affected)
+    setField('flash_service_type', fields.service_type)
+    setField('flash_site', fields.site)
+    setField('flash_equipment', fields.equipment)
+    setField('flash_duration', fields.duration)
 
-    /* Notification Settings.
-     *
-     * Description comes from the NETS ROOT CAUSE description
-     * (`rootCauseDescription`, mapped server-side as `fields.cause`).
-     * Open alarm tickets usually have no root cause yet -- both sample
-     * tickets had it null -- so it falls back to the NETS ticket
-     * description rather than leaving Description (and therefore the
-     * generated Flash title) blank. */
-    fillField('flash_description', fields.cause || fields.description)
-    fillField('flash_severity', fields.severity)
+    /* Notification Settings. Description = rootCauseDescription ONLY. */
+    setField('flash_description', fields.description)
+    setField('flash_severity', fields.severity)
 
-    /* Condition level: the choice VALUE (1000-1007) DERIVED on the
-     * server from the NETS ticket state (NetsTicketSync.map() ->
-     * _conditionFromState). Read-only on the NETS form, so this popup
-     * is its only source; setValue still writes a read-only
-     * variable. */
-    fillField('flash_condition_level', fields.condition_level)
+    /* Condition level: the choice VALUE (1000-1007) from NETS
+     * MISC_INFO_3_EN matched by label ONLY ('' when empty/unmatched,
+     * which leaves the field EMPTY for the submitter). */
+    setField('flash_condition_level', fields.condition_level)
 
     /* Date/time variables need the SESSION DISPLAY format, which is
      * why the server returns `fields_display` alongside `fields` --
      * the internal 'yyyy-MM-dd HH:mm:ss' in `fields` is what
      * GlideRecord wants, not what g_form accepts here. */
-    fillField('flash_notification_start', dates.work_start)
-    fillField('flash_etr', dates.due_date)
+    setField('flash_notification_start', dates.work_start)
+    setField('flash_end_date', dates.work_end)
+    setField('flash_etr', dates.due_date)
 
-    /* Root Cause -- null on most NETS tickets, so usually a no-op. */
-    fillField('flash_root_cause', fields.cause)
+    /* Root Cause (NETS rootCauseDevice). */
+    setField('flash_root_cause', fields.cause)
+
+    /* Impacts summary (NETS incidentImpact[]): SUBMITTER-OWNED, so it
+     * only ever fills an EMPTY Service impact, even on this path. */
+    if (
+        fields.impacts &&
+        g_form.hasField('flash_service_impact') &&
+        !String(g_form.getValue('flash_service_impact') || '').trim()
+    ) {
+        g_form.setValue('flash_service_impact', fields.impacts)
+    }
 }
 
 /**
@@ -297,12 +310,27 @@ function recordExistingIncident(result) {
 }
 
 /**
- * Set a variable, OVERWRITING whatever is there.
+ * STRICT mirror: set a variable to the NETS value, OVERWRITING what
+ * is there, and CLEAR it when NETS sent no value -- so the form shows
+ * exactly what the single NETS source holds (empty source -> empty
+ * field). Skips only when the variable is absent from the item.
  *
- * Only skips when the variable is absent from the item or NETS sent
- * no value -- an empty NETS value must never blank a populated
- * field. Contrast flash-ticket-lookup.js, which additionally
- * refuses to overwrite a non-empty field.
+ * @param {string} name variable name
+ * @param {string} value value to write ('' clears)
+ */
+function setField(name, value) {
+    if (!g_form.hasField(name)) return
+    var text = value === null || value === undefined ? '' : String(value)
+    if (text) {
+        g_form.setValue(name, text)
+    } else {
+        g_form.clearValue(name)
+    }
+}
+
+/**
+ * Set a variable, OVERWRITING whatever is there, but never clearing.
+ * Used only for values with no NETS source (tm_reference).
  *
  * @param {string} name variable name
  * @param {string} value value to write

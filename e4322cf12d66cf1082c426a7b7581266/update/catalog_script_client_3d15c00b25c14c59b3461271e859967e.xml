@@ -36,21 +36,47 @@
  * instead. If the label is ever re-activated, the setMandatory
  * branch below still works.
  *
+ * The set now holds 26 distribution lists (one per NNOC preference
+ * category, groups named 'Flash <Category>'); this script does not
+ * reference individual lists, so it needs no change when lists are
+ * added or removed.
+ *
  * Bound to the SET, so it reaches BOTH producers. g_form only;
  * every name guarded with hasField().
  * ══════════════════════════════════════════════════════════════ */
 function onLoad() {
-    if (g_form.hasField('flash_dist_required_label')) {
-        g_form.setMandatory('flash_dist_required_label', true)
-        return
+    /* Every NOC's set has its own label / "All" variable; a Flash form
+     * carries exactly one of them. */
+    var LABELS = [
+        'flash_dist_required_label',
+        'flash_dist_tmnsnoc_required_label',
+        'flash_dist_vso_required_label',
+        'flash_dist_edp_required_label',
+        'flash_dist_soa_required_label'
+    ]
+    for (var l = 0; l < LABELS.length; l++) {
+        if (g_form.hasField(LABELS[l])) {
+            g_form.setMandatory(LABELS[l], true)
+            return
+        }
     }
 
-    if (g_form.hasField('flash_dist_all')) {
-        g_form.showFieldMsg(
-            'flash_dist_all',
-            'Required: select at least one distribution list.',
-            'info'
-        )
+    var ALL_FIELDS = [
+        'flash_dist_all',
+        'flash_dist_tmnsnoc_all',
+        'flash_dist_vso_all',
+        'flash_dist_edp_all',
+        'flash_dist_soa_all'
+    ]
+    for (var a = 0; a < ALL_FIELDS.length; a++) {
+        if (g_form.hasField(ALL_FIELDS[a])) {
+            g_form.showFieldMsg(
+                ALL_FIELDS[a],
+                'Required: select at least one distribution list.',
+                'info'
+            )
+            return
+        }
     }
 }
 ]]></script>
@@ -74,7 +100,7 @@ function onLoad() {
         <table/>
         <type>onLoad</type>
         <ui_type>10</ui_type>
-        <va_supported>true</va_supported>
+        <va_supported>false</va_supported>
         <variable_set display_value="Distribution Lists">7f08ede098134d5e906f410abc852347</variable_set>
         <view/>
     </catalog_script_client>

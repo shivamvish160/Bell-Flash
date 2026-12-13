@@ -225,7 +225,7 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
      *                    flash_dist_* , flash_status_update, ...).
      *                    ONE json parameter rather than ~40
      *                    sysparm_* ones: the distribution-list set
-     *                    alone is 19 variables.
+     *                    alone is 27 variables (All + 26 lists).
      *
      * ── RESPONSE (JSON string) ──────────────────────────────────
      *   success  boolean
@@ -424,6 +424,7 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
     _displayDates: function (fields) {
         var display = {
             work_start: '',
+            work_end: '',
             due_date: '',
             service_affecting_start: '',
             service_affecting_end: '',
@@ -431,6 +432,7 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         if (!fields) return display
 
         display.work_start = this._toDisplay(fields.work_start)
+        display.work_end = this._toDisplay(fields.work_end)
         display.due_date = this._toDisplay(fields.due_date)
         display.service_affecting_start = this._toDisplay(fields.service_affecting_start)
         display.service_affecting_end = this._toDisplay(fields.service_affecting_end)
@@ -584,16 +586,18 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
 
         this._applyNetsFields(gr, fields)
 
-        /* No condition level or regions are known yet (NETS supplies
-         * neither -- see map()), so the title falls back to the
-         * ticket plus the NETS description. map().condition_level is
-         * a FORM-PREFILL heuristic and is deliberately NOT used by
-         * any sync path. */
+        /* On CREATE the payload is blank, so _netsPayload() SETS the
+         * condition level from NETS (MISC_INFO_3_EN only; '' when
+         * empty/unmatched). Regions are not known (NETS has none), so the
+         * title is [ticket] + condition level + NETS description;
+         * buildTitle() omits any part that is ''. */
+        var payload = this._netsPayload(fields, this._flash.blank())
+
         gr.setValue(
             'short_description',
             this._flash.buildTitle({
                 ticket: fields.nets_ticket,
-                conditionLevel: '',
+                conditionLevel: this._txt(payload.condition_level),
                 regionLabel: '',
                 shortDescription: fields.description,
             })
@@ -604,11 +608,17 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
          * chronologically, and the watermark remembers the newest id
          * posted so a later sync repeats none of it. Nothing is
          * posted here if the ticket has no worklog. */
-        var payload = this._netsPayload(fields, this._flash.blank())
         var posted = this.postWorklog(gr, fields.worklog, '')
         if (posted.newest_id) payload.nets_last_worklog_id = posted.newest_id
 
-        this._flash.set(gr, payload)
+        /* RAW answers (condition value + label, region ids + names),
+         * no Updated event (a new record gets the insert email), then
+         * the column-paired answers (description, dates, cause,
+         * severity) from the columns _applyNetsFields just set. On this
+         * not-yet-inserted record the form variables are parked as
+         * pending and applied by the async after-insert rule. */
+        this._writePayload(gr, payload, {})
+        new FlashAnswers().syncAnswersFromColumns(gr)
 
         var sysId = gr.insert()
         if (!sysId) {
@@ -651,6 +661,9 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         }
 
         var payload = this._flash.get(gr)
+        /* Raw answers BEFORE the sync, to tell a user-visible change
+         * from pure bookkeeping (nets_synced_on moves every time). */
+        var before = new FlashAnswers().read(gr)
         var changed = []
 
         /* Only NETS-owned columns. Everything the submitter composed
@@ -702,7 +715,11 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
          * the "Updated" notification behaves exactly as before. */
         netsPayload.last_save_mode = ''
 
-        this._flash.set(gr, netsPayload)
+        /* RAW answers without an event, then the column-paired answers
+         * from the NETS-owned columns set above. */
+        var answers = new FlashAnswers()
+        var visible = this._writePayload(gr, netsPayload, before)
+        answers.syncAnswersFromColumns(gr)
 
         if (!gr.update()) {
             result.message =
@@ -710,6 +727,12 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
             gs.error('[NetsTicketSync] update refused for ' + number)
             return result
         }
+
+        /* ONE Updated event, and only when something a reader sees
+         * changed (columns / title / NETS worklog, or a non-bookkeeping
+         * answer) -- the old business_impactVALCHANGES^OR
+         * group_listVALCHANGES trigger. A sync never touches group_list. */
+        if (changed.length || visible.length) answers.notifyUpdated(gr, '')
 
         result.success = true
         result.action = 'updated'
@@ -910,7 +933,9 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
      *   4. title rebuild        only when a title input changed
      *   5. opts.beforeJournals  hook (applyForm posts the NETS worklog)
      *   6. _postFormJournals    Status Update + Comments
-     *   7. FlashPayload.set + update()
+     *   7. raw answers (_writePayload) + paired answers
+     *      (FlashAnswers.syncAnswersFromColumns) + update(), then ONE
+     *      FlashAnswers.notifyUpdated() unless saveMode is 'save'
      *
      * ── MODES ───────────────────────────────────────────────────
      * DEFAULT (no flags -- the resubmission path): an EMPTY incoming
@@ -931,16 +956,15 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
      *                   or an answer is unreadable (validateFormAnswers)
      *   skipIfUnchanged   no write when nothing changed
      *   saveMode        'save' | 'send' (portal flash_record buttons)
-     *                   'save' -> payload.last_save_mode = 'save' (+ the
-     *                     post-write sys_mod_count), so the "Updated"
-     *                     notification's advanced condition SUPPRESSES
-     *                     the email for this write.
-     *                   'send' -> last_save_mode = 'send' and
-     *                     skipIfUnchanged is IGNORED: the user asked to
-     *                     send, so the write (payload stamp) happens even
-     *                     when no field changed, and the email goes out.
-     *                   absent (applyForm / NETS resubmission) ->
-     *                     last_save_mode = '' so it notifies as before.
+     *                   'save' -> NO Updated event for this write.
+     *                   'send' -> skipIfUnchanged is IGNORED: the user
+     *                     asked to send, so the write happens even when
+     *                     no field changed, and ONE event
+     *                     (parm1 'send') is fired after update().
+     *                   absent (applyForm / NETS resubmission) -> ONE
+     *                     event (parm1 '') after update().
+     *                   (last_save_mode / _mod are still stamped as
+     *                   bookkeeping answers.)
      *
      * The caller owns authorisation: pass a GlideRecordSecure when the
      * write must be decided by the platform ACLs (the portal does).
@@ -1046,7 +1070,7 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
 
         var unique = this._unique(changed)
         /* Send is a deliberate "notify now": it never skips, so the
-         * stamp below still changes business_impact and the email goes. */
+         * write happens and the Updated event is fired below. */
         if (opts.skipIfUnchanged && saveMode !== 'send' && !unique.length) {
             result.success = true
             result.action = 'none'
@@ -1054,28 +1078,39 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
             return result
         }
 
-        /* ── the form-update stamp ──────────────────────────────
-         * "NNOC Flash Notification - Updated" fires on
-         * business_impactVALCHANGES (or group_listVALCHANGES). A save
-         * that only posts a Status Update / Comment, or only changes
-         * columns, leaves the payload byte-identical -- and the
-         * notification would stay silent. Stamping here, ONLY on a
-         * path that is about to write (a no-change portal save has
-         * already returned above), guarantees every form write
-         * changes business_impact and therefore notifies. */
+        /* ── bookkeeping stamps (answers, not user-visible) ──────
+         * last_form_update_on: when this path last wrote.
+         * last_save_mode / _mod: the portal Save vs Send marker, kept
+         * for diagnostics. The email decision itself is made below,
+         * explicitly, via ONE FlashAnswers.notifyUpdated() call. */
         payload.last_form_update_on = new GlideDateTime().getValue()
-
-        /* ── Save vs Send marker (FlashPayload.blank) ────────────
-         * 'save' is paired with the sys_mod_count this record will
-         * carry AFTER this update, so the notification suppresses ONLY
-         * this exact write; the next write by any path expires it.
-         * No saveMode (resubmission) clears it -> notifies as before. */
         payload.last_save_mode = saveMode
         payload.last_save_mode_mod = saveMode === 'save' ? this._nextModCount(gr) : ''
 
-        /* Written ONCE, through FlashPayload, after every merge --
-         * business_impact is never touched directly. */
-        this._flash.set(gr, payload)
+        /* ── answers, written ONCE after every merge ───────────
+         * RAW values: the payload holds the condition LABEL and region
+         * NAMES in memory; _writePayload converts them (value + label,
+         * ids + names). When the form supplied regions, the submitted
+         * sys_ids are written verbatim rather than re-resolved by name.
+         * The latest Status Update / Comment become the visible answers. */
+        var answerStore = new FlashAnswers()
+        var before = answerStore.read(gr)
+        var raw = {}
+        var regionIds = this._flash.toArray(parsed.flash_regions)
+        if (regionIds.length && unique.indexOf('regions') >= 0) {
+            raw.flash_regions = regionIds.join(',')
+            raw.flash_sys_regions_names = this._flash.toArray(payload.regions).join(', ')
+        }
+        if (this._txt(parsed.flash_status_update)) raw.flash_status_update = this._txt(parsed.flash_status_update)
+        if (this._txt(parsed.flash_comments)) raw.flash_comments = this._txt(parsed.flash_comments)
+        this._writePayload(gr, payload, before, raw)
+
+        /* Column-paired answers (description, dates, cause, severity)
+         * from the columns just merged; the flash_dist_* checkboxes
+         * from group_list when it changed. */
+        answerStore.syncAnswersFromColumns(gr, {
+            distLists: unique.indexOf(this._flash.LIST_FIELD) >= 0,
+        })
 
         if (!gr.update()) {
             result.message =
@@ -1083,6 +1118,14 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
             gs.error('[NetsTicketSync] form update refused for ' + result.number)
             return result
         }
+
+        /* ── the Updated email: ONE event per write ─────────────
+         *   portal Save ('save')  -> no event
+         *   portal Send ('send')  -> event, even with no field change
+         *   resubmission ('')     -> event (a resubmit is a deliberate
+         *                            submit; a no-change write only
+         *                            happens without skipIfUnchanged) */
+        if (saveMode !== 'save') answerStore.notifyUpdated(gr, saveMode)
 
         result.success = true
         result.action = 'updated'
@@ -1105,6 +1148,49 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         }
         result.save_mode = saveMode
         return result
+    },
+
+    /**
+     * Write a payload as RAW answers WITHOUT an Updated event (every
+     * caller fires exactly one itself, after its update()).
+     *
+     * FlashPayload.toAnswers() turns the in-memory condition LABEL into
+     * the choice value + label and region NAMES into sys_ids + names.
+     * Region names -> ids is a name lookup, so when the names did not
+     * change the STORED raw ids/names are left untouched instead of
+     * being re-resolved. `raw` overrides individual answers verbatim
+     * (e.g. the sys_ids the form actually submitted).
+     *
+     * @param {GlideRecord} gr
+     * @param {Object} payload full payload (FlashPayload shape)
+     * @param {Object} before FlashAnswers.read() taken before the write
+     * @param {Object} [raw] {variable name: raw value}
+     * @return {Array} user-visible (non-bookkeeping) answer names that changed
+     */
+    _writePayload: function (gr, payload, before, raw) {
+        var store = new FlashAnswers()
+        var prior = before || {}
+        var copy = {}
+        for (var key in payload || {}) {
+            if (Object.prototype.hasOwnProperty.call(payload, key)) copy[key] = payload[key]
+        }
+
+        var storedNames = this._flash.toArray(prior.flash_sys_regions_names)
+        if (
+            (raw && Object.prototype.hasOwnProperty.call(raw, 'flash_regions')) ||
+            (this._txt(prior.flash_regions) && storedNames.length && this._sameSet(storedNames, copy.regions))
+        ) {
+            delete copy.regions
+        }
+
+        var values = this._flash.toAnswers(copy)
+        for (var name in raw || {}) {
+            if (Object.prototype.hasOwnProperty.call(raw, name)) values[name] = raw[name]
+        }
+
+        var visible = store.changedNames(prior, values)
+        store.write(gr, values, { notify: false })
+        return visible
     },
 
     /** sys_mod_count the record will carry after its next update(),
@@ -1360,6 +1446,9 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
             'flash_notification_start'
         )
         put('due_date', this._formDateTime(answers.flash_etr), 'flash_etr')
+        /* NETS-only End Date (incidentEndDate) -> work_end, same rules
+         * as work_start. */
+        put('work_end', this._formDateTime(answers.flash_end_date), 'flash_end_date')
 
         /* Flash severity 1-5 -> the mandatory impact + urgency pair.
          * `priority` is derived by the platform and never set, and
@@ -1421,8 +1510,9 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
             changed.push(key)
         }
 
-        /* The condition-level LABEL is stored, not the 1000-1007
-         * choice value -- same as the producer. */
+        /* The in-memory payload holds the condition-level LABEL;
+         * _writePayload stores it RAW (1000-1007 choice value in
+         * flash_condition_level + the label in flash_sys_condition_label). */
         put('condition_level', this._conditionLabel(answers.flash_condition_level))
         put('severity', answers.flash_severity)
 
@@ -1432,6 +1522,12 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         put('tm_reference', answers.flash_tm_reference)
         put('technology', answers.flash_technology)
         put('region_affected', answers.flash_region_affected)
+
+        /* NETS-only legacy-mapping fields (read-only on the form). */
+        put('service_type', answers.flash_service_type)
+        put('site', answers.flash_site)
+        put('equipment', answers.flash_equipment)
+        put('duration', answers.flash_duration)
 
         /* REGIONS REPLACE WHOLESALE when any were chosen -- a partial
          * merge of two region lists would be meaningless -- and the
@@ -1635,11 +1731,37 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         var raw = this._txt(value)
         if (!raw) return ''
 
-        /* Already internal 'yyyy-MM-dd HH:mm[:ss]'. */
-        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(raw)) return raw
-
-        /* ISO-8601 UTC, i.e. straight from NETS. */
+        /* ISO-8601 with a 'T' (and optional Z / offset), i.e. straight
+         * from NETS: carries its own zone, so _toDateTime() converts it. */
         if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(raw)) return this._toDateTime(raw)
+
+        /* 'yyyy-MM-dd HH:mm[:ss]' coming off the FORM is the SESSION
+         * USER'S DISPLAY value (the popup fills these variables with
+         * _toDisplay() output), NOT UTC. It used to be passed through
+         * verbatim and stored as UTC, shifting every resubmitted date by
+         * the user's offset. Interpreted in the user's timezone now:
+         * setDisplayValueInternal() (yyyy-MM-dd HH:mm:ss in the session
+         * timezone), then setDisplayValue() (session format), and only
+         * as a last resort setValue() (treat as internal UTC). */
+        var shaped = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(:\d{2})?$/.exec(raw)
+        if (shaped) {
+            var normalised = shaped[1] + ' ' + shaped[2] + (shaped[3] || ':00')
+            for (var a = 0; a < 3; a++) {
+                try {
+                    var local = new GlideDateTime()
+                    if (a === 0) local.setDisplayValueInternal(normalised)
+                    else if (a === 1) local.setDisplayValue(raw)
+                    else local.setValue(normalised)
+                    if (local.isValid && !local.isValid()) continue
+                    var internal = this._txt(local.getValue())
+                    if (internal) return internal
+                } catch (eShaped) {
+                    /* try the next conversion */
+                }
+            }
+            gs.warn('[NetsTicketSync] unreadable form date "' + raw + '"; ignoring it.')
+            return ''
+        }
 
         try {
             var gdt = new GlideDateTime()
@@ -1699,6 +1821,7 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
 
         put('description', fields.description)
         put('work_start', fields.work_start)
+        put('work_end', fields.work_end)
         put('due_date', fields.due_date)
         put('cause', fields.cause)
 
@@ -1724,18 +1847,37 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
      * @return {Object} payload to store
      */
     _netsPayload: function (fields, payload) {
-        /* fields.condition_level / condition_level_label are
-         * DELIBERATELY NOT read here (nor in _applyNetsFields): they
-         * are a form-prefill heuristic, and payload.condition_level is
-         * SUBMITTER-OWNED, so a NETS sync must never overwrite it. */
         payload.flash_type = this.FLASH_TYPE
         payload.nets_ticket = fields.nets_ticket
         payload.severity = fields.severity || payload.severity
 
+        /* CONDITION LEVEL: FILL-WHEN-EMPTY ONLY. payload.condition_level
+         * is SUBMITTER-OWNED once set, so a sync never overwrites it;
+         * but a record that has none yet (a fresh _create, or an
+         * incident created before this mapping) takes the NETS value
+         * (MISC_INFO_3_EN matched to a choice label; '' writes nothing).
+         * The LABEL is stored, as everywhere else. */
+        if (!this._txt(payload.condition_level) && fields.condition_level_label) {
+            payload.condition_level = fields.condition_level_label
+        }
+
         /* Only overwrite when NETS actually supplied something. */
         if (fields.nets_reference) payload.nets_reference = fields.nets_reference
+        if (fields.nets_external_id) payload.nets_external_id = fields.nets_external_id
         if (fields.technology) payload.technology = fields.technology
         if (fields.region_affected) payload.region_affected = fields.region_affected
+        if (fields.service_type) payload.service_type = fields.service_type
+        if (fields.site) payload.site = fields.site
+        if (fields.equipment) payload.equipment = fields.equipment
+        if (fields.duration) payload.duration = fields.duration
+
+        /* IMPACTS (incidentImpact[] summary): written ONLY when the
+         * submitter-owned Service impact is still empty -- never
+         * overwrites what a human typed. Skipped when NETS sent none. */
+        if (fields.impacts) {
+            payload.impacts = payload.impacts || {}
+            if (!this._txt(payload.impacts.service)) payload.impacts.service = fields.impacts
+        }
 
         /* Sync bookkeeping. nets_last_worklog_id is DELIBERATELY not
          * written here: it is the journal watermark and it must only
@@ -1785,9 +1927,11 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
      * ones as the activity log. Without it the newest NETS entry
      * would silently replace the submitter's own update in the email.
      *
-     * The timestamp is rendered in UTC (via _toDateTime, which parses
-     * the NETS ISO value as UTC), so the journal line always matches
-     * what NETS itself shows regardless of who reads it.
+     * The timestamp is rendered as text in EASTERN TIME
+     * (America/New_York, EST/EDT) and labelled 'ET', matching the
+     * legacy NETS Flash ("startTime (EST)"), regardless of who reads it:
+     *   '2026-11-18T05:18:55Z' -> '2026-11-18 00:18:55 ET'
+     * See _easternText().
      *
      * @param {Object} entry one element of map().worklog
      * @return {string} '' when there is nothing to post
@@ -1800,7 +1944,7 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         if (!details && !id) return ''
 
         var header = [this._txt(entry.type) || 'WORKLOG']
-        var when = this._toDateTime(entry.created)
+        var when = this._easternText(entry.created)
         if (when) header.push(when)
         var by = this._txt(entry.by)
         if (by) header.push(by)
@@ -1954,14 +2098,15 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
      * plus the `worklog` array (the activity log), which is the one
      * list that IS kept in full because the Flash email renders it.
      *
-     * CONDITION LEVEL IS DERIVED, NOT MAPPED (user decision). NETS
-     * has no condition-level field, so `condition_level` /
-     * `condition_level_label` are a HEURISTIC over the NETS ticket
-     * `state` -- see _conditionFromState(). They exist ONLY for the
-     * catalog-form PREFILL (prefillFromClient -> the popup). The
-     * background sync paths (_create / _update / applyForm, via
-     * _applyNetsFields and _netsPayload) never read them, so a NETS
-     * sync can never overwrite a condition level a human chose.
+     * CONDITION LEVEL follows the legacy mapping (misInfo3): the
+     * miscellaneousInfo MISC_INFO_3_EN text matched to a
+     * flash_condition_level choice label; '' when it is empty or
+     * unmatched (STRICT: no fallback). The popup overwrites the form with it, the lookup
+     * fills it when empty, and _netsPayload() SETS it on create and
+     * only FILLS it when empty on update -- so a NETS sync can never
+     * overwrite a condition level a human chose.
+     *
+     * Field mapping is documented in docs/nets-rest-field-mapping.md.
      *
      * TWO FIELDS ARE DELIBERATELY NOT MAPPED, because no honest
      * mapping exists:
@@ -1984,22 +2129,34 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         var worklog = this._worklogList(d.worklog)
         var newest = worklog.length ? worklog[0] : null
 
-        /* FORM PREFILL ONLY -- derived from the NETS state, see
-         * _conditionFromState(). Never consumed by the sync paths. */
-        var condition = this._conditionFromState(d.state)
+        /* STRICT: miscellaneousInfo MISC_INFO_3_EN ONLY, matched to a
+         * flash_condition_level choice by LABEL (trim, case-insensitive).
+         * Empty or unmatched -> '' (NO fallback to the NETS state), so
+         * the form field is left EMPTY for the submitter to choose.
+         * Consumed by the popup / lookup and by _netsPayload (set on
+         * create, fill-when-empty on update; '' never writes). */
+        var condition = this._conditionFromMisc(this._misc(d, 'MISC_INFO_3_EN')) || {
+            value: '',
+            label: '',
+        }
 
         return {
             nets_ticket: this._txt(d.id),
 
             /* Choice VALUE of variable flash_condition_level
-             * (1000-1007) and its label. HEURISTIC, not a NETS field. */
+             * (1000-1007) and its label. */
             condition_level: condition.value,
             condition_level_label: condition.label,
 
+            /* LEGACY reference_no <- inNumber: the NETS incident id,
+             * e.g. 'IN0000033439760' (same as nets_ticket). */
+            nets_reference: this._txt(d.id),
+
             /* externalId is the NETS-side correlation of the
              * originating alarm, e.g.
-             * 'STINGER_LIM-RESET_D_CR_F916655F_1'. */
-            nets_reference: this._txt(d.externalId),
+             * 'STINGER_LIM-RESET_D_CR_F916655F_1'. Was nets_reference;
+             * kept in the payload as nets_external_id. */
+            nets_external_id: this._txt(d.externalId),
             tm_reference: '',
 
             /* 'SEV 3 - LOW' -> '3'. Taken from `severity`, NOT from
@@ -2009,32 +2166,51 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
              * other). */
             severity: this._severityDigit(d.severity),
 
-            /* Equipment type is the most specific technology signal
-             * ('7750 SR-12', 'ROBOT'); the managed-object category
-             * ('TECHNOLOGY', 'NGCE') is the fallback. */
-            technology: this._en(mo.equipmentType) || this._en(mo.category),
+            /* LEGACY technology <- category: managedObject.category.caEn,
+             * e.g. 'TECHNOLOGY'. (Was equipmentType-first; equipment
+             * type now has its own `equipment` key.) */
+            technology: this._en(mo.category),
 
-            /* The managed-object category on its own, e.g.
-             * {caEn: 'TECHNOLOGY', caFr: 'TECHNOLOGIE'} -> 'TECHNOLOGY'.
-             * Bilingual node, so the English half via _en(). Kept
-             * separately from `technology` (equipment type) because
-             * the portal Flash list shows both. */
+            /* The managed-object category on its own (same value as
+             * `technology`), kept as nets_category for the portal list. */
             category: this._en(mo.category),
 
-            /* Only CLLI codes are populated, so the affected region
-             * is reported as the location CLLI. */
-            region_affected: this._txt(loc.locationClli) || this._txt(mo.equipmentClli),
+            /* LEGACY equipment <- managedObject.equipmentType.caEn,
+             * e.g. '7750 SR-12'. */
+            equipment: this._en(mo.equipmentType),
 
-            /* `description` is the short alarm text; longDescription
-             * repeats it or adds detail. Prefer the short one and
-             * fall back. */
-            description: this._txt(d.description) || this._txt(d.longDescription),
-            cause: this._txt(d.rootCauseDescription),
+            /* STRICT: site <- resourceLocation.locationClli ONLY (no
+             * equipmentClli fallback). region_affected carries the same
+             * single source (it always held the CLLI). Empty -> ''. */
+            site: this._txt(loc.locationClli),
+            region_affected: this._txt(loc.locationClli),
 
-            /* When the fault began -- the Flash "notification start".
-             * Falls back to ticket creation if NETS omits it. */
-            work_start: this._toDateTime(d.incidentStartDate || d.creationDate),
+            /* LEGACY service_type <- misInfo1 -> MISC_INFO_1_EN. */
+            service_type: this._misc(d, 'MISC_INFO_1_EN'),
+
+            /* STRICT: description <- rootCauseDescription ONLY (no
+             * description / longDescription fallback). Empty -> ''. */
+            description: this._en(d.rootCauseDescription),
+
+            /* LEGACY root_cause <- rootCauseDevice (NOT
+             * rootCauseDescription, which now feeds description). */
+            cause: this._en(d.rootCauseDevice),
+
+            /* STRICT: start_date <- incidentStartDate ONLY (no
+             * creationDate fallback); end_date <- incidentEndDate; etr <-
+             * expectedResolutionDate. Internal UTC values, '' when empty. */
+            work_start: this._toDateTime(d.incidentStartDate),
+            work_end: this._toDateTime(d.incidentEndDate),
             due_date: this._toDateTime(d.expectedResolutionDate),
+
+            /* STRICT: duration <- incidentDurationText ONLY (no
+             * serviceAffectingDurationText fallback). Empty -> ''. */
+            duration: this._en(d.incidentDurationText),
+
+            /* LEGACY impactInfos <- incidentImpact[], as a text summary
+             * ('' when NETS sends none). Only ever written where the
+             * target is empty. */
+            impacts: this._impactsText(d.incidentImpact),
 
             nets_state: this._txt(d.state),
             nets_last_update: this._toDateTime(d.lastUpdate),
@@ -2189,37 +2365,250 @@ NetsTicketSync.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         return { value: value || this.CONDITION_FALLBACK_VALUES[label] || '', label: label }
     },
 
-    /** 'SEV 3 - LOW' -> '3'; '' when no 1-5 banding is present. */
-    _severityDigit: function (node) {
-        var match = /([1-5])/.exec(this._en(node))
-        return match ? match[1] : ''
+    /**
+     * The trimmed value of a NETS miscellaneousInfo[] entry by name,
+     * e.g. _misc(d, 'MISC_INFO_3_EN'). '' when the list, the entry or
+     * its value is missing / null. Bilingual {caEn} values go through
+     * _en(), so '[object Object]' / 'null' can never leak out.
+     */
+    _misc: function (d, name) {
+        var list = d && d.miscellaneousInfo
+        if (!list || !list.length) return ''
+        for (var i = 0; i < list.length; i++) {
+            var item = list[i]
+            if (item && this._txt(item.name) === name) return this._en(item.value)
+        }
+        return ''
+    },
+
+    /** Source-defined flash_condition_level choices
+     *  (variable-sets-flash.now.ts), used only when the question_choice
+     *  lookup cannot run. */
+    CONDITION_CHOICES: {
+        'LOSS OF SERVICE': '1000',
+        'SERVICE RESTORED': '1001',
+        'EMERGENCY RELEASE': '1002',
+        'SERVICE DEGRADATION': '1003',
+        'THREATENING CONDITION': '1004',
+        'THREATENING CONDITION WITH UNPROTECTED FACILITIES': '1005',
+        PENDING: '1006',
+        CLOSED: '1007',
     },
 
     /**
-     * ISO-8601 UTC -> the platform's internal datetime string.
-     * NETS sends '2026-11-18T05:00:36Z'; GlideDateTime needs
-     * 'yyyy-MM-dd HH:mm:ss'. Parsed as UTC explicitly so the value
-     * is not shifted by the running user's timezone.
+     * LEGACY misInfo3 (MISC_INFO_3_EN text, e.g. 'LOSS OF SERVICE')
+     * -> the flash_condition_level choice whose LABEL matches
+     * (trimmed, case-insensitive).
+     * @return {Object|null} {value, label}; null when empty/unmatched
+     *         (the caller then leaves the condition level '').
+     */
+    _conditionFromMisc: function (text) {
+        var wanted = this._txt(text).replace(/\s+/g, ' ').toLowerCase()
+        if (!wanted) return null
+
+        try {
+            var choice = new GlideRecord('question_choice')
+            choice.addQuery('question.name', 'flash_condition_level')
+            choice.addQuery('inactive', false)
+            choice.query()
+            while (choice.next()) {
+                var label = this._txt(choice.getValue('text'))
+                if (label.replace(/\s+/g, ' ').toLowerCase() === wanted) {
+                    return { value: this._txt(choice.getValue('value')), label: label }
+                }
+            }
+        } catch (e) {
+            gs.warn('[NetsTicketSync] condition level lookup failed for "' + text + '": ' + e)
+        }
+
+        for (var known in this.CONDITION_CHOICES) {
+            if (!Object.prototype.hasOwnProperty.call(this.CONDITION_CHOICES, known)) continue
+            if (known.toLowerCase() === wanted) {
+                return { value: this.CONDITION_CHOICES[known], label: known }
+            }
+        }
+
+        gs.warn(
+            '[NetsTicketSync] MISC_INFO_3_EN "' +
+                text +
+                '" matches no condition level choice; condition level left empty.'
+        )
+        return null
+    },
+
+    /**
+     * LEGACY getSeverityId(severity name): 'SEV 3 - LOW' -> '3'.
+     * Anchored to the SEV banding on caEn ONLY, so a stray
+     * digit elsewhere can never be taken. The result is always a valid
+     * flash_severity choice value ('1'-'5'); otherwise the raw value is
+     * logged and '' returned.
+     */
+    _severityDigit: function (node) {
+        /* STRICT: severity.caEn ONLY (no caFr fallback). */
+        var pattern = /SEV\s*([1-5])\b/i
+        var en = this._en(node)
+        var match = pattern.exec(en)
+        if (match) return match[1]
+
+        if (en) gs.warn('[NetsTicketSync] unrecognised NETS severity "' + en + '"; left empty.')
+        return ''
+    },
+
+    /**
+     * A NETS timestamp -> epoch milliseconds (UTC), or null.
+     *
+     * Accepts 'yyyy-MM-ddTHH:mm[:ss[.SSS]]' and the same with a space
+     * instead of 'T', followed by an optional zone:
+     *   'Z' or nothing  -> UTC
+     *   '+HH:mm' / '-HH:mm' / '+HHmm' -> converted to UTC
+     * Pure ECMAScript (Date.UTC), so it behaves identically in any
+     * scope and never depends on the session timezone.
+     */
+    _isoMillis: function (iso) {
+        var raw = this._txt(iso)
+        if (!raw) return null
+
+        var m =
+            /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,9}))?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(
+                raw
+            )
+        if (!m) return null
+
+        var ms = Date.UTC(
+            parseInt(m[1], 10),
+            parseInt(m[2], 10) - 1,
+            parseInt(m[3], 10),
+            parseInt(m[4], 10),
+            parseInt(m[5], 10),
+            m[6] ? parseInt(m[6], 10) : 0,
+            m[7] ? parseInt((m[7] + '00').substring(0, 3), 10) : 0
+        )
+        if (isNaN(ms)) return null
+
+        var zone = m[8] ? m[8].toUpperCase() : 'Z'
+        if (zone !== 'Z') {
+            var digits = zone.replace(':', '')
+            var sign = digits.charAt(0) === '-' ? -1 : 1
+            var offsetMin =
+                parseInt(digits.substring(1, 3), 10) * 60 + parseInt(digits.substring(3, 5), 10)
+            /* local = UTC + offset  =>  UTC = local - offset */
+            ms -= sign * offsetMin * 60000
+        }
+        return ms
+    },
+
+    /** Epoch ms -> 'yyyy-MM-dd HH:mm:ss' of the UTC fields of that instant. */
+    _formatUtcFields: function (ms) {
+        var t = new Date(ms)
+        function pad(n) {
+            return (n < 10 ? '0' : '') + n
+        }
+        return (
+            t.getUTCFullYear() +
+            '-' +
+            pad(t.getUTCMonth() + 1) +
+            '-' +
+            pad(t.getUTCDate()) +
+            ' ' +
+            pad(t.getUTCHours()) +
+            ':' +
+            pad(t.getUTCMinutes()) +
+            ':' +
+            pad(t.getUTCSeconds())
+        )
+    },
+
+    /**
+     * A NETS timestamp -> the platform's INTERNAL (UTC) datetime
+     * string 'yyyy-MM-dd HH:mm:ss'. Offsets are honoured (see
+     * _isoMillis), so '2026-11-18T04:47:15Z' -> '2026-11-18 04:47:15'
+     * and '2026-11-17T23:47:15-05:00' -> '2026-11-18 04:47:15'.
+     * The old parser ignored any offset and the fractional part.
      * @return {string} '' when absent or unparseable
      */
     _toDateTime: function (iso) {
         var raw = this._txt(iso)
         if (!raw) return ''
 
-        var match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})/.exec(raw)
-        if (!match) {
+        var ms = this._isoMillis(raw)
+        if (ms === null) {
             gs.warn('[NetsTicketSync] unrecognised NETS date "' + raw + '"; ignoring it.')
             return ''
         }
+        return this._formatUtcFields(ms)
+    },
 
-        try {
-            var gdt = new GlideDateTime()
-            gdt.setValueUTC(match[1] + ' ' + match[2], 'yyyy-MM-dd HH:mm:ss')
-            return gdt.getValue()
-        } catch (e) {
-            gs.warn('[NetsTicketSync] could not convert NETS date "' + raw + '": ' + e)
-            return ''
+    /**
+     * America/New_York UTC offset, in minutes, at an instant: -240
+     * (EDT) from the 2nd Sunday of March 02:00 local (07:00 UTC) to
+     * the 1st Sunday of November 02:00 local (06:00 UTC), else -300
+     * (EST). Current US rule (since 2007), computed in pure
+     * ECMAScript because a timezone-specific GlideDateTime rendering
+     * (setTZ / TimeZone) is not available to scoped applications.
+     */
+    _easternOffsetMinutes: function (ms) {
+        var year = new Date(ms).getUTCFullYear()
+        function nthSunday(month, n) {
+            var firstDow = new Date(Date.UTC(year, month, 1)).getUTCDay()
+            return 1 + ((7 - firstDow) % 7) + (n - 1) * 7
         }
+        var dstStart = Date.UTC(year, 2, nthSunday(2, 2), 7, 0, 0)
+        var dstEnd = Date.UTC(year, 10, nthSunday(10, 1), 6, 0, 0)
+        return ms >= dstStart && ms < dstEnd ? -240 : -300
+    },
+
+    /**
+     * A NETS timestamp rendered as TEXT in Eastern time, labelled 'ET':
+     *   '2026-11-18T05:18:55Z' -> '2026-11-18 00:18:55 ET'
+     * Used wherever NETS times are written as text (the work_notes
+     * journal header). '' when absent or unparseable.
+     */
+    _easternText: function (iso) {
+        var ms = this._isoMillis(iso)
+        if (ms === null) return ''
+        return this._formatUtcFields(ms + this._easternOffsetMinutes(ms) * 60000) + ' ET'
+    },
+
+    /**
+     * LEGACY impactInfos <- incidentImpact[] as a text summary, one
+     * line per element. The element shape is not yet seen on a live
+     * ticket, so it is read defensively: every non-null scalar value
+     * and every bilingual {caEn, caFr} node (English half) is kept,
+     * joined with ' - '; nested arrays / other objects are skipped.
+     * '' when the array is absent or empty.
+     */
+    _impactsText: function (list) {
+        if (!list || !list.length) return ''
+
+        var lines = []
+        for (var i = 0; i < list.length; i++) {
+            var item = list[i]
+            if (item === null || item === undefined) continue
+
+            if (typeof item !== 'object') {
+                var single = this._txt(item)
+                if (single) lines.push(single)
+                continue
+            }
+
+            var parts = []
+            for (var key in item) {
+                if (!Object.prototype.hasOwnProperty.call(item, key)) continue
+                if (key.charAt(0) === '@') continue // '@type' markers
+                var value = item[key]
+                var text = ''
+                if (value && typeof value === 'object') {
+                    if (Array.isArray(value)) continue
+                    if (!('caEn' in value) && !('caFr' in value)) continue
+                    text = this._en(value) || this._txt(value.caFr)
+                } else {
+                    text = this._txt(value)
+                }
+                if (text) parts.push(text)
+            }
+            if (parts.length) lines.push(parts.join(' - '))
+        }
+        return lines.join('\n')
     },
 
     /**

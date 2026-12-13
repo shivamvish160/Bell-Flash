@@ -60,7 +60,7 @@ function onChange(control, oldValue, newValue, isLoading) {
         <table/>
         <type>onChange</type>
         <ui_type>10</ui_type>
-        <va_supported>true</va_supported>
+        <va_supported>false</va_supported>
         <variable_set display_value="Ticket Information">2851a83bbd314b94811d6eb4e1ca9f47</variable_set>
         <view/>
     </catalog_script_client>

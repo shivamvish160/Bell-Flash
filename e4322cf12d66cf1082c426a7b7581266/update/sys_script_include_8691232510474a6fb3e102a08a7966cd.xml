@@ -185,8 +185,12 @@ FlashPromotion.prototype = {
             )
         }
 
-        /* Idempotency -- the payload is the marker. */
-        if (gr.getValue(this.flash.PAYLOAD_FIELD)) {
+        /* Idempotency -- the legacy payload OR any Flash answer is the
+         * marker. Since the answers data model (pass 1) no submission
+         * writes business_impact any more, so the answers check is
+         * what keeps this safety net from overwriting real answers
+         * with the blank values `gr.variables` returns. */
+        if (gr.getValue(this.flash.PAYLOAD_FIELD) || new FlashAnswers().hasAnswers(gr.getUniqueValue())) {
             return this._result(
                 true,
                 true,

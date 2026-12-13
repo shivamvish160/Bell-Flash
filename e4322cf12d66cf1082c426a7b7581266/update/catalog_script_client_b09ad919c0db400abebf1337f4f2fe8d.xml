@@ -70,6 +70,17 @@ function onLoad() {
      * requirement itself is enforced by the submit guard, which
      * refuses to submit without a ticket and says why. */
     g_form.setMandatory('flash_ticket_number', false)
+
+    /* HIDDEN, not retired: NETS reference and TM reference are kept
+     * ACTIVE so the lookup popup still fills them and their values
+     * are still submitted into the FlashPayload JSON. setDisplay
+     * only removes them from view, so no data is lost. */
+    var hiddenFields = ['flash_nets_reference', 'flash_tm_reference']
+    for (var i = 0; i < hiddenFields.length; i++) {
+        if (g_form.hasField(hiddenFields[i])) {
+            g_form.setDisplay(hiddenFields[i], false)
+        }
+    }
 }
 ]]></script>
         <sys_class_name>catalog_script_client</sys_class_name>
@@ -92,7 +103,7 @@ function onLoad() {
         <table/>
         <type>onLoad</type>
         <ui_type>10</ui_type>
-        <va_supported>true</va_supported>
+        <va_supported>false</va_supported>
         <variable_set display_value="Ticket Information">2851a83bbd314b94811d6eb4e1ca9f47</variable_set>
         <view/>
     </catalog_script_client>

@@ -728,7 +728,7 @@ $bfrd-label-bg: #eef3fa;
             short_description: txt(inc.getValue('short_description')),
             status: status,
             status_class: STATUS_CLASS[status.toUpperCase()] || '',
-            type_label: isNets ? 'NETS' : (isExecutive ? 'Executive' : 'General')
+            type_label: isNets ? 'NETS' : (isExecutive ? 'Executive' : (flash.nocLabelOf(inc) || 'General'))
         };
 
         /* ── read-only: Executive outage details (NAS) ──────────── */
@@ -749,8 +749,9 @@ $bfrd-label-bg: #eef3fa;
                 field(gs.getMessage('NETS ticket'), inc.getValue('correlation_id')),
                 field(gs.getMessage('NETS reference'), p.nets_reference),
                 field(gs.getMessage('Technology'), p.nets_category),
-                field(gs.getMessage('System'), p.technology),
-                field(gs.getMessage('Site'), p.region_affected),
+                /* STRICT: System = equipment ONLY, Site = site ONLY. */
+                field(gs.getMessage('System'), p.equipment),
+                field(gs.getMessage('Site'), p.site),
                 field(gs.getMessage('TM reference'), p.tm_reference)
             ]);
         }
@@ -855,11 +856,19 @@ $bfrd-label-bg: #eef3fa;
             regionTicks[opt.sys_id] = !!(stored[opt.name] || stored[opt.sys_id]);
         }
 
-        var dist = flash.distListsToProducer(inc.getValue(flash.LIST_FIELD));
+        /* Only this Flash's own NOC distribution lists. */
+        var noc = flash.nocOf(inc) || 'nnoc';
+        var dist = flash.distListsToProducer(inc.getValue(flash.LIST_FIELD), noc);
+        var nocPrefix = new RegExp('^Flash ' + flash.NOC_LABELS[noc] + ' ');
         data.distOptions = [];
-        for (var variable in flash.DIST_LIST_CHECKBOXES) {
-            if (flash.DIST_LIST_CHECKBOXES.hasOwnProperty(variable))
-                data.distOptions.push({ name: variable, label: flash.DIST_LIST_CHECKBOXES[variable] });
+        var nocVars = flash.distListVarsFor(noc);
+        for (var dv = 0; dv < nocVars.length; dv++) {
+            /* Group names are 'Flash <NOC> <Category>'; show the bare
+             * category, matching the catalog checkbox labels. */
+            data.distOptions.push({
+                name: nocVars[dv],
+                label: String(flash.DIST_LIST_CHECKBOXES[nocVars[dv]]).replace(nocPrefix, '')
+            });
         }
 
         data.form = {

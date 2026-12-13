@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>false</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>incident</collection>
+        <condition/>
+        <description>Async after insert on Bell Flash incidents: applies form-variable answers parked in flash_sys_pending_answers onto the platform-created question_answer rows, then clears the stash.</description>
+        <execute_function>false</execute_function>
+        <filter_condition table="incident">correlation_displaySTARTSWITHBell Flash<item endquery="false" field="correlation_display" goto="false" newquery="false" operator="STARTSWITH" or="false" value="Bell Flash"/>
+        </filter_condition>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Bell Flash - apply pending answers</name>
+        <order>1000</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * Bell Flash -- apply PENDING answers after insert (async).
+ *
+ * A Flash incident created by a record producer (or any script that
+ * calls FlashPayload.set / FlashAnswers.write BEFORE the insert) may
+ * have FORM-variable answers that could not be written yet: the
+ * platform creates its own question_answer row for every active
+ * form variable AFTER the insert, so writing one beforehand would
+ * produce a duplicate (and question_answer rows cannot be deleted
+ * from this scope). FlashAnswers.write() therefore parks those
+ * values in the inactive flash_sys_pending_answers answer.
+ *
+ * This rule runs ASYNC after insert -- after the producer
+ * transaction has committed and the platform rows exist -- and
+ * applies them IN PLACE (update the platform row, insert only when
+ * none exists, e.g. for a scripted insert), then clears the stash.
+ *
+ * Readers never depend on this having run: FlashAnswers.read()
+ * overlays pending values. See docs/flash-answers-design.md.
+ */
+;(function executeRule(current, previous /*null when async*/) {
+    try {
+        var applied = new FlashAnswers().applyPending(current.getUniqueValue())
+        if (applied) {
+            gs.info(
+                '[FlashAnswers] applied ' + applied + ' pending answer(s) to ' + current.getValue('number')
+            )
+        }
+    } catch (e) {
+        gs.error('[FlashAnswers] applying pending answers to ' + current.getValue('number') + ' failed: ' + e)
+    }
+})(current, previous)
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-04 13:15:12</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>d4d9d227e85f4e7492c97b432ed029e2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash - apply pending answers</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_script_d4d9d227e85f4e7492c97b432ed029e2</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-04 13:15:12</sys_updated_on>
+        <template/>
+        <when>async_always</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=d4d9d227e85f4e7492c97b432ed029e2"/>
+</record_update>

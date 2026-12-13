@@ -15,43 +15,43 @@
  * one layer below the producer:
  *
  *   no existing incident  -> return, the insert proceeds untouched
- *   existing incident     -> merge `current` onto it, update it,
- *                            then abort the insert so no duplicate
- *                            row is ever created
+ *   existing incident     -> merge the submission onto it, update
+ *                            it, then abort the insert
  *
- * Because the insert is aborted rather than committed-then-cleaned,
- * no transient row exists at any point. That matters: the "NNOC
- * Flash Notification" email triggers on
- * `correlation_displaySTARTSWITHBell Flash`, so a create-then-merge
- * approach would email the whole contributor group on every refresh.
+ * ⚠️ See src/fluent/business-rules-flash.now.ts: from this scope the
+ * platform may REFUSE setAbortAction on the global incident table, in
+ * which case the insert still proceeds. The client onSubmit guard
+ * (flash-submit-guard.js) normally cancels a resubmission before it
+ * gets here (it calls NetsTicketSync.applyForm instead).
  *
  * ── THE KEY ───────────────────────────────────────────────────
- * OOB `correlation_id` (the NETS ticket number, already written by
- * both producers) + `correlation_display` = 'Bell Flash - NETS'.
- * No new field. This is the same test NetsTicketSync.findIncident()
- * and prefill() use, so the popup's "this will UPDATE INC0012345"
- * promise and what actually happens here cannot drift apart.
+ * OOB `correlation_id` (the NETS ticket number) + `correlation_display`
+ * = 'Bell Flash - NETS'. Same test as NetsTicketSync.findIncident()
+ * and the producer's existingNetsFlash().
+ *
+ * ── WHERE THE SUBMITTED ANSWERS COME FROM (pass 2b) ───────────
+ * `current` is not inserted yet, so FlashPayload.get(current) /
+ * FlashAnswers.read(current) cannot see the submitted form answers
+ * (the platform writes those question_answer rows AFTER the insert).
+ * On a resubmission the producer pre-insert script therefore STASHES
+ * the raw answers in the in-memory business_impact column of
+ * `current` (FlashAnswers.stashResubmit) and writes NO answer rows.
+ * This rule takes (and clears) that stash first thing, so it is never
+ * persisted. Column-paired answers (description, dates, root cause,
+ * severity) travel as current's COLUMNS, Status Update / Comments as
+ * current's journals and the distribution lists as group_list.
+ * See docs/flash-answers-design.md, "Pass 2b".
  *
  * ── OWNERSHIP ─────────────────────────────────────────────────
- * This is a RESUBMISSION of the form, so unlike a background NETS
- * sync the submitter has just answered every question. Every
- * answered value therefore wins. The one rule is that an EMPTY
- * incoming value never clears a populated one -- NETS sends null for
- * expectedResolutionDate and rootCauseDescription on most tickets,
- * and a refresh must not wipe a date or cause someone filled in by
- * hand.
- *
- * `opened_by` / `caller_id` are deliberately NOT merged: the
- * original submitter stays the owner, otherwise whoever last hit
- * refresh would silently take over the record (and could lock the
- * original author out, since a non-itil user only reads rows where
- * they are opened_by / caller_id / watch_list).
- *
- * `state` is not merged either -- reopening a resolved incident is a
- * decision for a human, not a side effect of a NETS refresh.
+ * A RESUBMISSION: every answered value wins; an EMPTY incoming value
+ * never clears a populated one. Regions replace wholesale when any
+ * were chosen; impacts / residential merge per leaf (each leaf is its
+ * own answer, so the per-answer rule is exactly that).
+ * `opened_by` / `caller_id` and `state` are deliberately NOT merged.
  */
 ;(function executeRule(current, previous /*null when async*/) {
     var flash = new FlashPayload()
+    var answers = new FlashAnswers()
     var EXPECTED = flash.correlationDisplay('NETS')
 
     /** Trimmed string, treating 'null'/'undefined' as empty. */
@@ -61,14 +61,26 @@
         return raw === 'null' || raw === 'undefined' ? '' : raw
     }
 
-    var ticket = txt(current.getValue('correlation_id'))
-    if (!ticket) return // nothing to key on
+    /* Taken FIRST and cleared from current, whatever happens below. */
+    var stash = answers.takeResubmit(current)
 
-    /* ── find the incident already holding this ticket ──────────
-     * `current` is not in the database yet on a before-insert, so a
-     * query cannot return it; the sys_id exclusion below is pure
-     * defence in case that ever changes. Oldest first, so a historic
-     * duplicate cannot shadow the original. */
+    /** The insert is going ahead after all: give the new record the
+     *  answers the pre-insert script withheld. System answers are
+     *  written directly; form answers are parked as pending (the
+     *  platform writes its own rows after the insert). */
+    function keepOnCurrent() {
+        if (stash) answers.write(current, stash, { notify: false })
+    }
+
+    var ticket = txt(current.getValue('correlation_id'))
+    if (!ticket) {
+        keepOnCurrent()
+        return // nothing to key on
+    }
+
+    /* `current` is not in the database yet; the sys_id exclusion is
+     * pure defence. Oldest first, so a historic duplicate cannot
+     * shadow the original. */
     var existing = new GlideRecord('incident')
     existing.addQuery('correlation_id', ticket)
     existing.addQuery('correlation_display', EXPECTED)
@@ -77,15 +89,23 @@
     existing.setLimit(1)
     existing.query()
 
-    if (!existing.next()) return // first submission -> let it insert
+    if (!existing.next()) {
+        keepOnCurrent()
+        return // first submission -> let it insert
+    }
 
     var number = existing.getValue('number')
     var changed = []
 
-    /**
-     * Copy a column across unless the incoming value is empty or
-     * identical.
-     */
+    if (!stash) {
+        gs.warn(
+            '[FlashNetsUpsert] no resubmission stash on the submission for ' +
+                ticket +
+                '; merging the incident columns and journals only.'
+        )
+    }
+
+    /** Copy a column across unless the incoming value is empty or identical. */
     function put(column) {
         var incoming = txt(current.getValue(column))
         if (!incoming) return
@@ -98,74 +118,17 @@
     put('short_description')
     put('description')
     put('work_start')
+    put('work_end')
     put('due_date')
     put('cause')
     put('impact')
     put('urgency')
 
-    /* Distribution lists. Only when something was ticked, so an
-     * empty selection never clears an existing audience. */
+    /* Distribution lists. Only when something was ticked, so an empty
+     * selection never clears an existing audience. */
     put(flash.LIST_FIELD)
 
-    /* ── the JSON payload ──────────────────────────────────────
-     * Merged key by key rather than overwritten, so the NETS sync
-     * bookkeeping already on the record (nets_last_worklog_id,
-     * nets_synced_on, nets_state, ...) survives a form resubmission
-     * that knows nothing about it. */
-    var incoming = flash.get(current)
-    var payload = flash.get(existing)
-
-    var SCALARS = [
-        'flash_type',
-        'condition_level',
-        'severity',
-        'nets_ticket',
-        'nets_reference',
-        'tm_reference',
-        'technology',
-        'region_affected',
-    ]
-
-    for (var i = 0; i < SCALARS.length; i++) {
-        var key = SCALARS[i]
-        var value = txt(incoming[key])
-        if (value && value !== txt(payload[key])) {
-            payload[key] = value
-            changed.push(key)
-        }
-    }
-
-    /* Regions: replace wholesale when any were chosen (a partial
-     * merge of two region lists would be meaningless), keep the
-     * existing list when none were. */
-    if (incoming.regions && incoming.regions.length) {
-        payload.regions = incoming.regions
-        changed.push('regions')
-    }
-
-    /* Nested groups -- same empty-never-clears rule per leaf. */
-    var GROUPS = ['impacts', 'residential']
-    for (var g = 0; g < GROUPS.length; g++) {
-        var group = GROUPS[g]
-        var from = incoming[group] || {}
-        payload[group] = payload[group] || {}
-        for (var leaf in from) {
-            if (!Object.prototype.hasOwnProperty.call(from, leaf)) continue
-            var leafValue = txt(from[leaf])
-            if (leafValue && leafValue !== txt(payload[group][leaf])) {
-                payload[group][leaf] = leafValue
-                changed.push(group + '.' + leaf)
-            }
-        }
-    }
-
-    flash.set(existing, payload)
-
-    /* ── journals ──────────────────────────────────────────────
-     * Journal fields are append-only, so assigning adds an entry
-     * rather than replacing one. Only append when the submitter
-     * actually typed something this time, otherwise every refresh
-     * would post an empty note. */
+    /* ── journals (append-only) ─────────────────────────────── */
     var statusUpdate = txt(current.work_notes)
     if (statusUpdate) {
         existing.work_notes = statusUpdate
@@ -190,54 +153,87 @@
                 '; allowing the insert instead.'
         )
         gs.addErrorMessage(
-            'Could not update the existing notification ' +
-                number +
-                ', so a new one was created instead.'
+            'Could not update the existing notification ' + number + ', so a new one was created instead.'
         )
+        keepOnCurrent()
         return
     }
 
-    /* redirectUrl only supports 'generatedRecord' | 'catalogHomePage'
-     * -- there is no dynamic redirect -- and aborting means no record
-     * is generated. So the outcome is reported in a message, which is
-     * the only way the submitter learns which incident was touched. */
-    gs.addInfoMessage(
-        changed.length
-            ? 'Updated the existing NETS Flash notification ' +
-                  number +
-                  ' from ticket ' +
-                  ticket +
-                  '.'
-            : 'NETS Flash notification ' +
-                  number +
-                  ' already matched this submission; nothing changed.'
-    )
+    /* ── answers (after the successful update) ─────────────────
+     * Columns were already put from current above, so no answer
+     * write may touch them (syncColumns:false). */
+    var before = answers.read(existing)
+
+    /* An UNMIGRATED legacy record (no flash_sys_* answer, JSON still
+     * in business_impact): carry the legacy payload into answers
+     * first, so its NETS bookkeeping (worklog watermark, ...) survives. */
+    if (!flash._hasSystemAnswers(before) && existing.getValue(flash.PAYLOAD_FIELD)) {
+        flash.set(existing, flash.get(existing), { notify: false, syncColumns: false })
+        before = answers.read(existing)
+    }
+
+    /* Handled elsewhere, never copied from the stash:
+     *   column pairs + severity  -> syncAnswersFromColumns below
+     *   flash_dist_*             -> derived from group_list below
+     *   UI-only toggles          -> meaningless on the record */
+    var SKIP = {
+        flash_select_all_regions: true,
+        flash_dist_all: true,
+        flash_existing_incident: true,
+        flash_lookup_trigger: true,
+    }
+    var name
+    for (name in answers.COLUMN_PAIRS) {
+        if (Object.prototype.hasOwnProperty.call(answers.COLUMN_PAIRS, name)) SKIP[name] = true
+    }
+    for (name in flash.DIST_LIST_CHECKBOXES) {
+        if (Object.prototype.hasOwnProperty.call(flash.DIST_LIST_CHECKBOXES, name)) SKIP[name] = true
+    }
+
+    var values = { flash_sys_flash_type: 'NETS' }
+    if (stash) {
+        for (name in stash) {
+            if (!Object.prototype.hasOwnProperty.call(stash, name) || SKIP[name]) continue
+            /* The stash only carries NON-EMPTY values, so empty never
+             * clears; regions arrive as ids + names together and so
+             * replace wholesale. */
+            if (txt(stash[name])) values[name] = stash[name]
+        }
+    }
+    /* The latest Status Update / Comment as the visible answer too. */
+    if (statusUpdate) values.flash_status_update = statusUpdate
+    if (comments) values.flash_comments = comments
+
+    var answerChanges = answers.changedNames(before, values)
+    answers.write(existing, values, { notify: false, syncColumns: false })
+    answers.syncAnswersFromColumns(existing, {
+        distLists: changed.indexOf(flash.LIST_FIELD) >= 0,
+    })
+    for (var c = 0; c < answerChanges.length; c++) changed.push(answerChanges[c])
+
+    /* ONE Updated event for this resubmission -- a resubmit is a
+     * deliberate "send". */
+    answers.notifyUpdated(existing, 'send')
+
+    /* No message here: the producer sends the portal back to the same
+     * form, which shows the plain "Flash sent successfully." message. */
 
     gs.info(
         '[FlashNetsUpsert] ticket ' +
             ticket +
             ' merged into ' +
             number +
-            (changed.length ? ' (' + changed.join(', ') + ')' : ' (no changes)')
+            (changed.length ? ' (' + changed.join(', ') + ')' : ' (no changes)') +
+            '; aborting insert of ' +
+            current.getUniqueValue()
     )
 
     /* ── Suppress the duplicate row ────────────────────────────
-     * Allowed here: the prohibition on setAbortAction applies to
-     * record-producer scripts, not to business rules.
-     *
-     * ⚠️ DEPENDS ON A CROSS-SCOPE PRIVILEGE. `incident` is global
-     * and this app is scoped, so this call is refused unless the
-     * `GlideRecord.setAbortAction` privilege declared in
-     * src/fluent/business-rules-flash.now.ts is installed. Without
-     * it the platform does NOT throw -- it logs
-     *   "Security restricted: Access to api 'setAbortAction' ...
-     *    has been refused due to the api's cross-scope access policy"
-     * and lets the insert proceed, producing exactly the duplicate
-     * this rule exists to prevent. A try/catch cannot detect that,
-     * which is why the privilege is declared in source rather than
-     * guarded for here.
-     *
-     * If duplicates ever reappear, check that privilege first. */
+     * Allowed in a business rule (the prohibition applies to producer
+     * scripts). See the header: from this scope the platform may log
+     * "Security restricted: Access to api 'setAbortAction' ... refused"
+     * and let the insert proceed. No question_answer rows were written
+     * for current's sys_id by the pre-insert script on this path. */
     current.setAbortAction(true)
 })(current, previous)
 ]]></content>

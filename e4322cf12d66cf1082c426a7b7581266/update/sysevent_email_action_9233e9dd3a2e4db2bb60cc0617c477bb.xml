@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sysevent_email_action">
     <sysevent_email_action action="INSERT_OR_UPDATE">
         <action_insert>false</action_insert>
-        <action_update>true</action_update>
+        <action_update>false</action_update>
         <active>true</active>
         <advanced_condition><![CDATA[answer = (function () {
     try {
-        var p = new x_bellc_bell_flash.FlashPayload().get(current);
-        if (!p || String(p.last_save_mode || '') !== 'save') return true;
-        var stamped = String(p.last_save_mode_mod || '');
-        if (!stamped) return true;
-        return String(current.getValue('sys_mod_count')) !== stamped;
+        return String((event && event.parm1) || '') !== 'save';
     } catch (e) {
         return true;
     }
@@ -17,14 +13,12 @@
         <affected_field_on_event/>
         <category display_value="Uncategorized" name="Uncategorized">c97d83137f4432005f58108c3ffa917a</category>
         <collection>incident</collection>
-        <condition table="incident">correlation_displaySTARTSWITHBell Flash^business_impactVALCHANGES^ORgroup_listVALCHANGES<item endquery="false" field="correlation_display" goto="false" newquery="false" operator="STARTSWITH" or="false" value="Bell Flash"/>
-            <item endquery="false" field="business_impact" goto="false" newquery="false" operator="VALCHANGES" or="false" value=""/>
-            <item endquery="false" field="group_list" goto="false" newquery="false" operator="VALCHANGES" or="true" value=""/>
+        <condition table="incident">correlation_displaySTARTSWITHBell Flash<item endquery="false" field="correlation_display" goto="false" newquery="false" operator="STARTSWITH" or="false" value="Bell Flash"/>
         </condition>
         <content_type>text/html</content_type>
         <default_digest>false</default_digest>
         <default_interval/>
-        <description>Sends an email to the members of the distribution lists selected on the Bell Flash (incident.group_list) when an existing Bell Flash notification is updated -- a NETS record producer resubmission or a portal flash_record save. Keyed on the business_impact payload or the selected distribution lists changing, so unrelated incident edits do not notify.</description>
+        <description>Sends an email to the members of the distribution lists selected on the Bell Flash (incident.group_list) when an existing Bell Flash notification is updated. Fired by the x_bellc_bell_flash.flash.updated event (FlashAnswers.write with notify:true / notifyUpdated); a portal Save (parm1 = save) never emails.</description>
         <digest_from/>
         <digest_html/>
         <digest_reply_to/>
@@ -39,13 +33,13 @@
         <digest_type>single</digest_type>
         <digestable>false</digestable>
         <enable_dynamic_translation>false</enable_dynamic_translation>
-        <event_name/>
+        <event_name>x_bellc_bell_flash.flash.updated</event_name>
         <event_parm_1>false</event_parm_1>
         <event_parm_2>false</event_parm_2>
         <exclude_delegates>false</exclude_delegates>
         <force_delivery>false</force_delivery>
         <from/>
-        <generation_type>engine</generation_type>
+        <generation_type>event</generation_type>
         <importance>high</importance>
         <include_attachments>false</include_attachments>
         <item>event.parm1</item>

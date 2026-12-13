@@ -23,8 +23,8 @@
  * set-level on flashDistributionListsSet, Service Portal only).
  *
  * ── WHY THIS EXISTS ───────────────────────────────────────────
- * The set wraps the 18 lists in container variables
- * (start -> 9 boxes -> split -> 9 boxes -> end) to get two columns.
+ * The set wraps the 26 lists in container variables
+ * (start -> 13 boxes -> split -> 13 boxes -> end) to get two columns.
  * Service Portal's own layout model for this item was inspected
  * (GlideSPScriptable.getCatalogItem): it DOES cut the boxes into two
  * checkbox groups at the split, but it keeps the split as a plain
@@ -39,9 +39,9 @@
  *
  * ── HOW ───────────────────────────────────────────────────────
  * It does NOT rely on Service Portal class names. It locates the
- * first box of each half (Broadband, Internet) by variable name,
- * walks up to the two sibling elements that hold each group, and
- * turns their shared parent into a wrapping flex row. With
+ * first box of each half (Broadband, Switching & Access Cable) by
+ * variable name, walks up to the two sibling elements that hold each
+ * group, and turns their shared parent into a wrapping flex row. With
  * `flex-wrap` and a minimum width per column, narrow screens still
  * fall back to one column automatically.
  *
@@ -52,7 +52,8 @@
  * ══════════════════════════════════════════════════════════════ */
 function onLoad() {
     var LEFT = 'flash_dist_broadband'
-    var RIGHT = 'flash_dist_internet'
+    /* First box after the container split (13 | 13). */
+    var RIGHT = 'flash_dist_switching_access_cable'
 
     var doc
     try {

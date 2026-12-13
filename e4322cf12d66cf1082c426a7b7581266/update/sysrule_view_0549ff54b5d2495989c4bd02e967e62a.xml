@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sysrule_view">
+    <sysrule_view action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <condition table="incident">correlation_displaySTARTSWITHBell Flash^EQ<item endquery="false" field="correlation_display" goto="false" newquery="false" operator="STARTSWITH" or="false" value="Bell Flash"/>
+            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        </condition>
+        <description>Opens incidents created by the Bell Flash record producers (correlation_display starts with "Bell Flash") in the app-owned bell_flash view, which contains the catalog Variables formatter.</description>
+        <device_type>browser</device_type>
+        <match_conditions>ALL</match_conditions>
+        <name>Bell Flash incidents - bell_flash view</name>
+        <order>100</order>
+        <overrides_user_preference>true</overrides_user_preference>
+        <script><![CDATA[(function overrideView(view, is_list) {
+
+	// Add your code here
+	answer = null;  // set the new view to answer
+
+})(view, is_list);]]></script>
+        <sys_class_name>sysrule_view</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-04 13:15:27</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>0549ff54b5d2495989c4bd02e967e62a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash incidents - bell_flash view</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sysrule_view_0549ff54b5d2495989c4bd02e967e62a</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-04 13:15:27</sys_updated_on>
+        <table>incident</table>
+        <view>bell_flash</view>
+    </sysrule_view>
+</record_update>

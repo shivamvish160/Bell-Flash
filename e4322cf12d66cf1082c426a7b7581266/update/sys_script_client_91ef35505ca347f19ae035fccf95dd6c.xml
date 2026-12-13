@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script_client">
+    <sys_script_client action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <applies_extended>false</applies_extended>
+        <condition/>
+        <description>Bell Flash incidents only: makes catalog variables in the Variables formatter read-only and hides portal helper variables.</description>
+        <field/>
+        <global>true</global>
+        <isolate_script>true</isolate_script>
+        <messages/>
+        <name>Bell Flash - variables read-only</name>
+        <order/>
+        <script><![CDATA[/**
+ * Bell Flash - incident onLoad (desktop / Core UI).
+ *
+ * Makes the catalog Variables formatter ("Flash Details" section on the
+ * bell_flash view) read-only and hides portal-only helper variables.
+ * Only acts on Bell Flash incidents (correlation_display starts with
+ * "Bell Flash"); does nothing on other incidents or on views without the
+ * variable editor. Every g_form call is guarded so a missing variable or
+ * missing API never breaks the form.
+ */
+function onLoad() {
+    var corr = '';
+    try {
+        corr = g_form.getValue('correlation_display') || '';
+    } catch (e) {
+        return;
+    }
+    if (corr.indexOf('Bell Flash') !== 0) return;
+
+    try {
+        if (typeof g_form.setVariablesReadOnly === 'function') {
+            g_form.setVariablesReadOnly(true);
+        }
+    } catch (e1) {
+        // variable editor not on this view
+    }
+
+    var helpers = [
+        'flash_dist_all',
+        'flash_dist_required_label',
+        'flash_lookup_trigger',
+        'flash_existing_incident',
+        'flash_select_all_regions',
+        'flash_select_all_dist_lists',
+        'flash_distribution_lists',
+        'flash_short_description'
+    ];
+    for (var i = 0; i < helpers.length; i++) {
+        try {
+            g_form.setDisplay('variables.' + helpers[i], false);
+        } catch (e2) {
+            // variable not present in the editor for this record
+        }
+    }
+}
+]]></script>
+        <sys_class_name>sys_script_client</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-04 13:15:12</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>91ef35505ca347f19ae035fccf95dd6c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash - variables read-only</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_script_client_91ef35505ca347f19ae035fccf95dd6c</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-04 13:15:12</sys_updated_on>
+        <table>incident</table>
+        <type>onLoad</type>
+        <ui_type>0</ui_type>
+        <view/>
+    </sys_script_client>
+</record_update>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="user_criteria">
+    <user_criteria action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced>false</advanced>
+        <company/>
+        <department/>
+        <group>fcb02dffe4ac4a58a27d6892560b9ea2,df75cbf7f8634277a3b8a378b002dbf9</group>
+        <location/>
+        <match_all>false</match_all>
+        <name>Bell Flash VSO Contributors</name>
+        <role/>
+        <script/>
+        <script_result_type/>
+        <short_description>Flash-Admins plus Flash-VSO Contributors. Controls who can see and submit the VSO Flash producer.</short_description>
+        <sys_class_name>user_criteria</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-07 13:30:27</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>6ed81051c0e44744bed05798bdb09e23</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Bell Flash VSO Contributors</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>user_criteria_6ed81051c0e44744bed05798bdb09e23</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-07 13:30:27</sys_updated_on>
+        <user/>
+    </user_criteria>
+</record_update>

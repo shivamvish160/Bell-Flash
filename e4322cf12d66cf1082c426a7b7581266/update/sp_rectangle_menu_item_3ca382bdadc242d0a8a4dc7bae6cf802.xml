@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_rectangle_menu_item">
+    <sp_rectangle_menu_item action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <color>default</color>
+        <condition/>
+        <display_1/>
+        <display_2/>
+        <display_date/>
+        <filter/>
+        <glyph>empty</glyph>
+        <hint/>
+        <kb_article/>
+        <kb_category/>
+        <kb_topic/>
+        <label>NETS Flash</label>
+        <order>100</order>
+        <record_script/>
+        <sc_cat_item display_value="NETS Flash">4b261b754cfe4f8fb78a8894edbc2fac</sc_cat_item>
+        <sc_category/>
+        <short_description/>
+        <sp_page display_value="sc_cat_item">9f12251147132100ba13a5554ee490f4</sp_page>
+        <sp_rectangle_menu/>
+        <sp_rectangle_menu_item display_value="Flash">539837222da60f900e2b1115792e160e</sp_rectangle_menu_item>
+        <sys_class_name>sp_rectangle_menu_item</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-10 20:47:48</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3ca382bdadc242d0a8a4dc7bae6cf802</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>NETS Flash</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sp_rectangle_menu_item_3ca382bdadc242d0a8a4dc7bae6cf802</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-10 20:47:48</sys_updated_on>
+        <table/>
+        <type>sc_cat_item</type>
+        <url/>
+        <url_target/>
+    </sp_rectangle_menu_item>
+    <sys_translated_text action="delete_multiple" query="documentkey=3ca382bdadc242d0a8a4dc7bae6cf802"/>
+</record_update>

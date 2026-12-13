@@ -1,0 +1,832 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[var FlashAnswers = Class.create()
+
+/* Per-transaction cache of variable name -> {id, order, active}.
+ * Script includes are re-evaluated per transaction, so this never
+ * goes stale across an install. */
+FlashAnswers._questionCache = null
+
+FlashAnswers.prototype = {
+    initialize: function () {},
+
+    /* ──────────────────────────────────────────────────────────────
+     * Storage of Bell Flash values as record-producer ANSWERS
+     * (question_answer rows) on `incident`.
+     *
+     *   table_name   'incident'
+     *   table_sys_id incident sys_id
+     *   question     item_option_new sys_id
+     *   value        RAW string, exactly what the variable expects
+     *   order        the variable's order
+     *
+     * Incident COLUMNS stay the source for platform fields
+     * (correlation_*, short_description, description, work_start,
+     * work_end, due_date, impact/urgency, group_list, cause,
+     * journals, opened_by / caller_id). Everything else lives here.
+     * There is NO JSON in business_impact any more.
+     *
+     * ── WHY flash_sys_* ARE INACTIVE VARIABLES ───────────────────
+     * The platform writes one question_answer row per ACTIVE variable
+     * on the submitted form AFTER the insert (verified: empty answers
+     * get a row with value null; inactive variables get NO row).
+     * `hidden: true` does not stop that -- a hidden variable is still
+     * submitted -- so a pre-insert write of a hidden variable would be
+     * followed by a second, empty platform row for the same question.
+     * question_answer cannot be deleted from this scope
+     * (delete_access = 0), so duplicates could never be cleaned up.
+     * Inactive variables are never rendered and never submitted, so
+     * the row written here is the only one. See
+     * docs/flash-answers-design.md.
+     *
+     * ── FORM VARIABLES ON A NOT-YET-INSERTED RECORD ──────────────
+     * Writing a FORM (active) variable before the insert would race
+     * the platform's own post-insert row. Such writes are parked in
+     * the inactive `flash_sys_pending_answers` answer (a small
+     * {name: value} map) and applied by the async after-insert rule
+     * "Bell Flash - apply pending answers" (applyPending()), by which
+     * time the platform rows exist and are updated IN PLACE. read()
+     * overlays pending values, so readers (e.g. the insert email)
+     * see the final values even before the async rule has run.
+     * ────────────────────────────────────────────────────────────── */
+
+    TABLE: 'question_answer',
+    TARGET_TABLE: 'incident',
+    VALUE_MAX: 4000,
+    APP_SCOPE: 'e4322cf12d66cf1082c426a7b7581266',
+
+    UPDATED_EVENT: 'x_bellc_bell_flash.flash.updated',
+
+    PENDING_VAR: 'flash_sys_pending_answers',
+    SYSTEM_SET: 'flash_system_data',
+
+    /** Variable sets the Flash questions live in, most preferred first. */
+    FLASH_SETS: [
+        'flash_system_data',
+        'flash_notification_settings',
+        'flash_ticket_information',
+        'flash_impacts',
+        'flash_notification_details',
+        'flash_status',
+        'flash_distribution_lists_set',
+        'flash_executive_details',
+    ],
+
+    /** Hidden system variables (all inactive, in flash_system_data). */
+    SYSTEM_VARS: [
+        'flash_sys_condition_label',
+        'flash_sys_regions_names',
+        'flash_sys_flash_type',
+        'flash_sys_nets_ticket',
+        'flash_sys_nets_external_id',
+        'flash_sys_nets_category',
+        'flash_sys_nets_state',
+        'flash_sys_nets_last_update',
+        'flash_sys_nets_synced_on',
+        'flash_sys_nets_last_worklog_id',
+        'flash_sys_nets_problem_type',
+        'flash_sys_nets_assigned_group',
+        'flash_sys_nets_service_affecting',
+        'flash_sys_nets_service_affecting_start',
+        'flash_sys_nets_service_affecting_end',
+        'flash_sys_nets_source',
+        'flash_sys_nets_status_board',
+        'flash_sys_last_form_update_on',
+        'flash_sys_last_save_mode',
+        'flash_sys_last_save_mode_mod',
+        'flash_sys_last_api_update_on',
+        'flash_sys_api_severity',
+        'flash_sys_impacted_customers',
+        'flash_sys_noc',
+        'flash_sys_pending_answers',
+    ],
+
+    /**
+     * FlashPayload key -> variable name. Nested keys use a dot.
+     * `condition_level` and `regions` are special-cased by
+     * FlashPayload (value + label / ids + names) and are listed here
+     * for completeness only.
+     */
+    KEY_MAP: {
+        condition_level: 'flash_condition_level',
+        severity: 'flash_severity',
+        nets_reference: 'flash_nets_reference',
+        tm_reference: 'flash_tm_reference',
+        technology: 'flash_technology',
+        region_affected: 'flash_region_affected',
+        service_type: 'flash_service_type',
+        site: 'flash_site',
+        equipment: 'flash_equipment',
+        duration: 'flash_duration',
+        regions: 'flash_regions',
+        'impacts.service': 'flash_service_impact',
+        'impacts.voice': 'flash_voice_impact',
+        'impacts.internet': 'flash_internet_impact',
+        'impacts.circuits': 'flash_circuits_impact',
+        'residential.ftth': 'flash_res_ftth',
+        'residential.fttn': 'flash_res_fttn',
+        'residential.dsl': 'flash_res_dsl',
+        'residential.total': 'flash_res_total',
+        flash_type: 'flash_sys_flash_type',
+        nets_ticket: 'flash_sys_nets_ticket',
+        nets_external_id: 'flash_sys_nets_external_id',
+        nets_category: 'flash_sys_nets_category',
+        nets_state: 'flash_sys_nets_state',
+        nets_last_update: 'flash_sys_nets_last_update',
+        nets_synced_on: 'flash_sys_nets_synced_on',
+        nets_last_worklog_id: 'flash_sys_nets_last_worklog_id',
+        nets_problem_type: 'flash_sys_nets_problem_type',
+        nets_assigned_group: 'flash_sys_nets_assigned_group',
+        nets_service_affecting: 'flash_sys_nets_service_affecting',
+        nets_service_affecting_start: 'flash_sys_nets_service_affecting_start',
+        nets_service_affecting_end: 'flash_sys_nets_service_affecting_end',
+        nets_source: 'flash_sys_nets_source',
+        nets_status_board: 'flash_sys_nets_status_board',
+        last_form_update_on: 'flash_sys_last_form_update_on',
+        last_save_mode: 'flash_sys_last_save_mode',
+        last_save_mode_mod: 'flash_sys_last_save_mode_mod',
+        last_api_update_on: 'flash_sys_last_api_update_on',
+        /* Executive-only keys: stored on the VISIBLE Executive questions
+         * (set flash_executive_details) so they show in the formatter.
+         * flash_sys_api_severity / flash_sys_impacted_customers are kept
+         * as read fallbacks for records written before this change. */
+        api_severity: 'flash_exec_api_severity',
+        impacted_customers: 'flash_exec_impacted_customers',
+    },
+
+    /** Executive-only visible questions (set flash_executive_details). */
+    EXEC_VARS: [
+        'flash_exec_dist_list',
+        'flash_exec_api_severity',
+        'flash_exec_end_date',
+        'flash_exec_technology',
+        'flash_exec_sites',
+        'flash_exec_impacted_customers',
+        'flash_exec_api_warnings',
+    ],
+
+    /** Read alias: when the SOURCE answer is non-empty it REPLACES the
+     * target on read. Executive stores `sites` on its own question
+     * (flash_exec_sites); readers keep asking for region_affected. */
+    READ_ALIASES: {
+        flash_exec_sites: 'flash_region_affected',
+    },
+
+    /** Legacy system variable -> current variable (read fallback). */
+    LEGACY_FALLBACK: {
+        flash_sys_api_severity: 'flash_exec_api_severity',
+        flash_sys_impacted_customers: 'flash_exec_impacted_customers',
+    },
+
+    /**
+     * Variables that duplicate an incident COLUMN. Writing one of these
+     * on an EXISTING record through write() also sets the column on
+     * the GlideRecord (the caller does gr.update()). flash_severity is
+     * special: it maps to impact + urgency via
+     * FlashPayload.severityToImpactUrgency().
+     */
+    COLUMN_PAIRS: {
+        flash_description: 'description',
+        flash_notification_start: 'work_start',
+        flash_end_date: 'work_end',
+        flash_etr: 'due_date',
+        flash_root_cause: 'cause',
+    },
+    SEVERITY_VAR: 'flash_severity',
+
+    /* ── questions ───────────────────────────────────────────────── */
+
+    /** Every variable name this class manages. */
+    managedNames: function () {
+        var seen = {}
+        var out = []
+        function add(name) {
+            if (name && !seen[name]) {
+                seen[name] = true
+                out.push(name)
+            }
+        }
+        for (var key in this.KEY_MAP) {
+            if (Object.prototype.hasOwnProperty.call(this.KEY_MAP, key)) add(this.KEY_MAP[key])
+        }
+        for (var i = 0; i < this.SYSTEM_VARS.length; i++) add(this.SYSTEM_VARS[i])
+        for (var col in this.COLUMN_PAIRS) {
+            if (Object.prototype.hasOwnProperty.call(this.COLUMN_PAIRS, col)) add(col)
+        }
+        add('flash_ticket_number')
+        add('flash_status_update')
+        add('flash_comments')
+        add('flash_select_all_regions')
+        add('flash_existing_incident')
+        var dist = new FlashPayload().DIST_LIST_CHECKBOXES
+        for (var d in dist) {
+            if (Object.prototype.hasOwnProperty.call(dist, d)) add(d)
+        }
+        add('flash_dist_all')
+        for (var x = 0; x < this.EXEC_VARS.length; x++) add(this.EXEC_VARS[x])
+        return out
+    },
+
+    /**
+     * Cached map variable name -> {id, order, active, system}.
+     * Only questions of THIS app are considered; when a name exists in
+     * several sets, the one in a Flash set wins (FLASH_SETS order).
+     * @return {Object}
+     */
+    questions: function () {
+        if (FlashAnswers._questionCache) return FlashAnswers._questionCache
+
+        var names = this.managedNames()
+        var rank = {}
+        for (var s = 0; s < this.FLASH_SETS.length; s++) rank[this.FLASH_SETS[s]] = s
+
+        var out = {}
+        var best = {}
+        var q = new GlideRecord('item_option_new')
+        q.addQuery('name', 'IN', names.join(','))
+        q.addQuery('sys_scope', this.APP_SCOPE)
+        q.query()
+        while (q.next()) {
+            var name = q.getValue('name')
+            var setName = q.getValue('variable_set') ? String(q.getElement('variable_set.internal_name') || '') : ''
+            var r = Object.prototype.hasOwnProperty.call(rank, setName) ? rank[setName] : 100
+            if (Object.prototype.hasOwnProperty.call(best, name) && best[name] <= r) continue
+            best[name] = r
+            out[name] = {
+                id: q.getUniqueValue(),
+                order: parseInt(q.getValue('order'), 10) || 0,
+                active: q.getValue('active') === '1' || q.getValue('active') === 'true',
+                system: setName === this.SYSTEM_SET,
+            }
+        }
+
+        FlashAnswers._questionCache = out
+        return out
+    },
+
+    /** name -> item_option_new sys_id (cached). */
+    questionIds: function () {
+        var qs = this.questions()
+        var out = {}
+        for (var name in qs) {
+            if (Object.prototype.hasOwnProperty.call(qs, name)) out[name] = qs[name].id
+        }
+        return out
+    },
+
+    /** item_option_new sys_id -> name. */
+    _byId: function () {
+        var qs = this.questions()
+        var out = {}
+        for (var name in qs) {
+            if (Object.prototype.hasOwnProperty.call(qs, name)) out[qs[name].id] = name
+        }
+        return out
+    },
+
+    /* ── read ────────────────────────────────────────────────────── */
+
+    /**
+     * Every Flash answer of one incident, {name: value}. Pending
+     * (not-yet-applied) values are overlaid; the pending variable
+     * itself is not returned. {} when there are none.
+     * @param {string|GlideRecord} target
+     */
+    read: function (target) {
+        var id = this._sysId(target)
+        if (!id) return {}
+        var many = this.readMany([id])
+        return many[id] || {}
+    },
+
+    /**
+     * Answers of many incidents in ONE query.
+     * @param {Array} sysIds
+     * @return {Object} {sysId: {name: value}}
+     */
+    readMany: function (sysIds) {
+        var ids = []
+        var seen = {}
+        var list = sysIds || []
+        for (var i = 0; i < list.length; i++) {
+            var sid = String(list[i] || '')
+            if (sid && !seen[sid]) {
+                seen[sid] = true
+                ids.push(sid)
+            }
+        }
+        var out = {}
+        if (!ids.length) return out
+
+        var byId = this._byId()
+        var qids = []
+        for (var qid in byId) {
+            if (Object.prototype.hasOwnProperty.call(byId, qid)) qids.push(qid)
+        }
+        if (!qids.length) return out
+
+        var raw = {}
+        var qa = new GlideRecord(this.TABLE)
+        qa.addQuery('table_sys_id', 'IN', ids.join(','))
+        qa.addQuery('question', 'IN', qids.join(','))
+        qa.orderBy('sys_updated_on')
+        qa.query()
+        while (qa.next()) {
+            var rec = qa.getValue('table_sys_id')
+            var name = byId[qa.getValue('question')]
+            if (!name) continue
+            var value = this._str(qa.getValue('value'))
+            if (!raw[rec]) raw[rec] = {}
+            /* Defensive against duplicate rows: a non-empty value
+             * beats an empty one, otherwise the newest wins. */
+            if (!Object.prototype.hasOwnProperty.call(raw[rec], name) || value !== '' || raw[rec][name] === '') {
+                raw[rec][name] = value
+            }
+        }
+
+        for (var r in raw) {
+            if (!Object.prototype.hasOwnProperty.call(raw, r)) continue
+            var answers = raw[r]
+            var pending = this._parsePending(answers[this.PENDING_VAR])
+            delete answers[this.PENDING_VAR]
+            for (var p in pending) {
+                if (Object.prototype.hasOwnProperty.call(pending, p)) answers[p] = pending[p]
+            }
+            for (var alias in this.READ_ALIASES) {
+                if (!Object.prototype.hasOwnProperty.call(this.READ_ALIASES, alias)) continue
+                if (answers[alias]) answers[this.READ_ALIASES[alias]] = answers[alias]
+            }
+            for (var legacy in this.LEGACY_FALLBACK) {
+                if (!Object.prototype.hasOwnProperty.call(this.LEGACY_FALLBACK, legacy)) continue
+                var target = this.LEGACY_FALLBACK[legacy]
+                if (!answers[target] && answers[legacy]) answers[target] = answers[legacy]
+            }
+            out[r] = answers
+        }
+        return out
+    },
+
+    /** True when the incident has at least one Flash answer row. */
+    hasAnswers: function (target) {
+        var id = this._sysId(target)
+        if (!id) return false
+        var qids = []
+        var byId = this._byId()
+        for (var qid in byId) {
+            if (Object.prototype.hasOwnProperty.call(byId, qid)) qids.push(qid)
+        }
+        if (!qids.length) return false
+        var qa = new GlideRecord(this.TABLE)
+        qa.addQuery('table_sys_id', id)
+        qa.addQuery('question', 'IN', qids.join(','))
+        qa.setLimit(1)
+        qa.query()
+        return qa.hasNext()
+    },
+
+    /* ── write ───────────────────────────────────────────────────── */
+
+    /**
+     * Upsert answers. Values are written RAW ('' stays '').
+     *
+     * @param {GlideRecord|string} target incident record or sys_id
+     * @param {Object} values {variable name: value}
+     * @param {Object} [opts]
+     *   notify    true -> on an EXISTING record fire
+     *             x_bellc_bell_flash.flash.updated (parm1 = saveMode)
+     *             unless saveMode is 'save'
+     *   saveMode  'save' | 'send' | ''
+     *   onlyIfChanged true -> notify only when a row was actually
+     *             inserted/updated (emulates the old
+     *             business_impactVALCHANGES trigger)
+     *   syncColumns false -> do not mirror COLUMN_PAIRS onto gr
+     * @return {{written: number, pending: number, skipped: Array}}
+     */
+    write: function (target, values, opts) {
+        opts = opts || {}
+        var result = { written: 0, pending: 0, skipped: [] }
+        var gr = target && typeof target === 'object' && typeof target.getUniqueValue === 'function' ? target : null
+        var isNew = false
+
+        if (gr) {
+            try {
+                isNew = !!gr.isNewRecord()
+            } catch (e) {
+                isNew = false
+            }
+            if (!gr.getUniqueValue()) {
+                /* A record built with initialize() has no sys_id yet. */
+                gr.setNewGuidValue(gs.generateGUID())
+            }
+        }
+
+        var id = this._sysId(target)
+        if (!id) {
+            gs.warn('[FlashAnswers] write() called without a record / sys_id; nothing written.')
+            return result
+        }
+        var tableName = gr ? gr.getTableName() : this.TARGET_TABLE
+
+        var qs = this.questions()
+        var direct = {}
+        var pending = {}
+        var hasDirect = false
+        var hasPending = false
+
+        for (var name in values || {}) {
+            if (!Object.prototype.hasOwnProperty.call(values, name)) continue
+            var q = qs[name]
+            if (!q) {
+                gs.warn('[FlashAnswers] unknown Flash variable "' + name + '"; skipped.')
+                result.skipped.push(name)
+                continue
+            }
+            var value = this._str(values[name])
+            if (value.length > this.VALUE_MAX) {
+                gs.warn(
+                    '[FlashAnswers] value of ' + name + ' is ' + value.length + ' chars, truncated to ' + this.VALUE_MAX + ' on ' + id + '.'
+                )
+                value = value.substring(0, this.VALUE_MAX)
+            }
+
+            if (isNew && q.active) {
+                pending[name] = value
+                hasPending = true
+            } else {
+                direct[name] = value
+                hasDirect = true
+            }
+
+            if (gr && !isNew && opts.syncColumns !== false) this._syncColumn(gr, name, value)
+        }
+
+        if (hasPending) {
+            var stash = this._parsePending(this._readOne(id, this.PENDING_VAR))
+            for (var p in pending) {
+                if (Object.prototype.hasOwnProperty.call(pending, p)) stash[p] = pending[p]
+            }
+            direct[this.PENDING_VAR] = JSON.stringify(stash)
+            hasDirect = true
+            for (var c in pending) {
+                if (Object.prototype.hasOwnProperty.call(pending, c)) result.pending++
+            }
+        }
+
+        if (hasDirect) result.written = this._upsert(id, tableName, direct)
+
+        if (opts.notify && gr && !isNew && (!opts.onlyIfChanged || result.written > 0)) {
+            this.notifyUpdated(gr, opts.saveMode)
+        }
+        return result
+    },
+
+    /**
+     * Fire the "Flash updated" event for an existing incident. A
+     * portal 'save' never notifies.
+     */
+    notifyUpdated: function (gr, saveMode) {
+        var mode = this._str(saveMode)
+        if (mode === 'save') return false
+        try {
+            gs.eventQueue(this.UPDATED_EVENT, gr, mode, '')
+            return true
+        } catch (e) {
+            gs.error('[FlashAnswers] could not queue ' + this.UPDATED_EVENT + ': ' + e)
+            return false
+        }
+    },
+
+    /**
+     * Apply the parked FORM-variable answers of a freshly inserted
+     * incident (async after-insert rule). Platform rows exist by then
+     * and are updated in place. Clears the pending stash.
+     * @return {number} answers applied
+     */
+    applyPending: function (target) {
+        var id = this._sysId(target)
+        if (!id) return 0
+        var raw = this._readOne(id, this.PENDING_VAR)
+        var pending = this._parsePending(raw)
+        var values = {}
+        var count = 0
+        for (var name in pending) {
+            if (Object.prototype.hasOwnProperty.call(pending, name)) {
+                values[name] = pending[name]
+                count++
+            }
+        }
+        if (!count && !raw) return 0
+        values[this.PENDING_VAR] = ''
+        this._upsert(id, this.TARGET_TABLE, values)
+        return count
+    },
+
+    /**
+     * Mirror answers that duplicate an incident column onto gr (no
+     * update). Only names present in `answers` are touched.
+     */
+    syncColumnsFromAnswers: function (gr, answers) {
+        if (!gr || !answers) return
+        for (var name in answers) {
+            if (Object.prototype.hasOwnProperty.call(answers, name)) this._syncColumn(gr, name, this._str(answers[name]))
+        }
+    },
+
+    /**
+     * The reverse of syncColumnsFromAnswers(): write the PAIRED answers
+     * (COLUMN_PAIRS + flash_severity) from gr's CURRENT column values,
+     * so the Variables formatter always matches the columns. Call it
+     * after any code path that set description / work_start / work_end
+     * / due_date / cause / impact+urgency.
+     *
+     * Values are the columns' INTERNAL values -- for the date/time
+     * columns that is 'yyyy-MM-dd HH:mm:ss' in UTC, which is exactly
+     * the format a DateTime variable stores in question_answer.value.
+     *
+     * flash_severity is only rewritten when a (non-empty) current
+     * answer no longer maps to gr's impact/urgency and the pair maps
+     * back to exactly one severity (1/1, 1/2, 2/2, 2/3, 3/3).
+     *
+     * Never notifies and never touches columns (syncColumns:false).
+     * On a NEW record the form variables are parked as pending, like
+     * any write().
+     *
+     * @param {GlideRecord} gr
+     * @param {Object} [opts] distLists: true -> also rewrite the
+     *        flash_dist_* checkbox answers ('true'/'false') from
+     *        group_list
+     * @return {{written: number, pending: number, skipped: Array}}
+     */
+    syncAnswersFromColumns: function (gr, opts) {
+        opts = opts || {}
+        if (!gr || typeof gr.getValue !== 'function') return { written: 0, pending: 0, skipped: [] }
+        var values = {}
+        for (var name in this.COLUMN_PAIRS) {
+            if (Object.prototype.hasOwnProperty.call(this.COLUMN_PAIRS, name))
+                values[name] = this._str(gr.getValue(this.COLUMN_PAIRS[name]))
+        }
+
+        var flash = new FlashPayload()
+        var impact = this._str(gr.getValue('impact'))
+        var urgency = this._str(gr.getValue('urgency'))
+        var current = this._str(this.read(gr)[this.SEVERITY_VAR])
+        /* An EMPTY severity answer is never invented from the columns:
+         * impact/urgency default to 3/3 on every incident, which would
+         * otherwise read back as severity 5. */
+        var pair = current ? flash.severityToImpactUrgency(current) : null
+        if (pair && (pair.impact !== impact || pair.urgency !== urgency)) {
+            var reverse = ''
+            for (var s = 1; s <= 5; s++) {
+                var p = flash.severityToImpactUrgency(String(s))
+                if (p.impact === impact && p.urgency === urgency) {
+                    reverse = String(s)
+                    break
+                }
+            }
+            if (reverse) values[this.SEVERITY_VAR] = reverse
+        }
+
+        if (opts.distLists) {
+            /* Only this Flash's own NOC checkboxes (Executive: none). */
+            var noc = flash.nocOf(gr)
+            var ticks = noc ? flash.distListsToProducer(gr.getValue(flash.LIST_FIELD), noc) || {} : {}
+            for (var d in ticks) {
+                if (Object.prototype.hasOwnProperty.call(ticks, d))
+                    values[d] = ticks[d] === true || ticks[d] === 'true' ? 'true' : 'false'
+            }
+        }
+
+        return this.write(gr, values, { notify: false, syncColumns: false })
+    },
+
+    /**
+     * Bookkeeping answers that change on every sync / save and are
+     * NOT user-visible. Excluded from changedNames(), so a NETS sync
+     * that only refreshes these never sends the Updated email.
+     */
+    BOOKKEEPING_VARS: [
+        'flash_sys_nets_synced_on',
+        'flash_sys_nets_last_update',
+        'flash_sys_nets_last_worklog_id',
+        'flash_sys_last_form_update_on',
+        'flash_sys_last_save_mode',
+        'flash_sys_last_save_mode_mod',
+        'flash_sys_last_api_update_on',
+        'flash_sys_pending_answers',
+    ],
+
+    /**
+     * Names in `values` whose value differs from `before` (a read()
+     * map), bookkeeping variables excluded.
+     * @return {Array}
+     */
+    changedNames: function (before, values) {
+        var skip = {}
+        for (var i = 0; i < this.BOOKKEEPING_VARS.length; i++) skip[this.BOOKKEEPING_VARS[i]] = true
+        var out = []
+        before = before || {}
+        for (var name in values || {}) {
+            if (!Object.prototype.hasOwnProperty.call(values, name) || skip[name]) continue
+            if (this._str(before[name]) !== this._str(values[name])) out.push(name)
+        }
+        return out
+    },
+
+    /* ── NETS resubmission stash ─────────────────────────────────
+     * On a NETS RESUBMISSION the producer pre-insert script must not
+     * write question_answer rows (the insert is aborted, so they
+     * would be orphans that this scope cannot delete). It hands the
+     * full raw answer map to the before-insert rule through the
+     * IN-MEMORY business_impact column of `current` instead (the
+     * same GlideRecord object flows producer -> before-insert BR).
+     * The rule ALWAYS clears it again, so it is never persisted.
+     * See docs/flash-answers-design.md, "Pass 2b". */
+    RESUBMIT_FIELD: 'business_impact',
+    RESUBMIT_MARKER: '__flash_resubmit',
+    RESUBMIT_MAX: 4000,
+
+    /**
+     * Park `answers` on the in-memory record. Empty values are dropped
+     * (an empty answer never clears on a resubmission). The value is
+     * only ever held IN MEMORY (never persisted), so RESUBMIT_MAX (the
+     * column's max_length) is a warning threshold, not a hard limit.
+     */
+    stashResubmit: function (gr, answers) {
+        var compact = {}
+        for (var name in answers || {}) {
+            if (!Object.prototype.hasOwnProperty.call(answers, name)) continue
+            var value = this._str(answers[name]).trim()
+            if (value && value !== 'null' && value !== 'undefined') compact[name] = value
+        }
+        var payload = {}
+        payload[this.RESUBMIT_MARKER] = 1
+        payload.answers = compact
+        var json = JSON.stringify(payload)
+        if (json.length > this.RESUBMIT_MAX) {
+            gs.warn(
+                '[FlashAnswers] resubmission stash is ' +
+                    json.length +
+                    ' chars (column max_length ' +
+                    this.RESUBMIT_MAX +
+                    '); relying on the in-memory value not being truncated.'
+            )
+        }
+        gr.setValue(this.RESUBMIT_FIELD, json)
+        return true
+    },
+
+    /**
+     * Read AND clear the stash from the in-memory record.
+     * @return {Object|null} {name: value} or null when there is none
+     */
+    takeResubmit: function (gr) {
+        var raw = this._str(gr.getValue(this.RESUBMIT_FIELD))
+        if (!raw || raw.indexOf(this.RESUBMIT_MARKER) < 0) return null
+        gr.setValue(this.RESUBMIT_FIELD, '')
+        try {
+            var parsed = JSON.parse(raw)
+            if (parsed && parsed[this.RESUBMIT_MARKER] && parsed.answers && typeof parsed.answers === 'object')
+                return parsed.answers
+        } catch (e) {
+            gs.warn('[FlashAnswers] unparseable resubmission stash: ' + e)
+        }
+        return null
+    },
+
+    /* ── internals ───────────────────────────────────────────────── */
+
+    _syncColumn: function (gr, name, value) {
+        if (name === this.SEVERITY_VAR) {
+            if (!value) return
+            var pair = new FlashPayload().severityToImpactUrgency(value)
+            if (gr.getValue('impact') !== pair.impact) gr.setValue('impact', pair.impact)
+            if (gr.getValue('urgency') !== pair.urgency) gr.setValue('urgency', pair.urgency)
+            return
+        }
+        if (!Object.prototype.hasOwnProperty.call(this.COLUMN_PAIRS, name)) return
+        var column = this.COLUMN_PAIRS[name]
+        if (this._str(gr.getValue(column)) !== value) gr.setValue(column, value)
+    },
+
+    /**
+     * Insert-or-update rows for one incident. Existing rows are read
+     * in one query; only changed values are written. If duplicates
+     * exist for a question, all of them get the same value.
+     * @return {number} rows inserted or updated
+     */
+    _upsert: function (id, tableName, values) {
+        var qs = this.questions()
+        var byId = this._byId()
+        var qids = []
+        for (var name in values) {
+            if (Object.prototype.hasOwnProperty.call(values, name) && qs[name]) qids.push(qs[name].id)
+        }
+        if (!qids.length) return 0
+
+        var existing = {}
+        var qa = new GlideRecord(this.TABLE)
+        qa.addQuery('table_sys_id', id)
+        qa.addQuery('question', 'IN', qids.join(','))
+        qa.query()
+        while (qa.next()) {
+            var n = byId[qa.getValue('question')]
+            if (!n) continue
+            if (!existing[n]) existing[n] = []
+            existing[n].push({ sysId: qa.getUniqueValue(), value: this._str(qa.getValue('value')) })
+        }
+
+        var count = 0
+        for (var key in values) {
+            if (!Object.prototype.hasOwnProperty.call(values, key) || !qs[key]) continue
+            var value = this._str(values[key])
+            var rows = existing[key]
+            if (rows && rows.length) {
+                for (var i = 0; i < rows.length; i++) {
+                    if (rows[i].value === value) continue
+                    var row = new GlideRecord(this.TABLE)
+                    if (!row.get(rows[i].sysId)) continue
+                    row.setValue('value', value)
+                    if (row.update()) count++
+                }
+            } else {
+                /* Never INSERT an empty answer: it adds nothing (a missing
+                 * row reads as '') but would make the Variables formatter
+                 * show questions that do not belong to this Flash type
+                 * (e.g. NETS fields on an Executive incident). */
+                if (value === '') continue
+                var ins = new GlideRecord(this.TABLE)
+                ins.initialize()
+                ins.setValue('table_name', tableName || this.TARGET_TABLE)
+                ins.setValue('table_sys_id', id)
+                ins.setValue('question', qs[key].id)
+                ins.setValue('value', value)
+                ins.setValue('order', qs[key].order)
+                if (ins.insert()) count++
+            }
+        }
+        return count
+    },
+
+    _readOne: function (id, name) {
+        var q = this.questions()[name]
+        if (!q) return ''
+        var qa = new GlideRecord(this.TABLE)
+        qa.addQuery('table_sys_id', id)
+        qa.addQuery('question', q.id)
+        qa.orderByDesc('sys_updated_on')
+        qa.query()
+        var value = ''
+        while (qa.next()) {
+            var v = this._str(qa.getValue('value'))
+            if (v) return v
+        }
+        return value
+    },
+
+    _parsePending: function (raw) {
+        if (!raw) return {}
+        try {
+            var parsed = JSON.parse(raw)
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+        } catch (e) {
+            gs.warn('[FlashAnswers] unparseable pending answers: ' + e)
+            return {}
+        }
+    },
+
+    _sysId: function (target) {
+        if (!target) return ''
+        if (typeof target === 'string') return target
+        try {
+            if (typeof target.getUniqueValue === 'function') return String(target.getUniqueValue() || '')
+        } catch (e) {
+            /* fall through */
+        }
+        return String(target || '')
+    },
+
+    _str: function (value) {
+        return value === null || value === undefined ? '' : String(value)
+    },
+
+    type: 'FlashAnswers',
+}
+]]></content>
+        <external_source>false</external_source>
+        <path>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/script-includes/flash-answers.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-04 13:15:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>de371fe4f1124216b4635a528c39f753</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/script-includes/flash-answers.js</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_module_de371fe4f1124216b4635a528c39f753</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-04 13:15:07</sys_updated_on>
+    </sys_module>
+</record_update>

@@ -20,13 +20,16 @@
         <published_ref/>
         <script><![CDATA[/* ══════════════════════════════════════════════════════════════
  * Bell Flash -- Distribution Lists set: AT LEAST ONE LIST REQUIRED
- * (onSubmit, set-level on flashDistributionListsSet).
+ * (onSubmit, set-level).
  *
- * Bound to the SET, so it reaches BOTH producers (General Flash and
- * NETS Flash) through the one binding.
+ * Registered against EVERY NOC's Distribution Lists set (NNOC,
+ * TMNSNOC, VSO, EDP, SOA), so it reaches every Flash producer
+ * (General, NETS and the four NOC producers). A Flash form carries
+ * exactly ONE of those sets, so the lists to check are the ones
+ * belonging to the "All" variable present on the form.
  *
  * ── WHY A SCRIPT AND NOT `mandatory` ON THE CHECKBOXES ────────
- * "At least one of 18 boxes" cannot be expressed with variable
+ * "At least one of N boxes" cannot be expressed with variable
  * flags: a mandatory CHECKBOX means "this box must be ticked", which
  * would force every single list. The requirement is therefore
  * enforced here.
@@ -39,41 +42,128 @@
  * (flash-submit-guard.js) repeats the same check BEFORE it dispatches
  * its asynchronous update, so it cannot be bypassed there either.
  *
- * `flash_dist_all` is a "select all" control, not a group: it is not
+ * The "All" variable is a select-all control, not a group: it is not
  * counted on its own, but when it is ticked every list counts as
  * ticked (its onChange ticks them all).
+ *
+ * ⚠ FLASH_DIST_SETS mirrors FlashPayload.DIST_LIST_CHECKBOXES and
+ * src/fluent/flash-noc-config.ts. Catalog client scripts cannot
+ * import, so the same block also appears in
+ * flash-select-all-dist-lists.js.
  *
  * Ordered BEFORE the NETS submit guard (order 300), so on the NETS
  * producer the cheaper check reports first. g_form only; every name
  * is guarded with hasField().
  * ══════════════════════════════════════════════════════════════ */
 function onSubmit() {
-    /* Must stay in sync with FlashPayload.DIST_LIST_CHECKBOXES. */
-    var DIST_LISTS = [
-        'flash_dist_broadband',
-        'flash_dist_broadcast',
-        'flash_dist_building',
-        'flash_dist_cablevision',
-        'flash_dist_embargo',
-        'flash_dist_emergency_release',
-        'flash_dist_enhanced_services',
-        'flash_dist_fibe_tv',
-        'flash_dist_ftth_fttn',
-        'flash_dist_internet',
-        'flash_dist_ip',
-        'flash_dist_ip_application',
-        'flash_dist_nits',
-        'flash_dist_other',
-        'flash_dist_switching_access_cable',
-        'flash_dist_toc',
-        'flash_dist_transport',
-        'flash_dist_voip_core',
-    ]
+    var FLASH_DIST_SETS = {
+        flash_dist_all: [
+            'flash_dist_broadband',
+            'flash_dist_broadcast',
+            'flash_dist_building',
+            'flash_dist_embargo',
+            'flash_dist_emergency_release',
+            'flash_dist_enhanced_services',
+            'flash_dist_fibe_tv',
+            'flash_dist_ftth_fttn',
+            'flash_dist_ip_application',
+            'flash_dist_internet',
+            'flash_dist_ip',
+            'flash_dist_nhs',
+            'flash_dist_other',
+            'flash_dist_switching_access_cable',
+            'flash_dist_transport',
+            'flash_dist_voip_core',
+            'flash_dist_toc',
+            'flash_dist_cablevision',
+            'flash_dist_iaas_infrastructure_services',
+            'flash_dist_in_home_experience',
+            'flash_dist_nasm',
+            'flash_dist_q9',
+            'flash_dist_bell_let',
+            'flash_dist_test_nnoc',
+            'flash_dist_911_voice',
+            'flash_dist_test',
+        ],
+        flash_dist_tmnsnoc_all: [
+            'flash_dist_tmnsnoc_northerntel',
+            'flash_dist_tmnsnoc_telebec',
+            'flash_dist_tmnsnoc_ontera',
+            'flash_dist_tmnsnoc_cablevision',
+            'flash_dist_tmnsnoc_kmts_dmts',
+            'flash_dist_tmnsnoc_807_bell',
+            'flash_dist_tmnsnoc_test',
+        ],
+        flash_dist_vso_all: [
+            'flash_dist_vso_bell_ipsm',
+            'flash_dist_vso_bell_odcc',
+            'flash_dist_vso_bell_voice_ftth_fttb',
+            'flash_dist_vso_bell_sipt_service',
+            'flash_dist_vso_btc_bell_total_connect_voice',
+            'flash_dist_vso_btc_mass',
+            'flash_dist_vso_btc_goo',
+            'flash_dist_vso_betc_bell_enterprise_total_connect',
+            'flash_dist_vso_bell_hosted_ip_voice',
+            'flash_dist_vso_bell_conferencing',
+            'flash_dist_vso_bell_mobility_wsm_sip_term',
+            'flash_dist_vso_ean_voiceselect',
+            'flash_dist_vso_single_number_reach',
+            'flash_dist_vso_bell_msp_ivr',
+            'flash_dist_vso_stentor_isn_network',
+            'flash_dist_vso_ng_911',
+            'flash_dist_vso_e_911',
+            'flash_dist_vso_mdr',
+            'flash_dist_vso_moc',
+            'flash_dist_vso_ccai_platform',
+            'flash_dist_vso_wholesale_sip_solutions',
+            'flash_dist_vso_toll_calling',
+            'flash_dist_vso_local_calling',
+            'flash_dist_vso_megalink_pri',
+            'flash_dist_vso_voice_lines_copper',
+            'flash_dist_vso_toll_free',
+            'flash_dist_vso_tops',
+        ],
+        flash_dist_edp_all: [
+            'flash_dist_edp_data_analytics_platforms',
+            'flash_dist_edp_data_products',
+            'flash_dist_edp_elastic',
+            'flash_dist_edp_infrastructure_and_support_tools',
+            'flash_dist_edp_kafka',
+            'flash_dist_edp_nso_services',
+            'flash_dist_edp_onap_platforms',
+            'flash_dist_edp_probes',
+            'flash_dist_edp_maintenance_data_analytics_platforms',
+            'flash_dist_edp_maintenance_data_products',
+            'flash_dist_edp_maintenance_elastic',
+            'flash_dist_edp_maintenance_infrastructure_and_support_tools',
+            'flash_dist_edp_maintenance_kafka',
+            'flash_dist_edp_maintenance_nso_services',
+            'flash_dist_edp_maintenance_onap_platforms',
+            'flash_dist_edp_maintenance_probes',
+            'flash_dist_edp_gcp_services',
+            'flash_dist_edp_maintenance_gcp_services',
+            'flash_dist_edp_daas',
+            'flash_dist_edp_ai_genai',
+            'flash_dist_edp_maintenance_ai_genai',
+        ],
+        flash_dist_soa_all: ['flash_dist_soa_tbc'],
+    }
 
+    /* The one distribution-list set on this form. */
+    var allField = ''
+    for (var candidate in FLASH_DIST_SETS) {
+        if (!Object.prototype.hasOwnProperty.call(FLASH_DIST_SETS, candidate)) continue
+        if (g_form.hasField(candidate)) {
+            allField = candidate
+            break
+        }
+    }
+
+    var DIST_LISTS = allField ? FLASH_DIST_SETS[allField] : []
     var present = false
     var ticked = false
 
-    if (g_form.hasField('flash_dist_all') && String(g_form.getValue('flash_dist_all')) === 'true') {
+    if (allField && String(g_form.getValue(allField)) === 'true') {
         ticked = true
     }
 
@@ -83,7 +173,7 @@ function onSubmit() {
         if (String(g_form.getValue(DIST_LISTS[i])) === 'true') ticked = true
     }
 
-    /* The set is not on this item: nothing to enforce. */
+    /* No distribution-list set on this item: nothing to enforce. */
     if (!present && !ticked) return true
 
     if (!ticked) {
@@ -91,8 +181,8 @@ function onSubmit() {
             'Select at least one distribution list. The Flash notification is emailed to the ' +
                 'members of the distribution lists you select.'
         )
-        if (g_form.hasField('flash_dist_all')) {
-            g_form.showFieldMsg('flash_dist_all', 'Select at least one distribution list.', 'error')
+        if (allField) {
+            g_form.showFieldMsg(allField, 'Select at least one distribution list.', 'error')
         }
         return false
     }
@@ -120,7 +210,7 @@ function onSubmit() {
         <table/>
         <type>onSubmit</type>
         <ui_type>10</ui_type>
-        <va_supported>true</va_supported>
+        <va_supported>false</va_supported>
         <variable_set display_value="Distribution Lists">7f08ede098134d5e906f410abc852347</variable_set>
         <view/>
     </catalog_script_client>

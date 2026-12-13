@@ -1,9 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
-        <client_script><![CDATA[api.controller = function() {
+        <client_script><![CDATA[api.controller = function($timeout, $window) {
 
     var c = this;
+
+    /* ── Feedback banner + scroll-to-top ───────────────────────────
+     * Save and Cancel both report back through ONE banner shown just
+     * under the page header (c.message, rendered in template.html),
+     * and both scroll the page back up to it so the user always sees
+     * the outcome -- the buttons sit at the very bottom of a long
+     * page of category cards. */
+    c.message = { type: '', text: '' };
+    c.saving = false;
+
+    function scrollToTop() {
+        /* $timeout: the banner is ng-if'd, so wait for the digest that
+         * renders it before scrolling / focusing. */
+        $timeout(function() {
+            var reduceMotion = false;
+            try {
+                reduceMotion = !!($window.matchMedia &&
+                    $window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            } catch (e) {
+                reduceMotion = false;
+            }
+
+            var top = document.getElementById('flash-pref-top');
+            if (top && top.scrollIntoView) {
+                try {
+                    top.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+                } catch (e2) {
+                    top.scrollIntoView(true);
+                }
+            } else {
+                $window.scrollTo(0, 0);
+            }
+
+            /* Move keyboard / screen-reader focus to the message too,
+             * without causing a second jump. */
+            var banner = document.getElementById('flash-pref-message');
+            if (banner) {
+                try {
+                    banner.focus({ preventScroll: true });
+                } catch (e3) {
+                    /* older browsers: the live region still announces it */
+                }
+            }
+        }, 0);
+    }
+
+    function showMessage(type, text) {
+        c.message = { type: type, text: text };
+        scrollToTop();
+    }
+
+    c.dismissMessage = function() {
+        c.message = { type: '', text: '' };
+    };
 
     var DEFAULT = [
         "Extreme",
@@ -566,6 +620,21 @@
         c.savedSelections.SOA = parsePreferenceString(c.data.soa_preferences);
     }
 
+    /* ── Last SAVED state (what Cancel restores) ───────────────────
+     * A deep copy of language, regions and every group's selections
+     * as they were when the page loaded, refreshed after each
+     * successful save. Cancel puts these back instead of wiping the
+     * form, so it undoes only the changes made since the last save. */
+    function snapshotSavedState() {
+        c.lastSaved = {
+            language: c.data.language || 'English',
+            regions: angular.copy(c.data.regions || []),
+            selections: angular.copy(c.savedSelections)
+        };
+    }
+
+    snapshotSavedState();
+
     /* ── Region checkboxes ──────────────────────────────────────
      * The Region field is a CHECKBOX list, not a ctrl-click
      * multi-select.
@@ -720,6 +789,11 @@
             regionStr = c.data.regions.join(',');
         }
 
+        if (c.saving) {
+            return;
+        }
+        c.saving = true;
+
         c.server.get({
             action: 'save',
             language: c.data.language || 'English',
@@ -730,42 +804,45 @@
             edp_preferences: edpPrefs,
             soa_preferences: soaPrefs
         }).then(function(response) {
-            if (response.data.success) {
-                c.data.message = response.data.message;
-                c.data.messageType = 'success';
+            c.saving = false;
+            var result = (response && response.data) || {};
+            if (result.success) {
                 c.data.hasSavedPrefs = true;
+                /* What was just stored becomes the new Cancel target. */
+                snapshotSavedState();
+                showMessage('success', result.message || 'Preferences saved successfully.');
             } else {
-                c.data.message = response.data.message || 'Error saving preferences.';
-                c.data.messageType = 'error';
+                showMessage('error', result.message ||
+                    'Your preferences could not be saved. Please try again.');
             }
         }, function() {
-            c.data.message = 'An error occurred while saving preferences.';
-            c.data.messageType = 'error';
+            c.saving = false;
+            showMessage('error', 'An error occurred while saving your preferences. Please try again.');
         });
     };
 
     c.cancel = function() {
-        // Reset form to defaults
-        c.data.language = "English";
-        c.data.regions = [];
-        c.data.distributionGroup = "NNOC";
-        c.data.message = '';
-        c.data.messageType = '';
+        /* Undo every change since the last save (or since the page
+         * loaded) -- language, regions and the severities of EVERY
+         * distribution group, not just the one on screen. The group
+         * being viewed stays the same; its cards are re-drawn from
+         * the restored selections. */
+        var saved = angular.copy(c.lastSaved);
 
-        // Clear all saved selections
-        c.savedSelections = {
-            NNOC: {},
-            TMNSNOC: {},
-            VSO: {},
-            EDP: {},
-            SOA: {}
-        };
+        c.data.language = saved.language;
+        c.data.regions = saved.regions;
+        c.savedSelections = saved.selections;
 
-        // Reload categories for the default group
-        c.data.categories = angular.copy(c.groupData['NNOC'] || []);
+        c.data.categories = angular.copy(c.groupData[c.data.distributionGroup] || []);
         angular.forEach(c.data.categories, function(category) {
             category.selected = {};
         });
+        applySelectionsToCategories();
+        c.previousGroup = c.data.distributionGroup;
+
+        showMessage('info', c.data.hasSavedPrefs
+            ? 'Changes discarded. Your last saved preferences have been restored.'
+            : 'Changes discarded. You have no saved preferences yet.');
     };
 
     // Initialize: load categories for the default group
@@ -866,6 +943,121 @@
 
 .flash-status i{
     margin-right:8px;
+}
+
+/**************************************************
+ SAVE / CANCEL FEEDBACK BANNER
+**************************************************/
+
+/* Scroll target sits above the header; offset so a fixed portal
+ * header does not cover the banner after scrolling. */
+#flash-pref-top{
+    scroll-margin-top:80px;
+}
+
+.flash-pref-message{
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    margin:-10px 0 30px;
+    padding:16px 20px;
+
+    border-radius:16px;
+    border:1px solid transparent;
+    border-left-width:6px;
+
+    font-size:15px;
+    font-weight:600;
+    line-height:1.4;
+
+    box-shadow:0 10px 25px rgba(10,35,80,.08);
+
+    animation:flash-pref-in .25s ease-out;
+}
+
+.flash-pref-message:focus{
+    outline:3px solid #0055d4;
+    outline-offset:2px;
+}
+
+.flash-pref-message &gt; .fa{
+    font-size:20px;
+    flex-shrink:0;
+}
+
+.flash-pref-message-text{
+    flex:1;
+}
+
+/* Contrast (text on background): success 8.9:1, error 8.0:1,
+ * info 8.6:1 -- all above WCAG AA 4.5:1. */
+.flash-pref-message-success{
+    background:#eaf7ee;
+    border-color:#b7e2c3;
+    border-left-color:#1e7b3a;
+    color:#14532d;
+}
+
+.flash-pref-message-error{
+    background:#fdecee;
+    border-color:#f5c2c7;
+    border-left-color:#b3261e;
+    color:#7f1d1d;
+}
+
+.flash-pref-message-info{
+    background:#eef5ff;
+    border-color:#d3e7ff;
+    border-left-color:#0055d4;
+    color:#173356;
+}
+
+.flash-pref-message-close{
+    flex-shrink:0;
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    width:32px;
+    height:32px;
+    margin:0;
+    padding:0;
+
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    color:inherit;
+
+    cursor:pointer;
+    transition:.2s;
+}
+
+.flash-pref-message-close:hover{
+    background:rgba(0,0,0,.08);
+}
+
+.flash-pref-message-close:focus-visible{
+    outline:2px solid currentColor;
+    outline-offset:2px;
+}
+
+@keyframes flash-pref-in{
+    from{ opacity:0; transform:translateY(-6px); }
+    to{ opacity:1; transform:none; }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .flash-pref-message{ animation:none; }
+}
+
+/* Disabled buttons while a save is in flight. */
+.flash-btn[disabled]{
+    opacity:.6;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
 }
 
 /**************************************************
@@ -1711,6 +1903,9 @@
         <sys_updated_on>2026-08-12 10:37:19</sys_updated_on>
         <template><![CDATA[<div class="flash-wrapper">
 
+<!-- Scroll target for Save / Cancel feedback. -->
+<div id="flash-pref-top"></div>
+
 <div class="flash-header">
 
     <div class="flash-brand">
@@ -1732,6 +1927,36 @@
     </div>
 
 </div>
+
+  <!-- SAVE / CANCEL FEEDBACK. Always rendered (empty when there is no
+       message) so screen readers announce every change. Errors use
+       role="alert"; success / info use a polite status region. -->
+  <div class="flash-pref-feedback" aria-live="polite" aria-atomic="true">
+    <div id="flash-pref-message"
+         class="flash-pref-message"
+         ng-if="c.message.text"
+         ng-class="'flash-pref-message-' + c.message.type"
+         ng-attr-role="{{c.message.type === 'error' ? 'alert' : 'status'}}"
+         tabindex="-1">
+
+      <i class="fa"
+         aria-hidden="true"
+         ng-class="{
+           'fa-check-circle': c.message.type === 'success',
+           'fa-exclamation-circle': c.message.type === 'error',
+           'fa-undo': c.message.type === 'info'
+         }"></i>
+
+      <span class="flash-pref-message-text">{{c.message.text}}</span>
+
+      <button type="button"
+              class="flash-pref-message-close"
+              ng-click="c.dismissMessage()"
+              aria-label="Dismiss message">
+        <i class="fa fa-times" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
 
   <div class="flash-filter-card">
 
@@ -1872,16 +2097,22 @@ ng-repeat="category in c.data.categories track by $index">
 
 <div class="flash-actions">
 
-    <button class="flash-btn flash-btn-secondary"
-            ng-click="c.cancel()">
-        <i class="fa fa-times"></i>
+    <button type="button"
+            class="flash-btn flash-btn-secondary"
+            ng-click="c.cancel()"
+            ng-disabled="c.saving">
+        <i class="fa fa-undo" aria-hidden="true"></i>
         Cancel
     </button>
 
-    <button class="flash-btn flash-btn-primary"
-            ng-click="c.save()">
-        <i class="fa fa-save"></i>
-        Save Preferences
+    <button type="button"
+            class="flash-btn flash-btn-primary"
+            ng-click="c.save()"
+            ng-disabled="c.saving"
+            ng-attr-aria-busy="{{c.saving ? 'true' : 'false'}}">
+        <i class="fa" aria-hidden="true"
+           ng-class="c.saving ? 'fa-spinner fa-spin' : 'fa-save'"></i>
+        {{c.saving ? 'Saving…' : 'Save Preferences'}}
     </button>
 
 </div>

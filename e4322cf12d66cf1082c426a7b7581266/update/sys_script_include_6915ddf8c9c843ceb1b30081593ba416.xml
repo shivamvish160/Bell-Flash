@@ -36,7 +36,9 @@ FlashPayload.prototype = {
      *   comments              Comments (journal)
      *   group_list            Distribution Lists  (OOB glide_list -> sys_user_group)
      *   impact + urgency      derived from Severity 1-5 (OOB computes priority)
-     *   business_impact       JSON payload -- everything else
+     *   question_answer rows  everything else (FlashAnswers). The
+     *                         old business_impact JSON is only READ
+     *                         as a legacy fallback, never written.
      *
      * Every reader/writer of the JSON payload must go through this
      * script include so the blob layout stays changeable in one place.
@@ -57,7 +59,7 @@ FlashPayload.prototype = {
      * journal entry per worklog entry, each shaped by
      * NetsTicketSync.worklogJournalEntry() as:
      *
-     *   [NETS DIARY LOG | 2026-11-18 05:18:54 | NAS_STINGER_LIM-RESET]
+     *   [NETS DIARY LOG | 2026-11-18 00:18:54 ET | NAS_STINGER_LIM-RESET]
      *   <details text>
      *
      * The prefix is the whole point: `work_notes` now holds TWO
@@ -188,6 +190,24 @@ FlashPayload.prototype = {
              * '' for General Flash notifications. */
             nets_category: '',
 
+            /* ── NETS legacy-mapping fields (NETS Flash only) ────────
+             *   service_type      miscellaneousInfo MISC_INFO_1_EN
+             *   site              resourceLocation.locationClli ONLY
+             *   equipment         managedObject.equipmentType.caEn
+             *                     ('7750 SR-12')
+             *   duration          incidentDurationText ONLY
+             *                     (STRICT: no fallbacks; empty -> '')
+             *   nets_external_id  externalId (originating alarm id). It
+             *                     used to be stored as nets_reference,
+             *                     which now holds the NETS incident id.
+             * Written by NetsTicketSync and the NETS pre-insert script;
+             * '' for General / Executive Flash notifications. */
+            service_type: '',
+            site: '',
+            equipment: '',
+            duration: '',
+            nets_external_id: '',
+
             /* ── form-update stamp ───────────────────────────────
              *   last_form_update_on  internal datetime of the last
              *                        WRITE made by
@@ -260,15 +280,259 @@ FlashPayload.prototype = {
         }
     },
 
+    /* ──────────────────────────────────────────────────────────────
+     * STORAGE (pass 1 of the answers data model)
+     *
+     * The payload is NO LONGER a JSON blob in business_impact. Every
+     * key is stored as a record-producer ANSWER (question_answer row)
+     * through FlashAnswers; the key -> variable map is
+     * FlashAnswers.KEY_MAP. get()/set()/merge()/getField() keep their
+     * public shape, so callers are unchanged:
+     *   condition_level  LABEL on read; stored as the choice VALUE in
+     *                    flash_condition_level + label in
+     *                    flash_sys_condition_label
+     *   regions          array of NAMES on read; stored as sys_ids in
+     *                    flash_regions + names in flash_sys_regions_names
+     * business_impact is never written any more. A record with NO
+     * answers but a legacy JSON payload is still READ from it
+     * (read-only fallback for unmigrated records).
+     * See docs/flash-answers-design.md.
+     * ────────────────────────────────────────────────────────────── */
+
     /**
-     * Read the payload off a record.
-     * @param {GlideRecord} gr incident (or staging) record
+     * Read the payload off a record (from its answers).
+     * @param {GlideRecord} gr incident record
      * @return {Object} always a full object, never null
      */
     get: function (gr) {
         var payload = this.blank()
         if (!gr) return payload
 
+        var id = ''
+        try {
+            id = String(gr.getUniqueValue() || '')
+        } catch (e) {
+            id = ''
+        }
+        var answers = id ? new FlashAnswers().read(id) : {}
+
+        /* Records created BEFORE this model still carry platform form
+         * answers but their authoritative data (and the NETS
+         * bookkeeping such as nets_last_worklog_id) is in the legacy
+         * JSON. A record counts as migrated once it has at least one
+         * flash_sys_* answer; until then the legacy JSON wins. */
+        if (this._hasSystemAnswers(answers)) return this.fromAnswers(answers, gr)
+        if (gr.getValue(this.PAYLOAD_FIELD)) return this._legacyGet(gr, payload)
+        if (this._hasKeys(answers)) return this.fromAnswers(answers, gr)
+        return payload
+    },
+
+    _hasSystemAnswers: function (answers) {
+        for (var k in answers || {}) {
+            if (Object.prototype.hasOwnProperty.call(answers, k) && k.indexOf('flash_sys_') === 0) return true
+        }
+        return false
+    },
+
+    /**
+     * Build the payload object from a {variable name: value} answer
+     * map (as returned by FlashAnswers.read / readMany). Exposed so
+     * list readers can batch with readMany().
+     * @param {Object} answers
+     * @param {GlideRecord} [gr] used to derive flash_type / nets_ticket
+     *        from the incident columns when the system answers are empty
+     * @return {Object}
+     */
+    fromAnswers: function (answers, gr) {
+        var payload = this.blank()
+        var a = answers || {}
+        var map = new FlashAnswers().KEY_MAP
+
+        for (var key in map) {
+            if (!Object.prototype.hasOwnProperty.call(map, key)) continue
+            if (key === 'condition_level' || key === 'regions') continue
+            var value = a[map[key]]
+            if (value === undefined || value === null) continue
+            var parts = key.split('.')
+            if (parts.length > 1) {
+                if (!payload[parts[0]] || typeof payload[parts[0]] !== 'object') payload[parts[0]] = {}
+                payload[parts[0]][parts[1]] = String(value)
+            } else {
+                payload[key] = String(value)
+            }
+        }
+
+        payload.condition_level =
+            this._s(a.flash_sys_condition_label) || this.conditionLabel(a.flash_condition_level) || ''
+
+        var names = this.toArray(a.flash_sys_regions_names)
+        if (!names.length && a.flash_regions) {
+            names = this.getRegionNames(a.flash_regions)
+            if (!names.length) names = this.toArray(a.flash_regions)
+        }
+        payload.regions = names
+
+        if (gr) {
+            var display = ''
+            try {
+                display = gr.getValue('correlation_display') || ''
+            } catch (e) {
+                display = ''
+            }
+            if (!payload.flash_type && display.indexOf(this.DISPLAY_PREFIX) === 0) {
+                payload.flash_type = display.substring(this.DISPLAY_PREFIX.length)
+            }
+            if (!payload.nets_ticket && display === this.correlationDisplay(this.TYPE_NETS)) {
+                payload.nets_ticket = gr.getValue('correlation_id') || ''
+            }
+        }
+        return payload
+    },
+
+    /**
+     * Convert a (partial) payload object into {variable name: value}.
+     * Only keys PRESENT in obj are converted, so a partial patch only
+     * touches its own answers.
+     * @param {Object} obj
+     * @return {Object}
+     */
+    toAnswers: function (obj) {
+        var out = {}
+        var src = obj || {}
+        var map = new FlashAnswers().KEY_MAP
+
+        for (var key in src) {
+            if (!Object.prototype.hasOwnProperty.call(src, key)) continue
+            var value = src[key]
+            if (value === undefined || value === null) continue
+
+            if (key === 'condition_level') {
+                this._conditionToAnswers(this._s(value), out)
+                continue
+            }
+            if (key === 'regions') {
+                this._regionsToAnswers(value, out)
+                continue
+            }
+            if (value && typeof value === 'object' && !Array.isArray(value)) {
+                for (var leaf in value) {
+                    if (!Object.prototype.hasOwnProperty.call(value, leaf)) continue
+                    var nested = map[key + '.' + leaf]
+                    if (nested) out[nested] = this._s(value[leaf])
+                    else gs.warn('[FlashPayload] no Flash variable for payload key ' + key + '.' + leaf + '; skipped.')
+                }
+                continue
+            }
+            if (map[key]) out[map[key]] = this._s(value)
+            else gs.warn('[FlashPayload] no Flash variable for payload key ' + key + '; skipped.')
+        }
+        return out
+    },
+
+    /* ── condition level value <-> label (question_choice) ──────── */
+
+    CONDITION_VAR: 'flash_condition_level',
+
+    /** Choice VALUE (1000-1007) -> label. '' when unknown. */
+    conditionLabel: function (value) {
+        var v = this._s(value)
+        if (!v) return ''
+        var choices = this._conditionChoices()
+        return choices.byValue[v] || ''
+    },
+
+    /** Choice label -> VALUE (case-insensitive). '' when unknown. */
+    conditionValue: function (label) {
+        var l = this._s(label).toUpperCase()
+        if (!l) return ''
+        var choices = this._conditionChoices()
+        return choices.byLabel[l] || ''
+    },
+
+    _conditionChoices: function () {
+        if (FlashPayload._conditionCache) return FlashPayload._conditionCache
+        var out = { byValue: {}, byLabel: {} }
+        var qid = new FlashAnswers().questionIds()[this.CONDITION_VAR]
+        var c = new GlideRecord('question_choice')
+        if (qid) c.addQuery('question', qid)
+        else c.addQuery('question.name', this.CONDITION_VAR)
+        c.query()
+        while (c.next()) {
+            var value = c.getValue('value')
+            var text = c.getValue('text') || ''
+            if (!value) continue
+            if (!out.byValue[value]) out.byValue[value] = text
+            if (text && !out.byLabel[text.toUpperCase()]) out.byLabel[text.toUpperCase()] = value
+        }
+        FlashPayload._conditionCache = out
+        return out
+    },
+
+    _conditionToAnswers: function (raw, out) {
+        if (!raw) {
+            out.flash_condition_level = ''
+            out.flash_sys_condition_label = ''
+            return
+        }
+        if (/^\d+$/.test(raw)) {
+            out.flash_condition_level = raw
+            out.flash_sys_condition_label = this.conditionLabel(raw) || raw
+            return
+        }
+        var value = this.conditionValue(raw)
+        if (value) out.flash_condition_level = value
+        else gs.warn('[FlashPayload] condition level "' + raw + '" matches no flash_condition_level choice; label stored only.')
+        out.flash_sys_condition_label = raw
+    },
+
+    _regionsToAnswers: function (value, out) {
+        var items = this.toArray(value)
+        var ids = []
+        var names = []
+        var lookup = []
+        for (var i = 0; i < items.length; i++) {
+            if (/^[0-9a-f]{32}$/.test(items[i])) ids.push(items[i])
+            else lookup.push(items[i])
+        }
+
+        if (ids.length) names = names.concat(this.getRegionNames(ids))
+
+        if (lookup.length) {
+            var found = {}
+            var loc = new GlideRecord('cmn_location')
+            loc.addQuery('name', 'IN', lookup.join(','))
+            loc.query()
+            while (loc.next()) {
+                var name = loc.getValue('name')
+                if (found[name]) continue
+                found[name] = true
+                ids.push(loc.getUniqueValue())
+            }
+            /* Names are kept even when no location matches, so the
+             * display value is never lost. */
+            names = names.concat(lookup)
+        }
+
+        out.flash_regions = this.toArray(ids).join(',')
+        out.flash_sys_regions_names = this.toArray(names).join(', ')
+    },
+
+    _hasKeys: function (obj) {
+        for (var k in obj || {}) {
+            if (Object.prototype.hasOwnProperty.call(obj, k)) return true
+        }
+        return false
+    },
+
+    _s: function (value) {
+        return value === null || value === undefined ? '' : String(value)
+    },
+
+    /**
+     * LEGACY read-only fallback: the old JSON payload in
+     * business_impact, for records that have no answers yet.
+     */
+    _legacyGet: function (gr, payload) {
         var raw = gr.getValue(this.PAYLOAD_FIELD)
         if (!raw) return payload
 
@@ -297,35 +561,60 @@ FlashPayload.prototype = {
      * @param {Object} obj
      * @return {Object} the payload that was written
      */
-    set: function (gr, obj) {
+    set: function (gr, obj, opts) {
         var payload = this._mergeInto(this.blank(), obj || {})
-        var raw = JSON.stringify(payload)
-
-        if (raw.length > this.PAYLOAD_MAX) {
-            gs.error(
-                '[FlashPayload] payload is ' +
-                    raw.length +
-                    ' chars, exceeds ' +
-                    this.PAYLOAD_MAX +
-                    ' on ' +
-                    gr.getTableName() +
-                    '. Long free-text belongs in description/cause, not the payload.'
-            )
-            raw = raw.substring(0, this.PAYLOAD_MAX)
-        }
-
-        gr.setValue(this.PAYLOAD_FIELD, raw)
+        /* Every key is written (unspecified keys as ''), mirroring
+         * the old "replace the whole blob" semantics. Answers are
+         * written immediately (question_answer rows); flash_severity
+         * also re-asserts impact/urgency on gr for existing records.
+         * business_impact is NOT written any more. */
+        new FlashAnswers().write(gr, this.toAnswers(payload), this._writeOpts(payload, opts, gr))
         return payload
     },
 
     /**
-     * Shallow-merge a partial payload into whatever is already stored.
+     * Default write options for callers that pass none (every caller
+     * not yet migrated to FlashAnswers): emulate the old
+     * "NNOC Flash Notification - Updated" trigger, which fired when
+     * business_impact CHANGED on an existing record unless the write
+     * was a portal Save. So: notify only if an answer actually
+     * changed, with saveMode = the payload's last_save_mode.
+     */
+    _writeOpts: function (payload, opts, gr) {
+        if (opts) return opts
+        /* A 'save' marker only counts for the write that stamped it
+         * (last_save_mode_mod = the sys_mod_count AFTER that write),
+         * exactly like the old advancedCondition -- a stale 'save'
+         * carried along by get()->set() must not silence an update. */
+        var mode = this._s(payload && payload.last_save_mode)
+        if (mode === 'save') {
+            var stamped = this._s(payload.last_save_mode_mod)
+            var mod = gr ? parseInt(gr.getValue('sys_mod_count'), 10) || 0 : -1
+            if (!stamped || (stamped !== String(mod) && stamped !== String(mod + 1))) mode = ''
+        }
+        return {
+            notify: true,
+            onlyIfChanged: true,
+            saveMode: mode,
+        }
+    },
+
+    /**
+     * Merge a partial payload into whatever is already stored. Only
+     * the answers of the keys in `partial` are written -- except on
+     * an unmigrated legacy record, where the whole merged payload is
+     * written so the legacy JSON is fully carried into answers.
      * @param {GlideRecord} gr
      * @param {Object} partial
+     * @param {Object} [opts] passed to FlashAnswers.write ({notify, saveMode})
      * @return {Object} the merged payload
      */
-    merge: function (gr, partial) {
-        return this.set(gr, this._mergeInto(this.get(gr), partial || {}))
+    merge: function (gr, partial, opts) {
+        var answers = new FlashAnswers()
+        var migrated = this._hasSystemAnswers(answers.read(gr))
+        var merged = this._mergeInto(this.get(gr), partial || {})
+        answers.write(gr, this.toAnswers(migrated ? partial || {} : merged), this._writeOpts(merged, opts, gr))
+        return merged
     },
 
     /**
@@ -585,27 +874,149 @@ FlashPayload.prototype = {
      * resolved back to group records at insert time.
      *
      * This map is the SINGLE source of truth for that resolution --
-     * the names mirror the 18 groups seeded in records-groups.now.ts.
+     * the names mirror the 26 NNOC distribution groups seeded in
+     * records-groups.now.ts ("Flash <Category>", one per NNOC
+     * user-preference category, in FlashPreferenceDefaults order).
+     * A few variable names predate the category rename and are kept
+     * so no catalog variable / answer data is lost:
+     *   flash_dist_ftth_fttn      -> 'Flash FTTH / FTTB'
+     *   flash_dist_ip_application -> 'Flash ICN & Application'
+     *   flash_dist_voip_core      -> 'Flash VOIP / COE'
+     * 'Flash NITS' (inactive), 'Flash SAO' and 'Flash SAL' are
+     * deliberately NOT here.
      */
+    /* ALL NOCs (variable names are globally unique). Group names are
+     * 'Flash <NOC> <Category>'; source of truth: src/fluent/flash-noc-config.ts
+     * (mirrors the user-preference CATEGORIES per NOC). */
     DIST_LIST_CHECKBOXES: {
-        flash_dist_broadband: 'Broadband',
-        flash_dist_broadcast: 'Broadcast',
-        flash_dist_building: 'Building',
-        flash_dist_cablevision: 'Cablevision',
-        flash_dist_embargo: 'Embargo',
-        flash_dist_emergency_release: 'Emergency Release',
-        flash_dist_enhanced_services: 'Enhanced Services',
-        flash_dist_fibe_tv: 'Fibe TV',
-        flash_dist_ftth_fttn: 'FTTH / FTTN',
-        flash_dist_internet: 'Internet',
-        flash_dist_ip: 'IP',
-        flash_dist_ip_application: 'IP Application',
-        flash_dist_nits: 'NITS',
-        flash_dist_other: 'Other',
-        flash_dist_switching_access_cable: 'Switching & Access Cable',
-        flash_dist_toc: 'TOC',
-        flash_dist_transport: 'Transport',
-        flash_dist_voip_core: 'VOIP / Core',
+        /* NNOC (General / NETS producers) */
+        flash_dist_broadband: 'Flash NNOC Broadband',
+        flash_dist_broadcast: 'Flash NNOC Broadcast',
+        flash_dist_building: 'Flash NNOC Building',
+        flash_dist_embargo: 'Flash NNOC Embargo',
+        flash_dist_emergency_release: 'Flash NNOC Emergency Release',
+        flash_dist_enhanced_services: 'Flash NNOC Enhanced Services',
+        flash_dist_fibe_tv: 'Flash NNOC Fibe TV',
+        flash_dist_ftth_fttn: 'Flash NNOC FTTH / FTTB',
+        flash_dist_ip_application: 'Flash NNOC ICN & Application',
+        flash_dist_internet: 'Flash NNOC Internet',
+        flash_dist_ip: 'Flash NNOC IP',
+        flash_dist_nhs: 'Flash NNOC NHS',
+        flash_dist_other: 'Flash NNOC Other',
+        flash_dist_switching_access_cable: 'Flash NNOC Switching & Access Cable',
+        flash_dist_transport: 'Flash NNOC Transport',
+        flash_dist_voip_core: 'Flash NNOC VOIP / COE',
+        flash_dist_toc: 'Flash NNOC TOC',
+        flash_dist_cablevision: 'Flash NNOC Cablevision',
+        flash_dist_iaas_infrastructure_services: 'Flash NNOC IAAS Infrastructure Services',
+        flash_dist_in_home_experience: 'Flash NNOC In Home Experience',
+        flash_dist_nasm: 'Flash NNOC NASM',
+        flash_dist_q9: 'Flash NNOC Q9',
+        flash_dist_bell_let: 'Flash NNOC Bell LET',
+        flash_dist_test_nnoc: 'Flash NNOC Test NNOC',
+        flash_dist_911_voice: 'Flash NNOC 911 Voice',
+        flash_dist_test: 'Flash NNOC Test',
+        /* TMNSNOC */
+        flash_dist_tmnsnoc_northerntel: 'Flash TMNSNOC NorthernTel',
+        flash_dist_tmnsnoc_telebec: 'Flash TMNSNOC Télébec',
+        flash_dist_tmnsnoc_ontera: 'Flash TMNSNOC Ontera',
+        flash_dist_tmnsnoc_cablevision: 'Flash TMNSNOC Cablevision',
+        flash_dist_tmnsnoc_kmts_dmts: 'Flash TMNSNOC KMTS/DMTS',
+        flash_dist_tmnsnoc_807_bell: 'Flash TMNSNOC 807 Bell',
+        flash_dist_tmnsnoc_test: 'Flash TMNSNOC Test',
+        /* VSO */
+        flash_dist_vso_bell_ipsm: 'Flash VSO Bell IPSM',
+        flash_dist_vso_bell_odcc: 'Flash VSO Bell ODCC',
+        flash_dist_vso_bell_voice_ftth_fttb: 'Flash VSO Bell Voice FTTH & FTTB',
+        flash_dist_vso_bell_sipt_service: 'Flash VSO Bell SIPT Service',
+        flash_dist_vso_btc_bell_total_connect_voice: 'Flash VSO BTC - Bell Total Connect Voice',
+        flash_dist_vso_btc_mass: 'Flash VSO BTC - MASS',
+        flash_dist_vso_btc_goo: 'Flash VSO BTC - GOO',
+        flash_dist_vso_betc_bell_enterprise_total_connect: 'Flash VSO BETC - Bell Enterprise Total Connect',
+        flash_dist_vso_bell_hosted_ip_voice: 'Flash VSO Bell Hosted IP Voice',
+        flash_dist_vso_bell_conferencing: 'Flash VSO Bell Conferencing',
+        flash_dist_vso_bell_mobility_wsm_sip_term: 'Flash VSO Bell Mobility WSM Sip Term',
+        flash_dist_vso_ean_voiceselect: 'Flash VSO EAN / VoiceSelect',
+        flash_dist_vso_single_number_reach: 'Flash VSO Single Number Reach',
+        flash_dist_vso_bell_msp_ivr: 'Flash VSO Bell MSP-IVR',
+        flash_dist_vso_stentor_isn_network: 'Flash VSO Stentor / ISN Network',
+        flash_dist_vso_ng_911: 'Flash VSO NG-911',
+        flash_dist_vso_e_911: 'Flash VSO E-911',
+        flash_dist_vso_mdr: 'Flash VSO MDR',
+        flash_dist_vso_moc: 'Flash VSO MOC',
+        flash_dist_vso_ccai_platform: 'Flash VSO CCAI Platform',
+        flash_dist_vso_wholesale_sip_solutions: 'Flash VSO Wholesale SIP Solutions',
+        flash_dist_vso_toll_calling: 'Flash VSO Toll Calling',
+        flash_dist_vso_local_calling: 'Flash VSO Local Calling',
+        flash_dist_vso_megalink_pri: 'Flash VSO Megalink PRI',
+        flash_dist_vso_voice_lines_copper: 'Flash VSO Voice Lines (Copper)',
+        flash_dist_vso_toll_free: 'Flash VSO Toll Free',
+        flash_dist_vso_tops: 'Flash VSO TOPS',
+        /* EDP */
+        flash_dist_edp_data_analytics_platforms: 'Flash EDP Data Analytics Platforms',
+        flash_dist_edp_data_products: 'Flash EDP Data Products',
+        flash_dist_edp_elastic: 'Flash EDP Elastic',
+        flash_dist_edp_infrastructure_and_support_tools: 'Flash EDP Infrastructure and Support Tools',
+        flash_dist_edp_kafka: 'Flash EDP Kafka',
+        flash_dist_edp_nso_services: 'Flash EDP NSO Services',
+        flash_dist_edp_onap_platforms: 'Flash EDP ONAP Platforms',
+        flash_dist_edp_probes: 'Flash EDP Probes',
+        flash_dist_edp_maintenance_data_analytics_platforms: 'Flash EDP Maintenance - Data Analytics Platforms',
+        flash_dist_edp_maintenance_data_products: 'Flash EDP Maintenance - Data Products',
+        flash_dist_edp_maintenance_elastic: 'Flash EDP Maintenance - Elastic',
+        flash_dist_edp_maintenance_infrastructure_and_support_tools: 'Flash EDP Maintenance - Infrastructure and Support Tools',
+        flash_dist_edp_maintenance_kafka: 'Flash EDP Maintenance - Kafka',
+        flash_dist_edp_maintenance_nso_services: 'Flash EDP Maintenance - NSO Services',
+        flash_dist_edp_maintenance_onap_platforms: 'Flash EDP Maintenance - ONAP Platforms',
+        flash_dist_edp_maintenance_probes: 'Flash EDP Maintenance - Probes',
+        flash_dist_edp_gcp_services: 'Flash EDP GCP Services',
+        flash_dist_edp_maintenance_gcp_services: 'Flash EDP Maintenance - GCP Services',
+        flash_dist_edp_daas: 'Flash EDP DaaS',
+        flash_dist_edp_ai_genai: 'Flash EDP AI & GenAI',
+        flash_dist_edp_maintenance_ai_genai: 'Flash EDP Maintenance - AI & GenAI',
+        /* SOA */
+        flash_dist_soa_tbc: 'Flash SOA TBC',
+    },
+
+    /* Flash type (correlation_display suffix) -> NOC key. NETS Flashes
+     * are NNOC. Executive has no checkbox lists (API-only SAO / SAL). */
+    TYPE_NOC: {
+        General: 'nnoc',
+        NETS: 'nnoc',
+        TMNSNOC: 'tmnsnoc',
+        VSO: 'vso',
+        EDP: 'edp',
+        SOA: 'soa',
+    },
+
+    /* NOC key -> display label (email subject / header, group prefix). */
+    NOC_LABELS: { nnoc: 'NNOC', tmnsnoc: 'TMNSNOC', vso: 'VSO', edp: 'EDP', soa: 'SOA' },
+
+    /** Distribution-list checkbox variables of one NOC (by name prefix). */
+    distListVarsFor: function (noc) {
+        var out = []
+        var prefixes = { tmnsnoc: 1, vso: 1, edp: 1, soa: 1 }
+        for (var variable in this.DIST_LIST_CHECKBOXES) {
+            if (!Object.prototype.hasOwnProperty.call(this.DIST_LIST_CHECKBOXES, variable)) continue
+            var m = /^flash_dist_(tmnsnoc|vso|edp|soa)_/.exec(variable)
+            var owner = m && prefixes[m[1]] ? m[1] : 'nnoc'
+            if (owner === noc) out.push(variable)
+        }
+        return out
+    },
+
+    /** NOC key of a Flash incident ('' for Executive / non-Flash). */
+    nocOf: function (gr) {
+        var display = gr && typeof gr.getValue === 'function' ? String(gr.getValue('correlation_display') || '') : String(gr || '')
+        var prefix = this.DISPLAY_PREFIX
+        if (display.indexOf(prefix) !== 0) return ''
+        return this.TYPE_NOC[display.substring(prefix.length)] || ''
+    },
+
+    /** Display label of a Flash incident's NOC ('' when none). */
+    nocLabelOf: function (gr) {
+        var noc = this.nocOf(gr)
+        return noc ? this.NOC_LABELS[noc] : ''
     },
 
     /**
@@ -671,10 +1082,16 @@ FlashPayload.prototype = {
      * @param {string} groupList glide_list CSV of sys_user_group sys_ids
      * @return {Object} {flash_dist_<x>: boolean} for every checkbox
      */
-    distListsToProducer: function (groupList) {
+    distListsToProducer: function (groupList, noc) {
+        /* `noc` (optional): only that NOC's checkboxes are returned, so
+         * an NNOC Flash never gets answers for another NOC's lists.
+         * Without it every NOC's checkboxes are returned (legacy). */
         var ticks = {}
+        var scope = noc ? this.distListVarsFor(noc) : null
+        var allowed = {}
+        if (scope) for (var s = 0; s < scope.length; s++) allowed[scope[s]] = true
         for (var variable in this.DIST_LIST_CHECKBOXES) {
-            if (Object.prototype.hasOwnProperty.call(this.DIST_LIST_CHECKBOXES, variable)) {
+            if (Object.prototype.hasOwnProperty.call(this.DIST_LIST_CHECKBOXES, variable) && (!scope || allowed[variable])) {
                 ticks[variable] = false
             }
         }
@@ -682,7 +1099,8 @@ FlashPayload.prototype = {
         var groups = this.distListGroups()
         var ids = this.toArray(groupList)
         for (var i = 0; i < ids.length; i++) {
-            if (groups[ids[i]]) ticks[groups[ids[i]]] = true
+            var v = groups[ids[i]]
+            if (v && Object.prototype.hasOwnProperty.call(ticks, v)) ticks[v] = true
         }
         return ticks
     },

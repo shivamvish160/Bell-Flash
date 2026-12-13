@@ -55,7 +55,7 @@
         <price_if_checked>0</price_if_checked>
         <pricing_implications>false</pricing_implications>
         <published_ref/>
-        <question_text>NETS / Jira ticket number</question_text>
+        <question_text>NETS number</question_text>
         <read_only>true</read_only>
         <read_roles/>
         <read_script/>

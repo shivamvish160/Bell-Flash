@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_module">
+    <sys_module action="INSERT_OR_UPDATE">
+        <content><![CDATA[/**
+ * Bell Flash -- "Executive Flash" record producer, PRE-INSERT script.
+ *
+ * API-ONLY producer, submitted by NAS (svc_flash_nas) through EITHER
+ *   - the OOB Service Catalog REST endpoint
+ *     POST /api/sn_sc/servicecatalog/items/faf3392449604038a6ff84eb130c4951/submit_producer
+ *   - or our endpoint POST /api/x_bellc_bell_flash/flash, which
+ *     validates first and then makes the same submitProducer() call.
+ * Both carry the NAS-friendly values (condition label, 'SEV 1 - HIGH',
+ * 'SAO'/'SAL', region name, US/Eastern 'YYYY-MM-DD HH:MM:SS', HTML
+ * description). THIS script is the single place that converts them,
+ * using the REST API's own rules (FlashInboundApi.normaliseProducerAnswers
+ * -> _normalise), so both entry points produce the same incident.
+ *
+ * Answers: the platform stores every submitted ACTIVE variable as a
+ * question_answer row after the insert, with the RAW submitted value.
+ * The canonical values (condition 1000-1007, severity digit, location
+ * sys_id, UTC dates, plain-text description) are written through
+ * FlashAnswers: on this new record they are parked in
+ * flash_sys_pending_answers, applied on read immediately and stored by
+ * the async rule "Bell Flash - apply pending answers".
+ *
+ * Invalid values: the OOB endpoint cannot return our 400 field errors,
+ * so the Flash is still created with everything that IS valid; the
+ * problems are logged and shown in the "API validation warnings"
+ * question of the Flash Details section.
+ *
+ * Updates / clears never come through here: like a NETS resubmission
+ * or sync, they are direct writes (PUT /api/x_bellc_bell_flash/flash/{id}).
+ * Rules honoured: no current.update()/insert()/setAbortAction().
+ */
+;(function executeProducerScript(current, producer) {
+    var FLASH_TYPE = 'Executive'
+    var flash = new FlashPayload()
+    var api = new FlashInboundApi()
+
+    function answer(value) {
+        var raw = String(value === null || value === undefined ? '' : value).trim()
+        if (!raw || raw === 'null' || raw === 'undefined') return ''
+        return raw
+    }
+
+    var NAMES = [
+        'flash_condition_level',
+        'flash_severity',
+        'flash_exec_api_severity',
+        'flash_exec_dist_list',
+        'flash_regions',
+        'flash_notification_start',
+        'flash_exec_end_date',
+        'flash_description',
+        'flash_root_cause',
+        'flash_status_update',
+        'flash_exec_technology',
+        'flash_service_impact',
+        'flash_exec_sites',
+        'flash_exec_impacted_customers',
+    ]
+    var submitted = {}
+    for (var i = 0; i < NAMES.length; i++) submitted[NAMES[i]] = answer(producer[NAMES[i]])
+
+    var n = api.normaliseProducerAnswers(submitted)
+    var v = n.values
+    var has = function (key) {
+        return Object.prototype.hasOwnProperty.call(v, key)
+    }
+
+    /* ── columns (same as General / the former API insert) ──────── */
+    current.setValue('correlation_display', flash.correlationDisplay(FLASH_TYPE))
+    var digit = has('severity') ? v.severity.digit : ''
+    var sev = flash.severityToImpactUrgency(digit)
+    current.setValue('impact', sev.impact)
+    current.setValue('urgency', sev.urgency)
+    current.setValue('contact_type', 'self-service')
+    current.setValue('state', 1)
+    current.setValue('opened_by', gs.getUserID())
+    current.setValue('caller_id', gs.getUserID())
+
+    var regionName = v.region || api.DEFAULT_REGION
+    var description = has('description') ? v.description : ''
+    current.setValue('short_description', api._title(v.conditionLevel || '', regionName, description))
+    current.setValue('description', description)
+    if (v.startTime) current.setValue('work_start', v.startTime)
+    if (v.endTime) current.setValue('work_end', v.endTime)
+    if (has('distList')) current.setValue(flash.LIST_FIELD, v.distList.id)
+    if (v.rootCause) current.setValue('cause', v.rootCause)
+    if (v.comment) current.work_notes = v.comment
+
+    /* ── canonical answers (only for VALID values; an invalid value
+     *    keeps the raw submitted answer so it stays visible) ─────── */
+    var answers = {
+        flash_sys_flash_type: FLASH_TYPE,
+        flash_sys_condition_label: v.conditionLevel || '',
+        flash_sys_regions_names: regionName,
+        flash_sys_nets_category: v.technology || '',
+    }
+    if (v.conditionLevel) answers.flash_condition_level = flash.conditionValue(v.conditionLevel)
+    if (has('severity')) {
+        answers.flash_severity = v.severity.digit
+        answers.flash_exec_api_severity = v.severity.raw
+    }
+    if (has('distList')) answers.flash_exec_dist_list = v.distList.name
+    var regionId = api._regionId(regionName)
+    if (regionId) answers.flash_regions = regionId
+    if (v.startTime) answers.flash_notification_start = v.startTime
+    if (v.endTime) answers.flash_exec_end_date = v.endTime
+    if (has('description')) answers.flash_description = description
+
+    var problems = []
+    for (var field in n.errors) {
+        if (Object.prototype.hasOwnProperty.call(n.errors, field)) problems.push(field + ': ' + n.errors[field])
+    }
+    if (problems.length) {
+        answers.flash_exec_api_warnings = problems.join('\n')
+        gs.warn('[FlashExecutiveProducer] submitted with invalid values: ' + problems.join(' | '))
+    }
+
+    new FlashAnswers().write(current, answers, { notify: false, syncColumns: false })
+})(current, producer)
+]]></content>
+        <external_source>false</external_source>
+        <path>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/record-producers/flash-executive-pre-insert.js</path>
+        <sys_class_name>sys_module</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-04 13:15:06</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>4a14940ff7704af2a5c1c24ac75041cc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_bellc_bell_flash/x-bellc-bell-flash/1.0.0/src/server/record-producers/flash-executive-pre-insert.js</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sys_module_4a14940ff7704af2a5c1c24ac75041cc</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-04 13:15:06</sys_updated_on>
+    </sys_module>
+</record_update>

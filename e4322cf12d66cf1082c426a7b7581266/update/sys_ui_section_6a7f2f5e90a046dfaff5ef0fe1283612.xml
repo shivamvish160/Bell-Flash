@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_section caption="Flash" section_id="6a7f2f5e90a046dfaff5ef0fe1283612" sys_domain="global" table="incident" version="3" view="bell_flash">
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.begin_split</element>
+            <position>0</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>956a1bb39a434ce8a9508070ba4c2b93</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type>.begin_split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>number</element>
+            <position>1</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>4300caf513d64e0b96b5e5f0b728f48f</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>correlation_display</element>
+            <position>2</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>05463902ea574b81b03d5e855f693d0f</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>correlation_id</element>
+            <position>3</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>ff416db62aa04b77820d7b9d5492b31d</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>state</element>
+            <position>4</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>e319d3b410d34aa78362ab2f72915b4e</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>opened_by</element>
+            <position>5</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>77c1e6acfb454b9c9e8c228d4be682e2</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>caller_id</element>
+            <position>6</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>06bc3cb4be5c4673affaad994f74dcee</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>group_list</element>
+            <position>7</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>38aa5b17fc47453f86a87e4ad7b294e7</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.split</element>
+            <position>8</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>02246b2a7ed24fbbbed59017d0abe966</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type>.split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>impact</element>
+            <position>9</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>da07b39df5c547e396a32b009163ad0c</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>urgency</element>
+            <position>10</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>859edca6759243cd8070abfe9db033e8</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>priority</element>
+            <position>11</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>e4d11b6e063c4db49cc307ca9d5360cd</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>work_start</element>
+            <position>12</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>9704188efc384faea53c19ed75b0bdc2</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>work_end</element>
+            <position>13</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>cae94dddda144efdb247dd57d47e920a</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>due_date</element>
+            <position>14</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>f616a588867c40f685cfcede8f0e1458</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.end_split</element>
+            <position>15</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>73b0e26bb7604b2ba5c87c63f6ffd57e</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type>.end_split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>short_description</element>
+            <position>16</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>71fb81d03d7844e6887c72ad10791a9f</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>description</element>
+            <position>17</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>e4608cef4f7c4ee5a781ac5da92cf618</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>cause</element>
+            <position>18</position>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-13 19:29:31</sys_created_on>
+            <sys_id>a1c9e657fea941c2be8e025e281d3930</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Flash" display_value="Flash" name="incident" sys_domain="global" view="ef1301d14bd242baa701d6d79beda90e">6a7f2f5e90a046dfaff5ef0fe1283612</sys_ui_section>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-13 19:29:31</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_section action="INSERT_OR_UPDATE">
+            <caption>Flash</caption>
+            <header>false</header>
+            <name>incident</name>
+            <roles/>
+            <sys_class_name>sys_ui_section</sys_class_name>
+            <sys_created_by>GI10154</sys_created_by>
+            <sys_created_on>2026-12-04 13:15:23</sys_created_on>
+            <sys_customer_update>false</sys_customer_update>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>6a7f2f5e90a046dfaff5ef0fe1283612</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>incident</sys_name>
+            <sys_overrides/>
+            <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+            <sys_policy/>
+            <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+            <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+            <sys_update_name>sys_ui_section_6a7f2f5e90a046dfaff5ef0fe1283612</sys_update_name>
+            <sys_updated_by>GI10154</sys_updated_by>
+            <sys_updated_on>2026-12-04 13:15:23</sys_updated_on>
+            <sys_user/>
+            <title>false</title>
+            <view display_value="Bell Flash" name="bell_flash">ef1301d14bd242baa701d6d79beda90e</view>
+            <view_name/>
+        </sys_ui_section>
+    </sys_ui_section>
+</record_update>

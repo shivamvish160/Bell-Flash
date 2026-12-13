@@ -192,10 +192,15 @@
             shortDescription: producer.flash_description,
         })
     )
-    current.setValue('description', String(producer.flash_description || ''))
+    current.setValue('description', answer(producer.flash_description))
 
     if (producer.flash_notification_start) {
         current.setValue('work_start', producer.flash_notification_start)
+    }
+    /* NETS-only End Date (NETS incidentEndDate) -> work_end, same
+     * pattern as work_start. */
+    if (answer(producer.flash_end_date)) {
+        current.setValue('work_end', producer.flash_end_date)
     }
     if (producer.flash_etr) {
         current.setValue('due_date', producer.flash_etr)
@@ -268,12 +273,18 @@
      * read-only fetch as the worklog, so no extra REST call is made.
      * '' when NETS was not reachable -- the next sync fills it. */
     var netsCategory = ''
-    if (ticket && !existingNetsFlash(ticket)) {
+    /* The whole NetsTicketSync.map() output from the same fetch, used
+     * ONLY as a fallback below for answers the form left empty. */
+    var netsFields = {}
+    /* Decided ONCE: also selects the answer path at the end. */
+    var resubmission = !!ticket && existingNetsFlash(ticket)
+    if (ticket && !resubmission) {
         try {
             var nets = new NetsTicketSync()
             var fetched = nets.fetch(ticket)
 
             if (fetched && fetched.found && fetched.fields) {
+                netsFields = fetched.fields
                 netsCategory = answer(fetched.fields.category)
                 /* First post for this record, so there is no
                  * watermark yet: '' posts the whole worklog. */
@@ -308,50 +319,33 @@
         current.comments = comments
     }
 
-    /* ── the single JSON payload, written only via FlashPayload ──
-     * Everything with no column on `incident`. Keys mirror
-     * FlashPayload.blank() exactly, and every value is sourced from
-     * `producer.*` rather than from the post-insert variable pool.
+    /* ── ANSWERS (no business_impact JSON any more) ─────────────
+     * FORM answers that the submitter (or the lookup popup) filled
+     * are stored by the PLATFORM as question_answer rows after the
+     * insert and are NOT written here.
      *
-     * `regions` stores the resolved NAMES (what the notification
-     * mail script prints), falling back to the raw sys_ids when a
-     * location cannot be resolved.
-     *
-     * nets_reference / tm_reference / technology / region_affected
-     * are the read-only Jira-derived answers from
-     * flashTicketInformationSet, which ONLY this producer attaches --
-     * the General form has no such variables and writes '' for these
-     * keys instead.
-     *
-     * The condition-level LABEL is stored, not the 1000-1007 choice
-     * value: the choice set backing those values belongs to the
-     * retired staging table and cannot be resolved from an incident.
-     *
-     * Flash severity 1-5 is kept verbatim here; the `severity` FIELD
-     * on incident is never touched (OOB allows 1-3 only). */
-    flash.set(current, {
-        flash_type: FLASH_TYPE,
-        condition_level: conditionLevel,
-        severity: severity,
-        nets_ticket: ticket,
-        nets_reference: answer(producer.flash_nets_reference),
-        tm_reference: answer(producer.flash_tm_reference),
-        technology: answer(producer.flash_technology),
-        region_affected: answer(producer.flash_region_affected),
-        nets_category: netsCategory,
-        regions: regionNames.length ? regionNames : regions,
-        impacts: {
-            service: answer(producer.flash_service_impact),
-            voice: answer(producer.flash_voice_impact),
-            internet: answer(producer.flash_internet_impact),
-            circuits: answer(producer.flash_circuits_impact),
-        },
-        residential: {
-            ftth: answer(producer.flash_res_ftth),
-            fttn: answer(producer.flash_res_fttn),
-            dsl: answer(producer.flash_res_dsl),
-            total: answer(producer.flash_res_total),
-        },
+     * Written here:
+     *   1. SYSTEM values with no form field -> the inactive
+     *      flash_system_data variables. The platform never writes
+     *      those, so the rows created here (keyed on current's
+     *      sys_id) are the only ones.
+     *   2. NETS FALLBACKS for form variables the form left EMPTY
+     *      while NETS has a value (same map() the popup used). The
+     *      platform will still write its own (empty) row for those
+     *      after the insert, so FlashAnswers.write() PARKS them in
+     *      flash_sys_pending_answers; the async after-insert rule
+     *      "Bell Flash - apply pending answers" then updates the
+     *      platform's row in place. Submitter input is never
+     *      overwritten -- a fallback is only produced for an empty
+     *      answer. Condition level is set from NETS on create when
+     *      the form has none (choice VALUE + label).
+     * See docs/flash-answers-design.md. */
+    var answers = {
+        flash_sys_flash_type: FLASH_TYPE,
+        flash_sys_nets_ticket: ticket,
+        flash_sys_nets_external_id: answer(netsFields.nets_external_id),
+        flash_sys_nets_category: netsCategory,
+        flash_sys_regions_names: (regionNames.length ? regionNames : regions).join(', '),
 
         /* The activity-log WATERMARK: the id of the newest NETS
          * worklog entry just posted into work_notes above. It is
@@ -361,8 +355,102 @@
          * submission already wrote. '' when there was no worklog to
          * post, which is also the correct starting value: the next
          * sync then posts everything NETS has. */
-        nets_last_worklog_id: netsWatermark,
-    })
+        flash_sys_nets_last_worklog_id: netsWatermark,
+    }
+
+    var finalCondition = conditionLevel
+    var netsCondition = answer(netsFields.condition_level_label)
+    if (!finalCondition && netsCondition) {
+        finalCondition = netsCondition
+        var conditionValue = flash.conditionValue(netsCondition)
+        if (conditionValue) answers.flash_condition_level = conditionValue
+    }
+    answers.flash_sys_condition_label = finalCondition
+
+    /* variable -> NETS map() key; only an EMPTY form answer is filled. */
+    var FALLBACKS = {
+        flash_nets_reference: 'nets_reference',
+        flash_technology: 'technology',
+        flash_region_affected: 'region_affected',
+        flash_service_type: 'service_type',
+        flash_site: 'site',
+        flash_equipment: 'equipment',
+        flash_duration: 'duration',
+        flash_service_impact: 'impacts',
+    }
+    for (var variable in FALLBACKS) {
+        if (!Object.prototype.hasOwnProperty.call(FALLBACKS, variable)) continue
+        if (answer(producer[variable])) continue
+        var netsValue = answer(netsFields[FALLBACKS[variable]])
+        if (netsValue) answers[variable] = netsValue
+    }
+
+    /* ── RESUBMISSION (pass 2b) ─────────────────────────────────
+     * The before-insert rule "Bell Flash - NETS insert or update"
+     * merges this submission into the EXISTING incident and aborts
+     * this insert. Writing answer rows here would key them on a
+     * sys_id that never gets inserted -- orphans this scope cannot
+     * delete -- and the rule could not read the form answers from
+     * `current` anyway (the platform writes them after the insert).
+     *
+     * So NO question_answer row is written on this path. The raw
+     * answers (variable name -> stored value: condition level as the
+     * 1000-1007 choice value + its label, regions as cmn_location
+     * sys_ids + names) are stashed on the in-memory record for the
+     * rule (FlashAnswers.stashResubmit; the rule clears it). Answers
+     * that already reach the rule losslessly are NOT duplicated in
+     * the stash, to keep it small:
+     *   description / root cause / start / end / ETR
+     *       -> current's columns (set above)
+     *   status update / comments -> current's journals
+     *   flash_dist_*             -> current.group_list
+     * Empty answers are dropped (empty never clears). */
+    if (resubmission) {
+        var STASHED = [
+            'flash_ticket_number',
+            'flash_nets_reference',
+            'flash_tm_reference',
+            'flash_technology',
+            'flash_region_affected',
+            'flash_service_type',
+            'flash_site',
+            'flash_equipment',
+            'flash_duration',
+            'flash_condition_level',
+            'flash_severity',
+            'flash_regions',
+            'flash_service_impact',
+            'flash_voice_impact',
+            'flash_internet_impact',
+            'flash_circuits_impact',
+            'flash_res_ftth',
+            'flash_res_fttn',
+            'flash_res_dsl',
+            'flash_res_total',
+        ]
+        var stash = {
+            flash_sys_flash_type: FLASH_TYPE,
+            flash_sys_nets_ticket: ticket,
+            flash_sys_condition_label: conditionLevel,
+        }
+        for (var s = 0; s < STASHED.length; s++) stash[STASHED[s]] = answer(producer[STASHED[s]])
+        stash.flash_ticket_number = ticket
+        stash.flash_regions = regions.join(',')
+        if (regions.length) stash.flash_sys_regions_names = (regionNames.length ? regionNames : regions).join(', ')
+        new FlashAnswers().stashResubmit(current, stash)
+        /* Back to the empty NETS form. No incident number: this row is
+         * merged into the existing Flash, which the server rule names
+         * in its own message. */
+        new FlashProducer().redirectToForm(null, producer, FLASH_TYPE)
+        return
+    }
+
+    new FlashAnswers().write(current, answers)
+
+    /* ── after submit: back to the same, empty NETS form ─────────
+     * Flash contributors cannot open the incident, so the producer
+     * no longer lands them on the generated record. */
+    new FlashProducer().redirectToForm(current, producer, FLASH_TYPE)
 })(current, producer)
 ]]></content>
         <external_source>false</external_source>

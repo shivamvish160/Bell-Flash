@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sc_cat_item_user_criteria_mtom">
+    <sc_cat_item_user_criteria_mtom action="INSERT_OR_UPDATE">
+        <sc_cat_item display_value="EDP Flash">06027509677e4f418927a6b7b1919665</sc_cat_item>
+        <sys_class_name>sc_cat_item_user_criteria_mtom</sys_class_name>
+        <sys_created_by>GI10154</sys_created_by>
+        <sys_created_on>2026-12-07 13:29:42</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>bebf428c5e89436d90f76fe916c3a54b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>EDP Flash.</sys_name>
+        <sys_package display_value="Bell Flash" source="x_bellc_bell_flash">e4322cf12d66cf1082c426a7b7581266</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="Bell Flash">e4322cf12d66cf1082c426a7b7581266</sys_scope>
+        <sys_update_name>sc_cat_item_user_criteria_mtom_bebf428c5e89436d90f76fe916c3a54b</sys_update_name>
+        <sys_updated_by>GI10154</sys_updated_by>
+        <sys_updated_on>2026-12-07 13:29:42</sys_updated_on>
+        <user_criteria display_value="Bell Flash EDP Contributors">a2c677fda40d48179a626e4d47dbffff</user_criteria>
+    </sc_cat_item_user_criteria_mtom>
+</record_update>

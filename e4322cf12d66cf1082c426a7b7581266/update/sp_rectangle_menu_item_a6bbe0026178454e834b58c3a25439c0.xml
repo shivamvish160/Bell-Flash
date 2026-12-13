@@ -15,12 +15,12 @@
         <label>EDP Flash</label>
         <order>400</order>
         <record_script/>
-        <sc_cat_item display_value="General Flash">c4b161efe5cc43258650cf5d9ecdcab6</sc_cat_item>
+        <sc_cat_item display_value="EDP Flash">06027509677e4f418927a6b7b1919665</sc_cat_item>
         <sc_category/>
         <short_description/>
         <sp_page display_value="sc_cat_item">9f12251147132100ba13a5554ee490f4</sp_page>
         <sp_rectangle_menu/>
-        <sp_rectangle_menu_item display_value="Flash">539837222da60f900e2b1115792e160e</sp_rectangle_menu_item>
+        <sp_rectangle_menu_item display_value="General Flash">b7a41c6f2d6acf1082c426a7b7581240</sp_rectangle_menu_item>
         <sys_class_name>sp_rectangle_menu_item</sys_class_name>
         <sys_created_by>GI10154</sys_created_by>
         <sys_created_on>2026-09-13 20:48:59</sys_created_on>

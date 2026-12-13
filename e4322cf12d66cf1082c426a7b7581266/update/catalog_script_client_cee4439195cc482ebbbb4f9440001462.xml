@@ -13,7 +13,7 @@
         <description/>
         <field/>
         <global>false</global>
-        <isolate_script>true</isolate_script>
+        <isolate_script>false</isolate_script>
         <messages/>
         <name>Flash - NETS submit guard</name>
         <order>300</order>
@@ -65,7 +65,7 @@
  * The answers are therefore collected off g_form and posted as ONE
  * `sysparm_answers` JSON object to the new
  * NetsTicketSync.updateFromForm. One parameter, not ~40
- * `sysparm_*` ones: the distribution-list set alone is 19
+ * `sysparm_*` ones: the distribution-list set alone is 27
  * variables, and a single JSON blob cannot drift out of step with
  * the server's parameter list.
  *
@@ -118,7 +118,7 @@
  *   Ticket Information     the read-only Jira-derived answers
  *                          (tm_reference has NO NETS equivalent, so
  *                          the form is its only source)
- *   Distribution Lists     the 19 checkboxes -- resolved back to
+ *   Distribution Lists     the 27 checkboxes (All + 26 lists) -- resolved back to
  *                          sys_user_group sys_ids on the server by
  *                          FlashPayload.distListsFromProducer()
  *   Impacts                the 4 impact + 4 residential answers
@@ -140,26 +140,39 @@ var FLASH_ANSWER_VARIABLES = [
     'flash_tm_reference',
     'flash_technology',
     'flash_region_affected',
+    'flash_service_type',
+    'flash_site',
+    'flash_equipment',
+    'flash_duration',
+    'flash_end_date',
 
     'flash_dist_all',
     'flash_dist_broadband',
     'flash_dist_broadcast',
     'flash_dist_building',
-    'flash_dist_cablevision',
     'flash_dist_embargo',
     'flash_dist_emergency_release',
     'flash_dist_enhanced_services',
     'flash_dist_fibe_tv',
     'flash_dist_ftth_fttn',
+    'flash_dist_ip_application',
     'flash_dist_internet',
     'flash_dist_ip',
-    'flash_dist_ip_application',
-    'flash_dist_nits',
+    'flash_dist_nhs',
     'flash_dist_other',
     'flash_dist_switching_access_cable',
-    'flash_dist_toc',
     'flash_dist_transport',
     'flash_dist_voip_core',
+    'flash_dist_toc',
+    'flash_dist_cablevision',
+    'flash_dist_iaas_infrastructure_services',
+    'flash_dist_in_home_experience',
+    'flash_dist_nasm',
+    'flash_dist_q9',
+    'flash_dist_bell_let',
+    'flash_dist_test_nnoc',
+    'flash_dist_911_voice',
+    'flash_dist_test',
 
     'flash_service_impact',
     'flash_voice_impact',
@@ -383,35 +396,82 @@ function onSubmit() {
 
         if (result && result.success) {
             var number = result.number || existing
-            var changed = result.changed && result.changed.length ? result.changed.join(', ') : ''
 
-            /* THE SUCCESS EXPERIENCE. Names the incident explicitly,
-             * so the submitter can see what happened to their work
-             * and go and find it -- and now also names WHAT CHANGED,
-             * so "it worked" is distinguishable from "nothing needed
-             * changing". A generic success banner over an unchanged
-             * record is exactly how the original bug stayed hidden. */
-            if (changed) {
-                g_form.addInfoMessage(
-                    'NETS Flash notification ' +
-                        number +
-                        ' has been updated with your answers and the latest NETS data. ' +
-                        'Updated: ' +
-                        changed +
-                        '. No second incident was created for ticket ' +
-                        ticket +
-                        '.'
-                )
-            } else {
-                g_form.addInfoMessage(
-                    'NETS Flash notification ' +
-                        number +
-                        ' already matched your answers and the latest NETS data, so no changes ' +
-                        'were needed. No second incident was created for ticket ' +
-                        ticket +
-                        '.'
-                )
+            /* SAME EXPERIENCE AS A NEW FLASH: reload this NETS form,
+             * empty, with "Flash <number> sent successfully." (shown by
+             * flash-sent-message.js). Only after a confirmed success, so
+             * on any failure the form stays filled in below. */
+            try {
+                g_form.modified = false
+                var w = typeof top !== 'undefined' && top.location ? top : window
+                var base = String(w.location.search || '')
+                    .replace(/[?&]flash_sent=[^&#]*/g, '')
+                    .replace(/^&/, '?')
+                if (!base) base = '?id=sc_cat_item&sys_id=4b261b754cfe4f8fb78a8894edbc2fac'
+                if (base.charAt(0) !== '?') base = '?' + base
+                var target = w.location.pathname + base + '&flash_sent=' + encodeURIComponent(number)
+
+                /* THE "LEAVE THIS PAGE?" PROMPT. This path cancels the
+                 * submit, so the catalog item widget never marks the
+                 * form clean, and the portal's leave-page warning still
+                 * sees it as dirty. The widget reports dirty / clean by
+                 * posting WIDGET_FORM_DIRTY to the page; post the same
+                 * "clean" message, then reload once it has been handled
+                 * (postMessage is asynchronous). */
+                try {
+                    w.postMessage({ msg: 'WIDGET_FORM_DIRTY', dirty: false }, w.location.origin)
+                } catch (postError) {
+                    /* older browsers: the reload below still happens */
+                }
+
+                /* The portal's leave-page warning is a `beforeunload`
+                 * handler. The answers are already saved, so for THIS
+                 * reload only: clear the property handler and add a
+                 * capture-phase listener, which runs before the
+                 * portal's own listeners and stops them. */
+                var wins = [w]
+                try {
+                    if (window !== w) wins.push(window)
+                } catch (winError) {
+                    /* same window */
+                }
+                for (var wi = 0; wi < wins.length; wi++) {
+                    try {
+                        wins[wi].onbeforeunload = null
+                        /* stop the portal from re-assigning it before
+                         * the reload (a digest can run in between) */
+                        try {
+                            Object.defineProperty(wins[wi], 'onbeforeunload', {
+                                configurable: true,
+                                get: function () {
+                                    return null
+                                },
+                                set: function () {},
+                            })
+                        } catch (lockError) {
+                            /* non-configurable in this browser: listener below still applies */
+                        }
+                        wins[wi].addEventListener(
+                            'beforeunload',
+                            function (evt) {
+                                evt.stopImmediatePropagation()
+                            },
+                            true
+                        )
+                    } catch (unloadError) {
+                        /* best effort */
+                    }
+                }
+
+                setTimeout(function () {
+                    w.location.href = target
+                }, 150)
+                return
+            } catch (navError) {
+                /* No window access: show the same plain message. */
             }
+
+            g_form.addInfoMessage('Flash ' + number + ' sent successfully.')
             return
         }
 
@@ -453,7 +513,7 @@ function onSubmit() {
         <table/>
         <type>onSubmit</type>
         <ui_type>10</ui_type>
-        <va_supported>true</va_supported>
+        <va_supported>false</va_supported>
         <variable_set/>
         <view/>
     </catalog_script_client>

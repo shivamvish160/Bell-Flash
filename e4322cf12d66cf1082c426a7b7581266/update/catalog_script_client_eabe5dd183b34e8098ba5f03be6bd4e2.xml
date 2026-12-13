@@ -150,13 +150,27 @@ function onChange(control, oldValue, newValue, isLoading) {
         fillIfEmpty('flash_tm_reference', fields.tm_reference)
         fillIfEmpty('flash_technology', fields.technology)
         fillIfEmpty('flash_region_affected', fields.region_affected)
+        fillIfEmpty('flash_service_type', fields.service_type)
+        fillIfEmpty('flash_site', fields.site)
+        fillIfEmpty('flash_equipment', fields.equipment)
+        fillIfEmpty('flash_duration', fields.duration)
         fillIfEmpty('flash_severity', fields.severity)
+
+        /* Condition level: same STRICT server value the popup uses
+         * (MISC_INFO_3_EN by label ONLY; '' when empty/unmatched).
+         * Every value above is the single strict NETS source from
+         * NetsTicketSync.map() -- no client-side fallbacks. */
+        fillIfEmpty('flash_condition_level', fields.condition_level)
 
         /* Date/time variables want the SESSION DISPLAY format, which
          * is why the server sends `fields_display` next to `fields`. */
         fillIfEmpty('flash_notification_start', dates.work_start)
+        fillIfEmpty('flash_end_date', dates.work_end)
         fillIfEmpty('flash_etr', dates.due_date)
         fillIfEmpty('flash_root_cause', fields.cause)
+
+        /* Impacts summary (NETS incidentImpact[]) -- empty target only. */
+        fillIfEmpty('flash_service_impact', fields.impacts)
 
         /* `message` already states whether submitting will create a
          * new incident or update the one that holds this ticket, so
@@ -190,7 +204,7 @@ function onChange(control, oldValue, newValue, isLoading) {
         <table/>
         <type>onChange</type>
         <ui_type>10</ui_type>
-        <va_supported>true</va_supported>
+        <va_supported>false</va_supported>
         <variable_set display_value="Ticket Information">2851a83bbd314b94811d6eb4e1ca9f47</variable_set>
         <view/>
     </catalog_script_client>

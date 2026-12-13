@@ -10,6 +10,7 @@
         <name>Bell Flash Contributors</name>
         <role/>
         <script/>
+        <script_result_type/>
         <short_description>Flash-Admins plus the per-tower Flash contributor groups. Controls who can see and submit the General / NETS Flash producers.</short_description>
         <sys_class_name>user_criteria</sys_class_name>
         <sys_created_by>GI10154</sys_created_by>

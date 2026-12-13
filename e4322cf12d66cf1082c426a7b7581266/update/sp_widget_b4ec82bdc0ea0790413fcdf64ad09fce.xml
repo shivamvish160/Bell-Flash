@@ -1203,8 +1203,10 @@ $bf-status-closed: #d0d0d0;
 
         record.flash_region = flashCell(regionText);
         record.flash_technology = flashCell(p.nets_category);
-        record.flash_system = flashCell(p.technology);
-        record.flash_site = flashCell(p.region_affected);
+        // STRICT: System = equipment (NETS equipmentType) ONLY and
+        // Site = site (NETS locationClli) ONLY -- empty when empty.
+        record.flash_system = flashCell(p.equipment);
+        record.flash_site = flashCell(p.site);
         record.flash_service_type = flashCell(impacts.service);
         record.flash_status = flashCell(status);
         record.flash_status_class = FLASH_STATUS_CLASS[status.toUpperCase()] || '';

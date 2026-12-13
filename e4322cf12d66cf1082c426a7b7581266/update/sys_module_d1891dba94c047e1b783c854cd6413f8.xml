@@ -17,13 +17,15 @@
  * The REST resources are gated by a `rest_endpoint` ACL that requires
  * the role x_bellc_bell_flash.flash_api (401 unauthenticated, 403
  * without the role). The NAS service account holds ONLY that role --
- * no itil -- so the OOB incident write ACLs would refuse it. This
- * class is therefore TRUSTED server code: it writes the incident with
- * a plain GlideRecord (scoped GlideRecord does not evaluate ACLs),
- * relying on the REST ACL as the authorisation, and it can only ever
- * create Executive Flashes or modify incidents whose
- * correlation_display is 'Bell Flash - Executive'. NETS / General
- * Flashes and non-Flash incidents are never written.
+ * snc_internal (required for the record producer submission) -- no
+ * itil. CREATE is an OOB record producer submission of the API-only
+ * "Executive Flash" producer (sn_sc.CatItem.submitProducer) in the
+ * caller's session, gated by that producer's user criteria (flash_api
+ * role). UPDATE / CLEAR are trusted direct writes (plain GlideRecord +
+ * FlashAnswers), exactly like a NETS resubmission / sync, and only
+ * ever touch incidents whose correlation_display is
+ * 'Bell Flash - Executive'. NETS / General Flashes and non-Flash
+ * incidents are never written.
  *
  * ── STORAGE (everything through FlashPayload) ───────────────────
  *   correlation_display 'Bell Flash - Executive'
@@ -96,11 +98,20 @@ FlashInboundApi.prototype = {
 
     DEFAULT_REGION: 'Bell National',
 
-    /* API-only distribution lists (sys_user_group names, seeded in
-     * records-groups.now.ts; NOT producer checkboxes). */
+    /* API-only distribution lists, as NAS sends them in `distList`
+     * (NOT producer checkboxes). The API contract stays 'SAO' / 'SAL';
+     * the backing sys_user_group records (records-groups.now.ts) are
+     * named API_DIST_LIST_GROUP_PREFIX + list, i.e. 'Flash SAO' /
+     * 'Flash SAL'. */
     API_DIST_LISTS: ['SAO', 'SAL'],
+    API_DIST_LIST_GROUP_PREFIX: 'Flash ',
 
     SEVERITY_LIST: 'EXTREME, SEV 1 - HIGH, SEV 2 - MODERATE',
+
+    /* sys_id of the API-only "Executive Flash" record producer
+     * (src/fluent/record-producer-executive-flash.now.ts). Creates are
+     * submitted through it with sn_sc.CatItem.submitProducer(). */
+    EXECUTIVE_PRODUCER: 'faf3392449604038a6ff84eb130c4951',
 
     /* ────────────────────────────────────────────────────────────
      * Entry point used by both REST resources.
@@ -156,46 +167,58 @@ FlashInboundApi.prototype = {
         var v = n.values
 
         var regionName = v.region || this.DEFAULT_REGION
-        var description = this._has(v, 'description') ? v.description : ''
-        var iu = this.flash.severityToImpactUrgency(v.severity.digit)
 
-        var gr = new GlideRecord(this.TABLE)
-        gr.initialize()
+        /* ── CREATE = OOB record producer submission ───────────────
+         * Same submission NAS can also make DIRECTLY through the OOB
+         * endpoint POST /api/sn_sc/servicecatalog/items/{producer}/
+         * submit_producer. The producer script
+         * (flash-executive-pre-insert.js) is the ONE place that
+         * converts the values (normaliseProducerAnswers), so this
+         * endpoint passes the request's own values; it has already
+         * rejected invalid requests with a 400 above.
+         * Updates / clears stay direct writes (_update), like NETS. */
+        var variables = {
+            flash_condition_level: v.conditionLevel,
+            flash_exec_api_severity: v.severity.raw,
+            flash_exec_dist_list: v.distList.name,
+            flash_regions: this._regionId(regionName) || regionName,
+            flash_notification_start: this._str(body.startTime),
+            flash_exec_end_date: this._str(body.endTime),
+            flash_description: this._str(body.description),
+            flash_service_impact: v.services || '',
+            flash_root_cause: v.rootCause || '',
+            flash_status_update: v.comment || '',
+            flash_exec_technology: v.technology || '',
+            flash_exec_sites: v.sites || '',
+            flash_exec_impacted_customers: v.impacts || '',
+        }
 
-        /* Mirrors flash-general-pre-insert.js. */
-        gr.setValue('correlation_display', this.flash.correlationDisplay(this.flash.TYPE_EXECUTIVE))
-        gr.setValue('impact', iu.impact)
-        gr.setValue('urgency', iu.urgency)
-        gr.setValue('contact_type', 'self-service')
-        gr.setValue('state', 1)
-        gr.setValue('opened_by', gs.getUserID())
-        gr.setValue('caller_id', gs.getUserID())
-        gr.setValue('short_description', this._title(v.conditionLevel, regionName, description))
-        gr.setValue('description', description)
-        gr.setValue('work_start', v.startTime)
-        if (v.endTime) gr.setValue('work_end', v.endTime)
-        gr.setValue(this.flash.LIST_FIELD, v.distList.id)
-        if (v.rootCause) gr.setValue('cause', v.rootCause)
-        if (v.comment) gr.work_notes = v.comment
-
-        this.flash.set(gr, {
-            flash_type: this.flash.TYPE_EXECUTIVE,
-            condition_level: v.conditionLevel,
-            severity: v.severity.digit,
-            api_severity: v.severity.raw,
-            regions: [regionName],
-            nets_category: v.technology || '',
-            impacts: { service: v.services || '' },
-            region_affected: v.sites || '',
-            impacted_customers: v.impacts || '',
-        })
-
-        var id = gr.insert()
-        if (!id) {
-            gs.error(this.LOG_PREFIX + 'incident insert returned no sys_id')
+        var submitted = null
+        try {
+            var item = new sn_sc.CatItem(this.EXECUTIVE_PRODUCER)
+            if (!item.canView(false)) {
+                gs.error(this.LOG_PREFIX + 'caller cannot access the Executive Flash producer (user criteria / roles)')
+                return this._error(403, 'This account is not allowed to create Executive Flash notifications.', {})
+            }
+            submitted = item.submitProducer({
+                sysparm_id: this.EXECUTIVE_PRODUCER,
+                sysparm_action: 'execute_producer',
+                sysparm_item_guid: gs.generateGUID(''),
+                variables: variables,
+            })
+        } catch (e) {
+            gs.error(this.LOG_PREFIX + 'submitProducer failed: ' + e)
             return this._error(500, 'The Flash notification could not be created.', {})
         }
-        var number = gr.getValue('number')
+        var id = submitted && submitted.sys_id ? String(submitted.sys_id) : ''
+        if (!id || (submitted && submitted.errMsg)) {
+            gs.error(this.LOG_PREFIX + 'submitProducer returned no record: ' + JSON.stringify(submitted || {}))
+            return this._error(500, 'The Flash notification could not be created.', {})
+        }
+
+        var created = new GlideRecord(this.TABLE)
+        if (!created.get(id)) return this._error(500, 'The Flash notification could not be created.', {})
+        var number = created.getValue('number')
 
         /* Separate journal-only writes: they change neither
          * business_impact nor group_list, so they do not trigger the
@@ -282,7 +305,7 @@ FlashInboundApi.prototype = {
             changed.push('services')
         }
         if (this._has(v, 'sites') && v.sites !== this._str(p.region_affected)) {
-            patch.region_affected = v.sites
+            /* stored on the Executive "Sites" question by _execAnswers */
             changed.push('sites')
         }
         if (this._has(v, 'impacts') && v.impacts !== this._str(p.impacted_customers)) {
@@ -345,9 +368,12 @@ FlashInboundApi.prototype = {
         patch.last_api_update_on = new GlideDateTime().getValue()
         /* Not a portal Save: clear the Save-vs-Send marker so the "Updated" email notifies as before. */
         patch.last_save_mode = ''
-        this.flash.merge(target, patch)
+        this.flash.merge(target, patch, { notify: false })
+        new FlashAnswers().write(target, this._execAnswers(v, false), { notify: false, syncColumns: false })
         if (v.comment) target.work_notes = v.comment
         target.update()
+        /* One "Updated" email per API update that changed something. */
+        new FlashAnswers().notifyUpdated(target, 'api')
 
         return {
             status: 200,
@@ -357,6 +383,33 @@ FlashInboundApi.prototype = {
             flashId: id,
             changed: changed,
         }
+    },
+
+    /**
+     * Visible Executive answers (formatter) for the request fields.
+     * On create every field is written ('' when absent); on update
+     * only the fields the request supplied. Column-paired questions
+     * mirror the columns the API sets (description, work_start,
+     * work_end, cause); the comment becomes the Status update answer.
+     */
+    _execAnswers: function (v, isCreate) {
+        var out = {}
+        var self = this
+        function put(key, name, value) {
+            if (isCreate || self._has(v, key)) out[name] = value === undefined || value === null ? '' : value
+        }
+        put('description', 'flash_description', v.description)
+        put('startTime', 'flash_notification_start', v.startTime)
+        put('endTime', 'flash_exec_end_date', v.endTime)
+        put('rootCause', 'flash_root_cause', v.rootCause)
+        put('comment', 'flash_status_update', v.comment)
+        put('technology', 'flash_exec_technology', v.technology)
+        /* `sites` -> Executive "Sites" question. FlashAnswers.read exposes
+         * it as region_affected (alias) for widgets / the email. */
+        put('sites', 'flash_exec_sites', v.sites)
+        if (isCreate || this._has(v, 'distList')) out.flash_exec_dist_list = v.distList ? v.distList.name : ''
+        if (isCreate || this._has(v, 'severity')) out.flash_exec_api_severity = v.severity ? v.severity.raw : ''
+        return out
     },
 
     _diffColumn: function (gr, values, key, column, columns, changed) {
@@ -381,6 +434,64 @@ FlashInboundApi.prototype = {
         }
         out.push(newId)
         return this.flash.toList(out)
+    },
+
+    /* ── record producer path (OOB submit_producer + our POST) ── */
+
+    /* Flash severity digit -> NAS severity text (reverse SEVERITY_MAP). */
+    _severityText: function (digit) {
+        for (var text in this.SEVERITY_MAP) {
+            if (Object.prototype.hasOwnProperty.call(this.SEVERITY_MAP, text) && this.SEVERITY_MAP[text] === digit) return text
+        }
+        return ''
+    },
+
+    /**
+     * Converts the Executive Flash producer's SUBMITTED answers (keyed
+     * by variable name, as received by the producer script) with the
+     * SAME rules as the REST API (_normalise). Accepts the NAS-friendly
+     * values documented for the OOB submit_producer call AND canonical
+     * values (condition value 1000-1007, severity digit, cmn_location
+     * sys_id).
+     * @param {Object} a {variable_name: string}
+     * @return {{values, errors, failed}} as _normalise(body, true)
+     */
+    normaliseProducerAnswers: function (a) {
+        var self = this
+        function s(name) {
+            return self._str(a[name])
+        }
+        var body = { flashType: this.flash.TYPE_EXECUTIVE }
+
+        var level = s('flash_condition_level')
+        if (/^\d{4}$/.test(level)) level = this.flash.conditionLabel(level)
+        if (level) body.conditionLevel = level
+
+        var severity = s('flash_exec_api_severity')
+        if (!severity && /^[1-5]$/.test(s('flash_severity'))) severity = this._severityText(s('flash_severity'))
+        if (severity) body.severity = severity
+
+        if (s('flash_exec_dist_list')) body.distList = s('flash_exec_dist_list')
+
+        var region = s('flash_regions')
+        if (/^[0-9a-f]{32}/.test(region)) region = this.flash.getRegionNames(this.flash.toArray(region))[0] || ''
+        if (region) body.region = region
+
+        var map = {
+            startTime: 'flash_notification_start',
+            endTime: 'flash_exec_end_date',
+            description: 'flash_description',
+            rootCause: 'flash_root_cause',
+            comment: 'flash_status_update',
+            technology: 'flash_exec_technology',
+            services: 'flash_service_impact',
+            sites: 'flash_exec_sites',
+            impacts: 'flash_exec_impacted_customers',
+        }
+        for (var field in map) {
+            if (Object.prototype.hasOwnProperty.call(map, field) && s(map[field])) body[field] = s(map[field])
+        }
+        return this._normalise(body, true)
     },
 
     /* ── request validation / normalisation ───────────────────── */
@@ -599,19 +710,39 @@ FlashInboundApi.prototype = {
         return this._levels
     },
 
-    /* {UPPER NAME: sys_id} of the active API-only list groups. */
+    /* {UPPER API LIST NAME ('SAO' / 'SAL'): sys_id} of the active
+     * API-only list groups ('Flash SAO' / 'Flash SAL'). */
     _apiListGroups: function () {
         if (this._apiGroups) return this._apiGroups
         var out = {}
+        var prefix = this.API_DIST_LIST_GROUP_PREFIX
+        var byGroupName = {}
+        var groupNames = []
+        for (var i = 0; i < this.API_DIST_LISTS.length; i++) {
+            var groupName = prefix + this.API_DIST_LISTS[i]
+            byGroupName[groupName.toUpperCase()] = this.API_DIST_LISTS[i].toUpperCase()
+            groupNames.push(groupName)
+        }
         var gr = new GlideRecord('sys_user_group')
-        gr.addQuery('name', 'IN', this.API_DIST_LISTS.join(','))
+        gr.addQuery('name', 'IN', groupNames.join(','))
         gr.addQuery('active', true)
         gr.query()
         while (gr.next()) {
-            out[this._str(gr.getValue('name')).toUpperCase()] = gr.getUniqueValue()
+            var listName = byGroupName[this._str(gr.getValue('name')).toUpperCase()]
+            if (listName) out[listName] = gr.getUniqueValue()
         }
         this._apiGroups = out
         return out
+    },
+
+    /* cmn_location sys_id for a resolved region NAME (exact match), '' if none. */
+    _regionId: function (name) {
+        if (!name) return ''
+        var loc = new GlideRecord('cmn_location')
+        loc.addQuery('name', name)
+        loc.setLimit(1)
+        loc.query()
+        return loc.next() ? loc.getUniqueValue() : ''
     },
 
     _resolveRegion: function (text) {
